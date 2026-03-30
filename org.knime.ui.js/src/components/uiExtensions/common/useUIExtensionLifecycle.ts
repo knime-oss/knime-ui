@@ -19,8 +19,11 @@ type UseUIExtensionLifecycleOptions = {
     deactivateDataServices?: () => Promise<void>;
   }>;
   /**
-   * Callback triggered during the 3 possible load stages when getting a UI Extension
-   * configuration: 'loading' | 'ready' | 'error'
+   * Callback triggered to update the load state for a UI Extension:
+   * 'unset':   initial state. will be reverted to on unmount
+   * 'loading'  state for when the UI extension is being fetched
+   * 'ready'    state for when the UI extension is fetched and initialized
+   * 'error'    state for when there's an issue fetching or initializing the UI extension
    */
   onExtensionLoadingStateChange?: (state: UIExtensionLoadingState) => void;
   /**
@@ -120,6 +123,7 @@ export const useUIExtensionLifecycle = (
 
   onUnmounted(async () => {
     try {
+      onExtensionLoadingStateChange?.({ value: "unset" });
       await deactivateDataServicesFn?.();
     } catch (error) {
       consola.error(

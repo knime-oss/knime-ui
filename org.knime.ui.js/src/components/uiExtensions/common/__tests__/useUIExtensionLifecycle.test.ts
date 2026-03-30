@@ -89,6 +89,32 @@ describe("useUIExtensionLifecycle", () => {
     });
   });
 
+  it("should reset loading state on unmount", async () => {
+    const mockUIExtensionConfig = {
+      resourceInfo: {
+        type: "SHADOW_APP",
+        baseUrl: "baseUrl/",
+        path: "path",
+      },
+    };
+
+    const configLoader = vi.fn().mockResolvedValue({
+      extensionConfig: mockUIExtensionConfig,
+    });
+
+    const onExtensionLoadingStateChange = vi.fn();
+    const { lifeCycle } = doMount({
+      configLoader,
+      onExtensionLoadingStateChange,
+    });
+    await flushPromises();
+
+    lifeCycle.unmount();
+    expect(onExtensionLoadingStateChange).toHaveBeenLastCalledWith({
+      value: "unset",
+    });
+  });
+
   it("should call deactivate dataservices during unmount", async () => {
     const mockUIExtensionConfig = {
       resourceInfo: {

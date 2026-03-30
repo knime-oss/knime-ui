@@ -21,7 +21,7 @@ import NodeConfigButtons from "./NodeConfigButtons.vue";
 import NodeConfigLoader from "./NodeConfigLoader.vue";
 
 const mountKey = ref(0);
-const loadingState = ref<UIExtensionLoadingState | null>(null);
+const loadingState = ref<UIExtensionLoadingState>({ value: "unset" });
 const areControlsVisible = ref(true);
 
 const { activeProjectId: projectId } = storeToRefs(useApplicationStore());
@@ -56,11 +56,9 @@ const nodeName = computed<string>(() =>
 const rightPanelWidth = computed(() => settings.value.nodeDialogSize);
 
 const isUIExtensionLoading = computed(
-  () => loadingState.value?.value === "loading",
+  () => loadingState.value.value === "loading",
 );
-const isUIExtensionReady = computed(
-  () => loadingState.value?.value === "ready",
-);
+const isUIExtensionReady = computed(() => loadingState.value.value === "ready");
 
 const tryExitLargeMode = () => {
   if (isLargeMode.value) {

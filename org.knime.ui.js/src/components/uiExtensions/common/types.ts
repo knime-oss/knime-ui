@@ -8,8 +8,9 @@ import type { ValidationResult } from "./output-validator";
 export type ValidationError = Omit<Required<ValidationResult>["error"], "type">;
 
 export type UIExtensionLoadingState =
-  | { value: "ready" }
+  | { value: "unset" }
   | { value: "loading"; message: string }
+  | { value: "ready" }
   | {
       value: "error";
       message: string;
