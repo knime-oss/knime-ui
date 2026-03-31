@@ -297,10 +297,13 @@ const uploadButton =
   useTemplateRef<InstanceType<typeof KdsButton>>("uploadButton");
 
 onMounted(() => {
-  useHint().createHint({
-    hintId: HINTS.UPLOAD_BUTTON,
-    referenceElement: uploadButton,
-  });
+  // don't block other hints if this is not applicable
+  if (uploadButton.value) {
+    useHint().createHint({
+      hintId: HINTS.UPLOAD_BUTTON,
+      referenceElement: uploadButton,
+    });
+  }
 });
 
 const { isSVGRenderer } = useCanvasRendererUtils();

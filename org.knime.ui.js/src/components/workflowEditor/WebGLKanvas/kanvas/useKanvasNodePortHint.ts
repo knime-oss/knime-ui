@@ -6,6 +6,7 @@ import { useHint } from "@knime/components";
 
 import { NodeState } from "@/api/gateway-api/generated-api";
 import { HINTS } from "@/hints/hints.config";
+import { hintUsageTracking } from "@/hints/trackUsage";
 import {
   nodeToWorkflowObject,
   workflowNavigationService,
@@ -84,6 +85,8 @@ export const useKanvasNodePortHint = () => {
     createHint({
       hintId: HINTS.HIGHLIGHTED_OUTPUT_PORT,
       referenceElement: ref(domContainer.element),
+      onShow: hintUsageTracking.onShow,
+      onDismiss: hintUsageTracking.onDismiss,
     });
   };
 

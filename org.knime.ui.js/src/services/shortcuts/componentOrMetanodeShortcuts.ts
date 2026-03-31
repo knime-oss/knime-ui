@@ -123,10 +123,41 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
     hotkey: ["CtrlOrCmd", "G"],
     group: "componentAndMetanode",
     icon: CreateMetanode,
-    execute: () =>
-      useWorkflowStore().collapseToContainer({
+    execute: async (context) => {
+      const selectedNodes = useSelectionStore().getSelectedNodes;
+
+      const { newNodeId } = await useWorkflowStore().collapseToContainer({
         containerType: CollapseCommand.ContainerTypeEnum.Metanode,
-      }),
+      });
+
+      if (!newNodeId || !context.payload.src) {
+        return;
+      }
+
+      const trackIdMap = Object.freeze({
+        global: "containernode_created::keyboard_shortcut_",
+        contextmenu: "containernode_created::canvas_ctxmenu_",
+      });
+
+      const trackId = trackIdMap[context.payload.src] as ValueOf<
+        typeof trackIdMap
+      >;
+
+      useAnalytics().track({
+        id: trackId,
+        payload: {
+          nodeType: "metanode",
+          childrenNodes: selectedNodes.map((node) => {
+            return {
+              nodeType: node.kind,
+              nodeFactoryId: workflowDomain.node.isNative(node)
+                ? node.templateId
+                : undefined,
+            };
+          }),
+        },
+      });
+    },
     condition: () => {
       const selectedNodes = useSelectionStore().getSelectedNodes.length;
       const canCollapseSelectedNodes =
@@ -144,10 +175,41 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
     hotkey: ["CtrlOrCmd", "J"],
     group: "componentAndMetanode",
     icon: CreateComponent,
-    execute: () =>
-      useWorkflowStore().collapseToContainer({
+    execute: async (context) => {
+      const selectedNodes = useSelectionStore().getSelectedNodes;
+
+      const { newNodeId } = await useWorkflowStore().collapseToContainer({
         containerType: CollapseCommand.ContainerTypeEnum.Component,
-      }),
+      });
+
+      if (!newNodeId || !context.payload.src) {
+        return;
+      }
+
+      const trackIdMap = Object.freeze({
+        global: "containernode_created::keyboard_shortcut_",
+        contextmenu: "containernode_created::canvas_ctxmenu_",
+      });
+
+      const trackId = trackIdMap[context.payload.src] as ValueOf<
+        typeof trackIdMap
+      >;
+
+      useAnalytics().track({
+        id: trackId,
+        payload: {
+          nodeType: "component",
+          childrenNodes: selectedNodes.map((node) => {
+            return {
+              nodeType: node.kind,
+              nodeFactoryId: workflowDomain.node.isNative(node)
+                ? node.templateId
+                : undefined,
+            };
+          }),
+        },
+      });
+    },
     condition: () => {
       const selectedNodes = useSelectionStore().getSelectedNodes.length;
       const canCollapseSelectedNodes =

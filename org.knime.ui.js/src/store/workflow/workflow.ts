@@ -267,15 +267,16 @@ export const useWorkflowStore = defineStore("workflow", {
           headline: "Confirm action",
           message: `Creating this ${containerType} will reset executed nodes.`,
         });
+
         if (!confirmed) {
-          return;
+          return { newNodeId: null };
         }
       }
 
       // 1. deselect all objects
       const { wasAborted } = await selectionStore.tryClearSelection();
       if (wasAborted) {
-        return;
+        return { newNodeId: null };
       }
 
       // 2. send request
@@ -290,9 +291,11 @@ export const useWorkflowStore = defineStore("workflow", {
 
       // 3. select new container node, if user hasn't selected something else in the meantime
       if (selectionStore.isSelectionEmpty) {
-        await selectionStore.selectNodes([newNodeId]);
+        selectionStore.selectNodes([newNodeId]);
         useNodeInteractionsStore().openNameEditor(newNodeId);
       }
+
+      return { newNodeId };
     },
 
     async expandContainerNode() {

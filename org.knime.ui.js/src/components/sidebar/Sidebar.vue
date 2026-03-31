@@ -18,6 +18,7 @@ import MetainfoIcon from "@/assets/metainfo.svg";
 import WorkflowMonitorIcon from "@/assets/workflow-monitor-icon.svg";
 import { useIsKaiEnabled } from "@/composables/useIsKaiEnabled";
 import { HINTS } from "@/hints/hints.config";
+import { hintUsageTracking } from "@/hints/trackUsage";
 import { useAnalytics } from "@/services/analytics";
 import { TABS, type TabValues } from "@/store/panel";
 import { usePanelStore } from "@/store/panel";
@@ -83,6 +84,8 @@ onMounted(() => {
   createHint({
     hintId: hintIds.K_AI,
     isVisibleCondition: hintIsVisibleCondition,
+    onShow: hintUsageTracking.onShow,
+    onDismiss: hintUsageTracking.onDismiss,
   });
 });
 

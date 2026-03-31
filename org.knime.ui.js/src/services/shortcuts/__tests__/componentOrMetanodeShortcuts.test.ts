@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { flushPromises } from "@vue/test-utils";
 import { capitalize } from "es-toolkit/string";
 
 import { WorkflowInfo } from "@/api/gateway-api/generated-api";
@@ -7,6 +8,7 @@ import {
   createComponentNode,
   createComponentPlaceholder,
   createMetanode,
+  createNativeNode,
   createWorkflow,
 } from "@/test/factories";
 import { mockStores } from "@/test/utils/mockStores";
@@ -14,8 +16,13 @@ import componentOrMetanodeShortcuts from "../componentOrMetanodeShortcuts";
 
 import { mockShortcutContext } from "./mock-context";
 
+const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({ track: trackFn }),
+}));
+
 describe("componentOrMetanodeShortcuts", () => {
-  const createStore = () => {
+  const createStore = ({ stubActions } = { stubActions: false }) => {
     const {
       applicationStore,
       workflowStore,
@@ -25,7 +32,7 @@ describe("componentOrMetanodeShortcuts", () => {
       nodeInteractionsStore,
       uiControlsStore,
       layoutEditorStore,
-    } = mockStores();
+    } = mockStores({ stubActions });
 
     applicationStore.activeProjectId = "activeTestProjectId";
     workflowStore.activeWorkflow = createWorkflow({
@@ -59,6 +66,9 @@ describe("componentOrMetanodeShortcuts", () => {
   describe("execute", () => {
     it("create metanode", () => {
       const { workflowStore } = createStore();
+      vi.mocked(workflowStore.collapseToContainer).mockResolvedValue({
+        newNodeId: "root:1",
+      });
 
       componentOrMetanodeShortcuts.createMetanode.execute(
         mockShortcutContext(),
@@ -71,6 +81,9 @@ describe("componentOrMetanodeShortcuts", () => {
     it("create component", () => {
       const { workflowStore } = createStore();
 
+      vi.mocked(workflowStore.collapseToContainer).mockResolvedValue({
+        newNodeId: "root:1",
+      });
       componentOrMetanodeShortcuts.createComponent.execute(
         mockShortcutContext(),
       );
@@ -78,6 +91,80 @@ describe("componentOrMetanodeShortcuts", () => {
         containerType: "component",
       });
     });
+
+    it.each([
+      [
+        {
+          fn: componentOrMetanodeShortcuts.createMetanode,
+          src: "global" as const,
+          containerType: "metanode" as const,
+          expectedEventId: "containernode_created::keyboard_shortcut_",
+        },
+      ],
+      [
+        {
+          fn: componentOrMetanodeShortcuts.createComponent,
+          src: "global" as const,
+          containerType: "component" as const,
+          expectedEventId: "containernode_created::keyboard_shortcut_",
+        },
+      ],
+      [
+        {
+          fn: componentOrMetanodeShortcuts.createMetanode,
+          src: "contextmenu" as const,
+          containerType: "metanode" as const,
+          expectedEventId: "containernode_created::canvas_ctxmenu_",
+        },
+      ],
+      [
+        {
+          fn: componentOrMetanodeShortcuts.createComponent,
+          src: "contextmenu" as const,
+          containerType: "component" as const,
+          expectedEventId: "containernode_created::canvas_ctxmenu_",
+        },
+      ],
+    ])(
+      "tracks create $containerType for $src shortcut",
+      async ({ fn, src, containerType, expectedEventId }) => {
+        const { workflowStore, selectionStore } = createStore({
+          stubActions: true,
+        });
+
+        vi.mocked(workflowStore.collapseToContainer).mockResolvedValue({
+          newNodeId: "root:1",
+        });
+
+        (selectionStore.getSelectedNodes as any) = [
+          createNativeNode({ id: "root:2", templateId: "foo.bar.baz" }),
+          createComponentNode({ id: "root:3" }),
+          createMetanode({ id: "root:4" }),
+        ];
+
+        fn.execute({
+          ...mockShortcutContext(),
+          payload: { src },
+        });
+
+        await flushPromises();
+        expect(workflowStore.collapseToContainer).toHaveBeenCalledWith({
+          containerType,
+        });
+
+        expect(trackFn).toHaveBeenCalledWith({
+          id: expectedEventId,
+          payload: {
+            nodeType: containerType,
+            childrenNodes: [
+              { nodeFactoryId: "foo.bar.baz", nodeType: "node" },
+              { nodeFactoryId: undefined, nodeType: "component" },
+              { nodeFactoryId: undefined, nodeType: "metanode" },
+            ],
+          },
+        });
+      },
+    );
 
     it("open component or metanode", () => {
       const { mockPush, $router } = createRouter();

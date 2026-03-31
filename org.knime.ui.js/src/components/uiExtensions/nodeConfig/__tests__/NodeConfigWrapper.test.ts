@@ -11,6 +11,11 @@ import NodeConfigButtons from "../NodeConfigButtons.vue";
 import NodeConfigLoader from "../NodeConfigLoader.vue";
 import NodeConfigWrapper from "../NodeConfigWrapper.vue";
 
+const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({ track: trackFn }),
+}));
+
 describe("NodeConfigWrapper.vue", () => {
   const projectId = "project1";
   const workflowId = "workflow1";
@@ -86,6 +91,10 @@ describe("NodeConfigWrapper.vue", () => {
 
   const doMount = async ({ initiallySelectedNode, slots }: MountOpts = {}) => {
     const mockedStores = await createStores(initiallySelectedNode);
+
+    vi.mocked(
+      mockedStores.nodeInteractionsStore.getNodeFactory,
+    ).mockReturnValue({ className: "mock.factory.id" });
 
     const wrapper = mount(NodeConfigWrapper, {
       global: {
@@ -216,6 +225,34 @@ describe("NodeConfigWrapper.vue", () => {
         execute: true,
       });
     });
+
+    it.each([
+      [true, "success" as const],
+      [false, "failed_invalid_setting" as const],
+    ])(
+      "tracks apply settings for apply success: %s",
+      async (didApply, expectedEventState) => {
+        const { wrapper, mockedStores } = await mountWithButtons();
+
+        const buttonsWrapper = wrapper.findComponent(NodeConfigButtons);
+
+        vi.mocked(
+          mockedStores.nodeConfigurationStore.applySettings,
+        ).mockImplementationOnce(() => Promise.resolve(didApply));
+
+        buttonsWrapper.vm.$emit("apply", false);
+
+        await flushPromises();
+
+        expect(trackFn).toHaveBeenLastCalledWith({
+          id: "configuration_completed::nodedialog_button_apply",
+          payload: {
+            nodeFactoryId: "mock.factory.id",
+            state: expectedEventState,
+          },
+        });
+      },
+    );
 
     it("handles execute", async () => {
       const { wrapper, mockedStores } = await mountWithButtons();

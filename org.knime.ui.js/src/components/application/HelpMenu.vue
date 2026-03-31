@@ -26,6 +26,7 @@ import TeamPlan from "@knime/styles/img/icons/team-group.svg";
 import InfoIcon from "@/assets/info.svg";
 import { isDesktop } from "@/environment";
 import { HINTS } from "@/hints/hints.config";
+import { hintUsageTracking } from "@/hints/trackUsage";
 import { knimeExternalUrls, modernUISource } from "@/plugins/knimeExternalUrls";
 import { APP_ROUTES } from "@/router/appRoutes";
 import { useApplicationStore } from "@/store/application/application";
@@ -186,6 +187,8 @@ onMounted(() => {
     hintId: HINTS.HELP,
     referenceElement: helpMenuRef,
     isVisibleCondition: helpIsVisibleCondition,
+    onShow: hintUsageTracking.onShow,
+    onDismiss: hintUsageTracking.onDismiss,
   });
 });
 </script>

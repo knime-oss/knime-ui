@@ -13,6 +13,7 @@ import type {
 import CompositeViewTabOutput from "@/components/uiExtensions/compositeView/CompositeViewTabOutput.vue";
 import NodeViewTabOutput from "@/components/uiExtensions/nodeViews/NodeViewTabOutput.vue";
 import { HINTS } from "@/hints/hints.config";
+import { hintUsageTracking } from "@/hints/trackUsage";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { useApplicationStore } from "@/store/application/application";
 import {
@@ -194,20 +195,19 @@ watch(currentValidationError, () => {
   currentNodeViewAlert.value = null;
 });
 
-const onPortViewLoadingState = async (
-  state: UIExtensionLoadingState | null,
-) => {
+const onPortViewLoadingState = (state: UIExtensionLoadingState | null) => {
   loadingState.value = state;
-  if (state) {
-    // wait some time as otherwise the click on the node closes the hint via on click outside
-    await new Promise((r) => setTimeout(r, 100));
-    createHint({
-      hintId: HINTS.NODE_MONITOR,
-      referenceSelector: `#${EMBEDDED_CONTENT_PANEL_ID__BOTTOM}`,
-      isVisibleCondition: hasExecutedNativeNode,
-    });
-  }
 };
+
+createHint({
+  hintId: HINTS.NODE_MONITOR,
+  referenceSelector: `#${EMBEDDED_CONTENT_PANEL_ID__BOTTOM}`,
+  isVisibleCondition: computed(
+    () => hasExecutedNativeNode.value && loadingState.value?.value === "ready",
+  ),
+  onShow: hintUsageTracking.onShow,
+  onDismiss: hintUsageTracking.onDismiss,
+});
 </script>
 
 <template>

@@ -11,6 +11,7 @@ import {
 import { onWorkflowSaved } from "@/composables/useWorkflowSaveListener";
 import { useUploadWorkflowToSpace } from "@/composables/useWorkflowUploadToHub";
 import { knimeExternalUrls } from "@/plugins/knimeExternalUrls";
+import { useAnalytics } from "@/services/analytics";
 import { getToastPresets } from "@/services/toastPresets";
 import { useApplicationStore } from "@/store/application/application";
 import { useSpaceProvidersStore } from "@/store/spaces/providers";
@@ -98,6 +99,10 @@ const onCreate = async ({ name, description }) => {
     await versionsStore.createVersion({
       name,
       description,
+    });
+
+    useAnalytics().track({
+      id: "version_created::versionhistorypanel_button_",
     });
 
     closeVersionCreationPanel();

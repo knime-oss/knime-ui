@@ -1,6 +1,7 @@
 import { API } from "@api";
 import { defineStore } from "pinia";
 
+import { useKdsDynamicModal } from "@knime/kds-components";
 import type {
   APILayerDirtyState,
   KnownEventType,
@@ -23,10 +24,12 @@ import {
 import { runInEnvironment } from "@/environment";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { getToastsProvider } from "@/plugins/toasts";
+import { useAnalytics } from "@/services/analytics";
 import { useApplicationStore } from "@/store/application/application";
 import { useSelectionStore } from "@/store/selection";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
 import { useExecutionStore } from "@/store/workflow/execution";
+import { useNodeInteractionsStore } from "@/store/workflow/nodeInteractions";
 import { useWorkflowStore } from "@/store/workflow/workflow";
 
 let unwrappedPromise = promise.createUnwrappedPromise<boolean>();
@@ -219,11 +222,52 @@ export const useNodeConfigurationStore = defineStore("nodeConfiguration", {
         },
 
         BROWSER: async () => {
-          if (activeContext) {
-            await this.applySettings({ nodeId: activeContext.node.id });
+          if (!activeContext) {
+            return { didPrompt: false, canContinue: true };
           }
 
-          return Promise.resolve({ didPrompt: false, canContinue: true });
+          const contextNodeId = activeContext.node.id;
+
+          const trackUsage = (params: { isApplied: boolean }) => {
+            const nodeFactoryId =
+              useNodeInteractionsStore().getNodeFactory(
+                contextNodeId,
+              ).className;
+
+            useAnalytics().track({
+              id: "configuration_completed::nodedialog_click_autoapply",
+              payload: {
+                state: params.isApplied ? "success" : "failed_invalid_setting",
+                nodeFactoryId,
+              },
+            });
+          };
+
+          const isApplied = await this.applySettings({ nodeId: contextNodeId });
+
+          trackUsage({ isApplied });
+
+          if (isApplied) {
+            return Promise.resolve({ didPrompt: false, canContinue: true });
+          }
+
+          const { askConfirmation } = useKdsDynamicModal();
+
+          const { confirmed } = await askConfirmation({
+            headline: "Couldn't save your settings",
+            message:
+              "Something went wrong saving your settings. Do you want to discard them?",
+            buttons: [
+              { type: "cancel", label: "No", flushLeft: true, autofocus: true },
+              { type: "confirm", label: "Yes", variant: "outlined" },
+            ],
+          });
+
+          if (confirmed) {
+            this.discardSettings();
+          }
+
+          return { didPrompt: true, canContinue: confirmed };
         },
       });
 

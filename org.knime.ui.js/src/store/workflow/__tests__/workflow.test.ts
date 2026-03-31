@@ -23,6 +23,15 @@ import { mockStores } from "@/test/utils/mockStores";
 
 const mockedAPI = deepMocked(API);
 
+const { kdsModalAskConfirmation } = vi.hoisted(() => ({
+  kdsModalAskConfirmation: vi.fn(),
+}));
+
+vi.mock("@knime/kds-components", async () => ({
+  ...(await vi.importActual("@knime/kds-components")),
+  useKdsDynamicModal: () => ({ askConfirmation: kdsModalAskConfirmation }),
+}));
+
 describe("workflow::index", () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -283,11 +292,11 @@ describe("workflow::index", () => {
 
     it("collapses objects to a container", async () => {
       mockedAPI.workflowCommand.Collapse.mockImplementation(() => ({
-        newNodeId: "",
+        newNodeId: "root:1",
       }));
 
       const { workflowStore, selectionStore } = loadStoreWithNodes();
-      await selectionStore.selectAllObjects();
+      selectionStore.selectAllObjects();
       await flushPromises();
 
       selectionStore.selectBendpoints([
@@ -296,7 +305,7 @@ describe("workflow::index", () => {
         "connection2__0",
       ]);
 
-      await workflowStore.collapseToContainer({
+      const { newNodeId } = await workflowStore.collapseToContainer({
         containerType: CollapseCommand.ContainerTypeEnum.Metanode,
       });
 
@@ -311,6 +320,8 @@ describe("workflow::index", () => {
           connection2: [0],
         },
       });
+
+      expect(newNodeId).toBe("root:1");
     });
 
     it("selects the new container after collapsing nodes", async () => {
@@ -321,7 +332,7 @@ describe("workflow::index", () => {
 
       const { selectionStore, workflowStore, nodeInteractionsStore } =
         loadStoreWithNodes();
-      await selectionStore.selectAllObjects();
+      selectionStore.selectAllObjects();
       await flushPromises();
 
       await workflowStore.collapseToContainer({
@@ -339,20 +350,62 @@ describe("workflow::index", () => {
       }));
       const { selectionStore, workflowStore, nodeInteractionsStore } =
         loadStoreWithNodes();
-      await selectionStore.selectAllObjects();
+      selectionStore.selectAllObjects();
       await flushPromises();
 
       const commandCall = workflowStore.collapseToContainer({
         containerType: CollapseCommand.ContainerTypeEnum.Metanode,
       });
 
-      await selectionStore.selectNodes(["foo"]);
+      selectionStore.selectNodes(["foo"]);
       await flushPromises();
 
       await commandCall;
 
       expect(selectionStore.selectedNodeIds).toStrictEqual(["foo"]);
       expect(nodeInteractionsStore.nameEditorNodeId).toBeNull();
+    });
+
+    it("returns newNodeId: null if reset confirmation is denied", async () => {
+      // Patch one node to require reset confirmation
+      const { workflowStore, selectionStore } = loadStoreWithNodes();
+      // Patch node to require reset, with null/undefined checks and correct enum
+      if (
+        workflowStore.activeWorkflow &&
+        workflowStore.activeWorkflow.nodes.foo &&
+        workflowStore.activeWorkflow.nodes.foo.allowedActions
+      ) {
+        workflowStore.activeWorkflow.nodes.foo.allowedActions.canCollapse =
+          AllowedNodeActions.CanCollapseEnum.ResetRequired;
+      }
+
+      selectionStore.selectNodes(["foo"]);
+      await flushPromises();
+
+      // Mock askConfirmation to return not confirmed
+      kdsModalAskConfirmation.mockResolvedValue({ confirmed: false });
+
+      const result = await workflowStore.collapseToContainer({
+        containerType: CollapseCommand.ContainerTypeEnum.Metanode,
+      });
+      expect(result).toEqual({ newNodeId: null });
+      expect(kdsModalAskConfirmation).toHaveBeenCalled();
+    });
+
+    it("returns newNodeId: null if selection is aborted", async () => {
+      const { workflowStore, selectionStore } = loadStoreWithNodes();
+      // Patch tryClearSelection to simulate abort (must include didPrompt)
+      vi.spyOn(selectionStore, "tryClearSelection").mockResolvedValue({
+        wasAborted: true,
+        didPrompt: false,
+      });
+      selectionStore.selectNodes(["foo"]);
+      await flushPromises();
+
+      const result = await workflowStore.collapseToContainer({
+        containerType: CollapseCommand.ContainerTypeEnum.Metanode,
+      });
+      expect(result).toEqual({ newNodeId: null });
     });
   });
 

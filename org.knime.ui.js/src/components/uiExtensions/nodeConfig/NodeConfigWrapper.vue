@@ -8,6 +8,7 @@ import OpenDialogIcon from "@knime/styles/img/icons/open-large-dialog.svg";
 
 import AppRightPanelSkeleton from "@/components/application/AppSkeletonLoader/AppRightPanelSkeleton.vue";
 import RightPanelHeader from "@/components/common/side-panel/RightPanelHeader.vue";
+import { useAnalytics } from "@/services/analytics";
 import { useApplicationStore } from "@/store/application/application";
 import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
 import { usePanelStore } from "@/store/panel";
@@ -47,9 +48,11 @@ defineEmits<{
   escapePressed: [];
 }>();
 
+const nodeInteractionStore = useNodeInteractionsStore();
+
 const nodeName = computed<string>(() =>
   activeContext.value
-    ? useNodeInteractionsStore().getNodeName(activeContext.value.node.id)
+    ? nodeInteractionStore.getNodeName(activeContext.value.node.id)
     : "",
 );
 
@@ -67,10 +70,21 @@ const tryExitLargeMode = () => {
 };
 
 const applySettings = async (nodeId: string, execute?: boolean) => {
-  await nodeConfigurationStore.applySettings({
+  const isApplied = await nodeConfigurationStore.applySettings({
     nodeId,
     execute,
   });
+
+  const nodeFactoryId = nodeInteractionStore.getNodeFactory(nodeId).className;
+
+  useAnalytics().track({
+    id: "configuration_completed::nodedialog_button_apply",
+    payload: {
+      state: isApplied ? "success" : "failed_invalid_setting",
+      nodeFactoryId,
+    },
+  });
+
   tryExitLargeMode();
 };
 
