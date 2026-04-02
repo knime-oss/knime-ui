@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { computed, ref } from "vue";
 import { mount } from "@vue/test-utils";
 
@@ -6,7 +6,7 @@ import PlusIcon from "@knime/styles/img/icons/node-stack.svg";
 
 import Metainfo from "@/assets/metainfo.svg";
 import { useIsKaiEnabled } from "@/composables/useIsKaiEnabled";
-import { createNativeNode } from "@/test/factories";
+import { createNativeNode, createWorkflow } from "@/test/factories";
 import { mockStores } from "@/test/utils/mockStores";
 import Sidebar from "../Sidebar.vue";
 import SidebarExtensionPanel from "../SidebarExtensionPanel.vue";
@@ -53,6 +53,11 @@ vi.mock("@knime/kds-components", () => ({
   }),
 }));
 
+const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({ track: trackFn }),
+}));
+
 describe("Sidebar", () => {
   const doMount = ({
     props = {},
@@ -64,20 +69,23 @@ describe("Sidebar", () => {
 
     applicationStore.setActiveProjectId("activeProject1");
 
-    workflowStore.setActiveWorkflow({
-      projectId: "activeProject1",
-      projectMetadata: {},
-      info: {
-        name: "fileName",
-        containerType: "project" as any,
-        containerId: "cntId",
-      },
-      nodeTemplates: {},
-      connections: {},
-      workflowAnnotations: [],
-      dirty: false,
-      nodes: isWorkflowEmpty ? {} : { "root:1": createNativeNode() },
-    });
+    workflowStore.setActiveWorkflow(
+      createWorkflow({
+        projectId: "activeProject1",
+        info: {
+          name: "fileName",
+          containerType: "project" as any,
+          containerId: "cntId",
+        },
+        nodeTemplates: {},
+        connections: {},
+        workflowAnnotations: Object.create([]),
+        dirty: false,
+        nodes: isWorkflowEmpty
+          ? Object.create({})
+          : { "root:1": createNativeNode() },
+      }),
+    );
 
     const isKaiEnabledRef = ref(isKaiEnabled); // this one we can modify externally to affect the computed one
     const isKaiEnabledComputed = computed(() => isKaiEnabledRef.value);
@@ -113,6 +121,10 @@ describe("Sidebar", () => {
     };
   };
 
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("renders default", () => {
     const { wrapper } = doMount();
     expect(wrapper.exists()).toBe(true);
@@ -126,14 +138,21 @@ describe("Sidebar", () => {
     });
   });
 
-  it("expands and activates tab", async () => {
-    const tabName = "Nodes";
+  it.each([
+    ["Info", "sidepanel_opened::sidepanel_click_info"],
+    ["Nodes", "sidepanel_opened::sidepanel_click_noderepo"],
+    ["Explorer", "sidepanel_opened::sidepanel_click_explorer"],
+    ["K-AI", "sidepanel_opened::sidepanel_click_kai"],
+    ["Monitor", "sidepanel_opened::sidepanel_click_monitor"],
+  ])("expands and activates tab %s", async (tabName, trackEventId) => {
     const { wrapper, activateTab } = doMount();
-    expect(wrapper.find(`[title="${tabName}"]`).classes("expanded")).toBe(true);
+    // start by hiding the initial tab, to have a consistent state for all tests
+    await activateTab("Info");
 
     await activateTab(tabName);
     expect(wrapper.find(`[title="${tabName}"]`).classes("expanded")).toBe(true);
     expect(wrapper.find(`[title="${tabName}"]`).classes("active")).toBe(true);
+    expect(trackFn).toHaveBeenCalledWith({ id: trackEventId });
   });
 
   it("clicking on open tab should close it", async () => {
