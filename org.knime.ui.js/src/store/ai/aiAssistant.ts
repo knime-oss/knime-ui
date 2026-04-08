@@ -24,6 +24,7 @@ import type {
   ChainType,
   ConversationState,
   Feedback,
+  InquiryResponsePayload,
   InquiryTrace,
   KaiUsageState,
   Message,
@@ -181,13 +182,10 @@ export const useAIAssistantStore = defineStore("aiAssistant", {
      */
     async respondToInquiry({
       chainType,
-      selectedOptionId,
+      selectedOptionIds,
+      freeformInput,
       suffix,
-    }: {
-      chainType: ChainType;
-      selectedOptionId: string;
-      suffix?: string;
-    }) {
+    }: InquiryResponsePayload) {
       const pendingInquiry = this[chainType].pendingInquiry;
       if (!pendingInquiry) {
         return;
@@ -196,7 +194,8 @@ export const useAIAssistantStore = defineStore("aiAssistant", {
       // Store the response trace before clearing the inquiry
       this[chainType].pendingInquiryTraces.push({
         inquiry: pendingInquiry,
-        selectedOptionId,
+        selectedOptionIds,
+        freeformInput,
         suffix,
       });
 
@@ -212,6 +211,7 @@ export const useAIAssistantStore = defineStore("aiAssistant", {
       const projectId =
         this[chainType].projectAndWorkflowIds?.projectId ??
         useWorkflowStore().getProjectAndWorkflowIds.projectId;
+
       try {
         await promiseUtils.retryPromise({
           fn: () =>
@@ -220,14 +220,26 @@ export const useAIAssistantStore = defineStore("aiAssistant", {
               kaiInquiryResponse: {
                 projectId,
                 inquiryId: pendingInquiry.inquiryId,
-                selectedOptionId,
+                selection: {
+                  selectedOptionIds,
+                  ...(freeformInput ? { freeformInput } : {}),
+                },
               },
             }),
           retryCount: 1,
         });
       } catch (error) {
         consola.error("respondToInquiry", error);
-        this.setIsProcessing({ chainType, isProcessing: false });
+
+        try {
+          await API.kai.abortAiRequest({ kaiChainId: chainType });
+        } catch (abortError) {
+          consola.error(
+            "Failed to abort after respondToInquiry failure",
+            abortError,
+          );
+        }
+        this.clearChain({ chainType });
         this.pushMessage({
           chainType,
           role: KaiMessage.RoleEnum.Assistant,
@@ -417,7 +429,7 @@ export const useAIAssistantStore = defineStore("aiAssistant", {
             this[chainType].pendingInquiry = payload;
             this.respondToInquiry({
               chainType,
-              selectedOptionId: savedDecision,
+              selectedOptionIds: [savedDecision],
               suffix: "Remembered",
             });
             break;

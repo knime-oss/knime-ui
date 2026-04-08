@@ -1,5 +1,6 @@
 import {
   type KaiInquiry,
+  type KaiInquirySelection,
   KaiMessage,
   KaiQuickActionRequest,
   type KaiUsage,
@@ -37,13 +38,21 @@ export type HubItem = {
 };
 
 /**
+ * The payload submitted by the UI when responding to a K-AI inquiry.
+ */
+export type InquiryResponsePayload = KaiInquirySelection & {
+  chainType: ChainType;
+  /** Optional label suffix rendered in parentheses next to the selected option, e.g. "Saved" or "Remembered" */
+  suffix?: string;
+};
+
+/**
  * A trace of how the user (or auto-response logic) responded to a K-AI inquiry.
  * Stored on conversation-level during processing (`pendingInquiryTraces`), and at
  * message-level once processing is complete (`inquiryTraces`).
  */
-export type InquiryTrace = {
+export type InquiryTrace = KaiInquirySelection & {
   inquiry: KaiInquiry;
-  selectedOptionId: string;
   /** Optional label suffix rendered in parentheses next to the selected option, e.g. "Saved" or "Remembered" */
   suffix?: string;
 };
@@ -108,10 +117,7 @@ export type Feedback = {
   comment: string;
 };
 
-export type ChainType = Exclude<
-  keyof AiAssistantState,
-  "processedInteractionIds" | "usage"
->;
+export type ChainType = "qa" | "build";
 
 export type AiAssistantQAEventPayload = {
   message: string;

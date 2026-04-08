@@ -271,8 +271,10 @@ describe("KaiQuickBuild.vue", () => {
             title: "Allow?",
             description: "",
             options: [{ id: "yes", label: "Yes", style: "primary" }],
+            timeoutSeconds: 0,
+            defaultOptionId: "",
           },
-          selectedOptionId: "yes",
+          selectedOptionIds: ["yes"],
         },
       ];
       mockResult.value = createBuildPayload({ type: "SUCCESS" });

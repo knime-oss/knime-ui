@@ -2,8 +2,9 @@
 import { computed } from "vue";
 
 import CircleCheckIcon from "@knime/styles/img/icons/circle-check.svg";
-import CircleCloseIcon from "@knime/styles/img/icons/circle-close.svg";
+import LenseCheckIcon from "@knime/styles/img/icons/lense-check.svg";
 
+import { KaiInquiry } from "@/api/gateway-api/generated-api";
 import type { InquiryTrace } from "@/store/ai/types";
 
 type Props = {
@@ -12,26 +13,53 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const selectedOption = computed(() =>
-  props.trace.inquiry.options.find(
-    (opt) => opt.id === props.trace.selectedOptionId,
-  ),
+const isPermission = computed(
+  () =>
+    props.trace.inquiry.inquiryType === KaiInquiry.InquiryTypeEnum.Permission,
 );
 
-const isPrimary = computed(() => selectedOption.value?.style === "primary");
+const applySuffix = (label: string) => {
+  if (!props.trace.suffix) {
+    return label;
+  }
 
-const optionLabel = computed(() => {
-  const label = selectedOption.value?.label ?? props.trace.selectedOptionId;
-  return props.trace.suffix ? `${label} (${props.trace.suffix})` : label;
+  return `${label} (${props.trace.suffix})`;
+};
+
+const selectedOptionLabels = computed(() => {
+  if (
+    props.trace.selectedOptionIds.length === 0 &&
+    !props.trace.freeformInput
+  ) {
+    return [applySuffix("Skipped")];
+  }
+
+  const labels = props.trace.selectedOptionIds.map(
+    (id) =>
+      props.trace.inquiry.options.find((opt) => opt.id === id)?.label || id,
+  );
+
+  if (props.trace.freeformInput) {
+    labels.push(props.trace.freeformInput);
+  }
+
+  return labels.map(applySuffix);
 });
 </script>
 
 <template>
   <div class="inquiry-response-trace">
-    <CircleCheckIcon v-if="isPrimary" class="icon" />
-    <CircleCloseIcon v-else class="icon" />
-    <span class="title">{{ trace.inquiry.title }}</span>
-    <span class="option-label">{{ optionLabel }}</span>
+    <CircleCheckIcon v-if="isPermission" class="icon" />
+    <LenseCheckIcon v-else class="icon" />
+
+    <div class="text">
+      <span class="title">{{ trace.inquiry.title }}</span>
+      <span class="selection-label">
+        <span v-for="(label, index) in selectedOptionLabels" :key="index">
+          {{ label }}
+        </span>
+      </span>
+    </div>
   </div>
 </template>
 
@@ -40,9 +68,9 @@ const optionLabel = computed(() => {
 
 .inquiry-response-trace {
   display: grid;
-  grid-template-columns: 16px 1fr minmax(0, 20%);
+  grid-template-columns: 10px 1fr;
   gap: var(--kds-spacing-container-0-5x);
-  align-items: center;
+  align-items: start;
   font-size: 13px;
   color: var(--knime-dove-gray);
 
@@ -52,14 +80,23 @@ const optionLabel = computed(() => {
     stroke: var(--knime-dove-gray);
   }
 
+  & .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   & .title {
     min-width: 0;
     font-size: 11px;
+    line-height: 14px;
   }
 
-  & .option-label {
+  & .selection-label {
+    display: flex;
+    flex-direction: column;
     font-size: 9px;
-    text-align: right;
+    line-height: 14px;
   }
 }
 </style>
