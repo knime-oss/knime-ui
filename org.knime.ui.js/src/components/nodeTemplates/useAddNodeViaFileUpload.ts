@@ -4,6 +4,7 @@ import { storeToRefs } from "pinia";
 
 import type { XY } from "@/api/gateway-api/generated-api";
 import { freeSpaceInCanvas } from "@/lib/workflow-canvas";
+import { useAnalytics } from "@/services/analytics";
 import { getToastPresets } from "@/services/toastPresets";
 import { useApplicationStore } from "@/store/application/application";
 import { useCurrentCanvasStore } from "@/store/canvas/useCurrentCanvasStore";
@@ -95,7 +96,7 @@ export const useAddNodeViaFileUpload = () => {
     files.filter((file) => !getNodeTemplateId(file.name)),
   ];
 
-  const createAddNodeCallback = (position: XY) => {
+  const createAddNodeCallback = (position: XY, source: "dialog" | "drop") => {
     let counter = 0;
     return async ({ name, parentId, uploadId }) => {
       const uploadedFile = await getSpaceItemByName(name, parentId);
@@ -120,7 +121,7 @@ export const useAddNodeViaFileUpload = () => {
       const { spaceId, providerId } = activeProjectOrigin.value!;
 
       try {
-        await useNodeInteractionsStore().addNativeNode({
+        const { newNodeId } = await useNodeInteractionsStore().addNativeNode({
           position: positionWithOffset(),
           nodeFactory: { className: nodeTemplateId },
           spaceItemReference: {
@@ -129,6 +130,20 @@ export const useAddNodeViaFileUpload = () => {
             itemId: uploadedFile.id,
           },
         });
+
+        if (newNodeId) {
+          useAnalytics().track({
+            id:
+              source === "drop"
+                ? "node_created::canvas_dragdrop_datafile"
+                : "node_created::floatingcanvastools_button_addnodebyfile",
+            payload: {
+              nodeType: "node",
+              nodeFactoryId: nodeTemplateId,
+            },
+          });
+        }
+
         setProcessingCompleted({ uploadId });
       } catch (error) {
         setProcessingFailed({ uploadId });
@@ -161,7 +176,7 @@ export const useAddNodeViaFileUpload = () => {
       files: supportedFiles,
       parentId: parentId.value,
       isFileWithProcessing: (_file) => true,
-      completeCallback: createAddNodeCallback(center),
+      completeCallback: createAddNodeCallback(center, "dialog"),
     });
   };
 
@@ -185,7 +200,7 @@ export const useAddNodeViaFileUpload = () => {
       files: supportedFiles,
       parentId: parentId.value,
       isFileWithProcessing: (_file) => true,
-      completeCallback: createAddNodeCallback(dropPosition),
+      completeCallback: createAddNodeCallback(dropPosition, "drop"),
     });
   };
 

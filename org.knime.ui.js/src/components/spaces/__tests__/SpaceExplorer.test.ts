@@ -23,6 +23,11 @@ import SpaceExplorer from "../SpaceExplorer.vue";
 const mockedAPI = deepMocked(API);
 
 const askConfirmationMock = vi.hoisted(() => vi.fn());
+const trackFn = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({ track: trackFn }),
+}));
 
 vi.mock("@knime/kds-components", async (importOriginal) => {
   const original = await importOriginal();
@@ -828,6 +833,7 @@ describe("SpaceExplorer.vue", () => {
     });
 
     it("should add a node to canvas when dragged from the file explorer", async () => {
+      trackFn.mockClear();
       document.elementFromPoint = vi.fn().mockReturnValue(null);
       const { wrapper, mockedStores } = await doMountAndLoad({
         fileExtensionToNodeTemplateId: {
@@ -844,6 +850,9 @@ describe("SpaceExplorer.vue", () => {
           ],
         },
       });
+      vi.mocked(mockedStores.nodeInteractionsStore.getNodeById).mockReturnValue(
+        {} as never,
+      );
 
       const event = new MouseEvent("dragend") as DragEvent;
 
@@ -875,9 +884,17 @@ describe("SpaceExplorer.vue", () => {
       });
       await flushPromises();
       expect(onComplete).toHaveBeenCalledWith(true);
+      expect(trackFn).toHaveBeenCalledWith({
+        id: "node_created::explorer_dragdrop_",
+        payload: {
+          nodeFactoryId: "org.knime.test.test.nodeFactory",
+          nodeType: "node",
+        },
+      });
     });
 
     it("should add a component to canvas when dragged from the file explorer", async () => {
+      trackFn.mockClear();
       document.elementFromPoint = vi.fn().mockReturnValue(null);
       const { wrapper, mockedStores } = await doMountAndLoad({
         // components don't have an extension associated to them
@@ -923,6 +940,10 @@ describe("SpaceExplorer.vue", () => {
       });
       await flushPromises();
       expect(onComplete).toHaveBeenCalledWith(true);
+      expect(trackFn).toHaveBeenCalledWith({
+        id: "node_created::explorer_dragdrop_",
+        payload: { nodeType: "component", nodeHubId: "0" },
+      });
     });
 
     it("should display the NodePreview when dragging supported file above canvas", async () => {
