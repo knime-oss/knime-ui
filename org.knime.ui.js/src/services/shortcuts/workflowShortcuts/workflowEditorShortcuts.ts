@@ -93,7 +93,12 @@ const openQuickActionMenu = (
   menuMode: QuickActionMenuMode,
 ): {
   opened: boolean;
-  target: { node: KnimeNode; port: NodePort; portTypeId: string } | null;
+  target: {
+    node: KnimeNode;
+    port: NodePort;
+    portTypeId: string;
+    openedSide: NodeRelation;
+  } | null;
 } => {
   const positionFromContextMenu = payload?.metadata?.position as XY;
   const store = useCanvasAnchoredComponentsStore();
@@ -183,6 +188,7 @@ const openQuickActionMenu = (
       node: predecessorNode,
       port: nextPort,
       portTypeId: nextPort.typeId,
+      openedSide: nextSide,
     },
   };
 };
@@ -217,6 +223,8 @@ const workflowEditorShortcuts: WorkflowEditorShortcuts = {
                 nodePortId: target.portTypeId,
                 nodePortIndex: target.port.index,
                 nodeFactoryId,
+                direction:
+                  target.openedSide === "SUCCESSORS" ? "forward" : "backward",
               },
             },
           });

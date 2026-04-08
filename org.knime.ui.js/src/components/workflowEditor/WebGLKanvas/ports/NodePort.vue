@@ -138,6 +138,7 @@ const onPointerDown = (event: FederatedPointerEvent) => {
             nodePortId: props.port.typeId,
             nodeFactoryId: nodeInteractionsStore.getNodeFactory(props.nodeId)
               .className,
+            direction: props.direction === "out" ? "forward" : "backward",
           },
         },
       });

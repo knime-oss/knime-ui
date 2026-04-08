@@ -140,6 +140,10 @@ const trackInsertion = (
           nodeFactoryId: sourceNodeFactory.className,
           nodePortIndex: props.quickActionContext.port.index,
           nodePortId: props.quickActionContext.port.typeId,
+          direction:
+            props.quickActionContext.nodeRelation === "SUCCESSORS"
+              ? "forward"
+              : "backward",
         },
       },
     });
