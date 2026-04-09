@@ -15,6 +15,7 @@ export const waitForEmbeddingContext = async (): Promise<EmbeddingContext> => {
 
     return {
       wsConnectionUri: import.meta.env.VITE_BROWSER_DEV_WS_URL,
+      httpResourceUri: import.meta.env.VITE_BROWSER_DEV_HTTP_URL,
       restApiBaseUrl: "_NOOP_",
       userIdleTimeout: twentyMinutes,
       jobId: "_NOOP_",
@@ -38,12 +39,14 @@ export const waitForEmbeddingContext = async (): Promise<EmbeddingContext> => {
     return {
       ...context,
       wsConnectionUri: import.meta.env.VITE_BROWSER_DEV_WS_URL,
+      httpResourceUri: import.meta.env.VITE_BROWSER_DEV_HTTP_URL,
     } satisfies EmbeddingContext;
   }
 
   const context = {
     ...getMockContext(),
     restApiBaseUrl: import.meta.env.VITE_BROWSER_DEV_HTTP_URL ?? "",
+    httpResourceUri: import.meta.env.VITE_BROWSER_DEV_HTTP_URL,
   };
   embeddingSDK.guest.setContext(context);
   return context;

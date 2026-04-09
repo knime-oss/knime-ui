@@ -3,6 +3,7 @@ import { runInEnvironment } from "@/environment";
 type Context = {
   jobId: string;
   restAPIBaseURL: string;
+  httpResourceUri?: string;
 };
 
 let __context: Context;
@@ -43,7 +44,9 @@ const uiExtensionResource = (path: string, baseUrl?: string): string => {
         return "";
       }
 
-      return `${__context.restAPIBaseURL}/jobs/${__context.jobId}/workflow/wizard/web-resources/${path}`;
+      return __context.httpResourceUri
+        ? `${__context.httpResourceUri}/${path}`
+        : `${__context.restAPIBaseURL}/jobs/${__context.jobId}/workflow/wizard/web-resources/${path}`;
     },
   });
 };
@@ -90,7 +93,9 @@ const hintAsset = (url: string) => {
       const ASSET_PATH = "org/knime/ui/js";
       const withLeadingSlash = url.startsWith("/") ? url : `/${url}`;
       const path = `${ASSET_PATH}${withLeadingSlash}`;
-      return `${__context.restAPIBaseURL}/jobs/${__context.jobId}/workflow/wizard/web-resources/${path}`;
+      return __context.httpResourceUri
+        ? `${__context.httpResourceUri}/${path}`
+        : `${__context.restAPIBaseURL}/jobs/${__context.jobId}/workflow/wizard/web-resources/${path}`;
     },
   });
 };

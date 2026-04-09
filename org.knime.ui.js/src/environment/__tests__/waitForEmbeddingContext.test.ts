@@ -24,6 +24,7 @@ vi.mock("@knime/hub-features", async (importOriginal) => {
           Promise.resolve({
             wsConnectionUri: "real-value",
             restApiBaseUrl: "real-value",
+            httpResourceUri: "real-value",
           }),
         ),
         setContext: vi.fn(),
@@ -44,7 +45,7 @@ describe("waitForEmbeddingContext", () => {
     // ensure same state
     import.meta.env.PROD = false;
     import.meta.env.DEV = false;
-    import.meta.env.mode = "";
+    import.meta.env.MODE = "";
   });
 
   afterEach(() => {
@@ -53,19 +54,23 @@ describe("waitForEmbeddingContext", () => {
 
   it("works for PROD", async () => {
     import.meta.env.PROD = true;
-    const { wsConnectionUri, restApiBaseUrl } = await waitForEmbeddingContext();
+    const { wsConnectionUri, restApiBaseUrl, httpResourceUri } =
+      await waitForEmbeddingContext();
     expect(embeddingSDK.guest.waitForContext).toHaveBeenCalled();
     expect(wsConnectionUri).toBe("real-value");
     expect(restApiBaseUrl).toBe("real-value");
+    expect(httpResourceUri).toBe("real-value");
   });
 
   it("works for e2e", async () => {
-    import.meta.env.mode = "e2e";
+    import.meta.env.MODE = "e2e";
 
-    const { wsConnectionUri, restApiBaseUrl } = await waitForEmbeddingContext();
+    const { wsConnectionUri, restApiBaseUrl, httpResourceUri } =
+      await waitForEmbeddingContext();
     expect(embeddingSDK.guest.waitForContext).not.toHaveBeenCalled();
     expect(wsConnectionUri).toBe("ws://local.ws");
-    expect(restApiBaseUrl).toBe("http://local.http");
+    expect(restApiBaseUrl).toBe("_NOOP_");
+    expect(httpResourceUri).toBe("http://local.http");
   });
 
   it("works for DEV", async () => {
@@ -73,10 +78,12 @@ describe("waitForEmbeddingContext", () => {
     // @ts-expect-error
     import.meta.env.VITE_BROWSER_DEV_MODE_EMBEDDED = "false";
 
-    const { wsConnectionUri, restApiBaseUrl } = await waitForEmbeddingContext();
+    const { wsConnectionUri, restApiBaseUrl, httpResourceUri } =
+      await waitForEmbeddingContext();
     expect(embeddingSDK.guest.waitForContext).not.toHaveBeenCalled();
     expect(wsConnectionUri).toBe("ws://local.ws");
     expect(restApiBaseUrl).toBe("http://local.http");
+    expect(httpResourceUri).toBe("http://local.http");
   });
 
   it("works for DEV (embedded mode)", async () => {
@@ -84,9 +91,11 @@ describe("waitForEmbeddingContext", () => {
     // @ts-expect-error
     import.meta.env.VITE_BROWSER_DEV_MODE_EMBEDDED = "true";
 
-    const { wsConnectionUri, restApiBaseUrl } = await waitForEmbeddingContext();
+    const { wsConnectionUri, restApiBaseUrl, httpResourceUri } =
+      await waitForEmbeddingContext();
     expect(embeddingSDK.guest.waitForContext).toHaveBeenCalled();
     expect(wsConnectionUri).toBe("ws://local.ws");
     expect(restApiBaseUrl).toBe("real-value");
+    expect(httpResourceUri).toBe("http://local.http");
   });
 });

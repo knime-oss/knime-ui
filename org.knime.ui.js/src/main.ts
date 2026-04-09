@@ -56,6 +56,7 @@ try {
 
       webResourceLocation.setContext({
         jobId: embeddingContext.jobId,
+        httpResourceUri: embeddingContext.httpResourceUri,
         restAPIBaseURL: embeddingContext.restApiBaseUrl,
       });
 
