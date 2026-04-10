@@ -173,6 +173,27 @@ describe("workflow::index", () => {
         );
       });
 
+      it("allows deleting connection bendpoints on non-deleteable connections", async () => {
+        const { selectionStore, workflowStore } = setupStoreWithWorkflow();
+
+        selectionStore.selectBendpoints(
+          selectionStore.getBendpointId("connection-1", 0),
+        );
+
+        await workflowStore.deleteSelectedObjects();
+
+        expect(mockedAPI.workflowCommand.Delete).toHaveBeenNthCalledWith(1, {
+          projectId: "foo",
+          workflowId: "test",
+          nodeIds: [],
+          connectionIds: [],
+          annotationIds: [],
+          connectionBendpoints: {
+            "connection-1": [0],
+          },
+        });
+      });
+
       it("nodes and connections", async () => {
         const { workflowStore, selectionStore } = setupStoreWithWorkflow();
 
