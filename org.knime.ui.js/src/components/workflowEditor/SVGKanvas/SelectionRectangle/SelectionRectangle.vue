@@ -164,7 +164,6 @@ export default defineComponent({
       this: any,
       event: PointerEvent,
     ) {
-      /* eslint-disable no-invalid-this */
       if (this.pointerId !== event.pointerId) {
         return;
       }
@@ -187,7 +186,6 @@ export default defineComponent({
       }
 
       this.clearState();
-      /* eslint-enable no-invalid-this */
     }),
 
     clearState() {
@@ -202,7 +200,6 @@ export default defineComponent({
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateRectangleSelection: throttle(function (this: any, e) {
-      /* eslint-disable no-invalid-this */
       if (this.pointerId !== e.pointerId) {
         return;
       }
@@ -221,7 +218,6 @@ export default defineComponent({
         e.clientY,
       ]);
       this.previewSelectionForItemsInRectangle(this.startPos, this.endPos);
-      /* eslint-enable no-invalid-this */
     }),
 
     previewSelectionForItemsInRectangle(startPos: XY, endPos: XY) {

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from "vue";
+import {
+  type ComponentPublicInstance,
+  type Ref,
+  computed,
+  onMounted,
+  useTemplateRef,
+} from "vue";
 import { API } from "@api";
 import { storeToRefs } from "pinia";
 
@@ -301,7 +307,7 @@ onMounted(() => {
   if (uploadButton.value) {
     useHint().createHint({
       hintId: HINTS.UPLOAD_BUTTON,
-      referenceElement: uploadButton,
+      referenceElement: uploadButton as Ref<ComponentPublicInstance>,
     });
   }
 });
@@ -330,6 +336,7 @@ const handleNavigateToHubHome = (event: MouseEvent) => {
     >
       <KdsButton
         leading-icon="home"
+        ariaLabel="Navigate to Home"
         variant="transparent"
         @click="handleNavigateToHubHome"
       />

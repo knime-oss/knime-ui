@@ -99,7 +99,7 @@ const saveProject = async () => {
     v-if="isDirty || isError"
     class="sync-button"
     :title="syncButtonTitle"
-    aria-label="Sync"
+    ariaLabel="Sync"
     :leading-icon="
       syncState?.isAutoSyncEnabled ? 'cloud-pending-changes' : 'cloud-upload'
     "

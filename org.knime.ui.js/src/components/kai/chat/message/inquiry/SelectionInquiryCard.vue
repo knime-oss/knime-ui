@@ -142,7 +142,7 @@ const handleKeydown = (event: KeyboardEvent) => {
         <KdsTextInput
           ref="freeformInputRef"
           v-model="freeformText"
-          aria-label="Freeform response"
+          ariaLabel="Freeform response"
           placeholder="Type your answer..."
         />
       </div>

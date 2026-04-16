@@ -137,7 +137,6 @@ type ObjectBoundsOption = {
   };
 };
 
-// eslint-disable-next-line complexity
 export const getBounds = (
   {
     nodes = {},

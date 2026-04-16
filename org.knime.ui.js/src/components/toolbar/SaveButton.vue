@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { storeToRefs } from "pinia";
 
 import { type MenuItem, SubMenu } from "@knime/components";
-import { KdsButton } from "@knime/kds-components";
+import { KdsButton, type KdsButtonProps } from "@knime/kds-components";
 import DropdownIcon from "@knime/styles/img/icons/arrow-dropdown.svg";
 
 import { useShortcuts } from "@/services/shortcuts";
@@ -28,7 +28,7 @@ const mainAction = computed(() => {
     return {
       title: toolbarButtonTitle($shortcuts.get("save")),
       label: $shortcuts.getText("save"),
-      icon: "save",
+      icon: "save" as KdsButtonProps["leadingIcon"],
       disabled: !$shortcuts.isEnabled("save"),
       onClick: () => $shortcuts.dispatch("save"),
     };
@@ -36,7 +36,7 @@ const mainAction = computed(() => {
     return {
       title: toolbarButtonTitle($shortcuts.get("saveAs")),
       label: $shortcuts.getText("saveAs"),
-      icon: "save-as",
+      icon: "save-as" as KdsButtonProps["leadingIcon"],
       disabled: !$shortcuts.isEnabled("saveAs"),
       onClick: () => $shortcuts.dispatch("saveAs"),
     };
@@ -80,7 +80,6 @@ const subMenuItems = computed((): MenuItem[] => {
       data-test-id="main-action"
       :disabled="mainAction.disabled"
       :title="mainAction.title"
-      :aria-label="mainAction.label"
       :label="mainAction.label"
       :leading-icon="mainAction.icon"
       variant="transparent"

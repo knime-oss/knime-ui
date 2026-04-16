@@ -52,6 +52,7 @@ const enableWorkflowActions = import.meta.env.MODE !== "e2e" && devMode;
   >
     <KdsButton
       title="Upload a local data file. A node that reads this file will be added automatically."
+      ariaLabel="Upload a local data file. A node that reads this file will be added automatically."
       data-test-id="wf-action-add-node-by-file"
       leading-icon="file-text"
       variant="transparent"
