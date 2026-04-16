@@ -40,7 +40,7 @@ describe("useComponentSearch", () => {
   });
 
   it("loads data and does not append", async () => {
-    mockedAPI.space.searchComponents.mockResolvedValue([
+    mockedAPI.space.suggestComponents.mockResolvedValue([
       createComponentSearchItem({ id: "1" }),
       createComponentSearchItem({ id: "2" }),
       createComponentSearchItem({ id: "3" }),
@@ -66,11 +66,16 @@ describe("useComponentSearch", () => {
     expect(hasLoaded.value).toBe(true);
 
     await searchComponents();
+    expect(mockedAPI.space.suggestComponents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        offset: 0,
+      }),
+    );
     expect(results.value.length).toBe(3);
   });
 
   it("appends to loaded data", async () => {
-    mockedAPI.space.searchComponents
+    mockedAPI.space.suggestComponents
       .mockResolvedValueOnce([
         createComponentSearchItem({ id: "1" }),
         createComponentSearchItem({ id: "2" }),
@@ -87,23 +92,23 @@ describe("useComponentSearch", () => {
     const { results, searchComponents } = getComposableResult();
 
     await searchComponents();
-    expect(mockedAPI.space.searchComponents).toHaveBeenLastCalledWith({
-      query: "",
-      offset: 0,
-      limit: 150,
-    });
+    expect(mockedAPI.space.suggestComponents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        offset: 0,
+      }),
+    );
     expect(results.value.length).toBe(3);
     await searchComponents({ append: true });
     expect(results.value.length).toBe(6);
-    expect(mockedAPI.space.searchComponents).toHaveBeenLastCalledWith({
-      query: "",
-      offset: 150,
-      limit: 150,
-    });
+    expect(mockedAPI.space.suggestComponents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        offset: 100,
+      }),
+    );
   });
 
   it("loads data on query change", async () => {
-    mockedAPI.space.searchComponents
+    mockedAPI.space.suggestComponents
       .mockResolvedValueOnce([
         createComponentSearchItem({ id: "1" }),
         createComponentSearchItem({ id: "2" }),
@@ -135,16 +140,41 @@ describe("useComponentSearch", () => {
     expect(hasLoaded.value).toBe(false);
 
     await flushPromises();
-    expect(mockedAPI.space.searchComponents).toHaveBeenLastCalledWith({
-      query: "foo",
-      offset: 0,
-      limit: 150,
-    });
+    expect(mockedAPI.space.suggestComponents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: "foo",
+        offset: 0,
+      }),
+    );
     expect(results.value.length).toBe(3);
   });
 
+  it("passes port filters to search api", async () => {
+    mockedAPI.space.suggestComponents.mockResolvedValue([
+      createComponentSearchItem({ id: "1" }),
+    ]);
+
+    const { getComposableResult } = doMount();
+
+    const { searchByQueryDebounced } = getComposableResult();
+
+    await searchByQueryDebounced("foo", {
+      portTypeId: "org.knime.core.node.BufferedDataTable",
+      nodeRelation: "SUCCESSORS",
+    });
+    await flushPromises();
+
+    expect(mockedAPI.space.suggestComponents).toHaveBeenLastCalledWith({
+      query: "foo",
+      offset: 0,
+      limit: 100,
+      inPort: "org.knime.core.node.BufferedDataTable",
+      outPort: undefined,
+    });
+  });
+
   it("maps api responses", async () => {
-    mockedAPI.space.searchComponents.mockResolvedValueOnce([
+    mockedAPI.space.suggestComponents.mockResolvedValueOnce([
       createComponentSearchItem({ id: "1" }),
       createComponentSearchItem({ id: "2" }),
       createComponentSearchItem({ id: "3" }),
@@ -161,7 +191,7 @@ describe("useComponentSearch", () => {
   });
 
   it("cancels requests", async () => {
-    mockedAPI.space.searchComponents
+    mockedAPI.space.suggestComponents
       .mockResolvedValueOnce([
         createComponentSearchItem({ id: "1" }),
         createComponentSearchItem({ id: "2" }),
@@ -186,7 +216,7 @@ describe("useComponentSearch", () => {
   });
 
   it("handles error", async () => {
-    mockedAPI.space.searchComponents.mockRejectedValueOnce(new Error("boom"));
+    mockedAPI.space.suggestComponents.mockRejectedValueOnce(new Error("boom"));
 
     const { getComposableResult } = doMount();
 

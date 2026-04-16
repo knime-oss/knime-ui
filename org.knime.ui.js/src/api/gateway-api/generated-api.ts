@@ -7762,22 +7762,26 @@ const space = function(rpcClient: RPCClient) {
          * @param {string} [params.query] Search term used to filter components by name, tags, or description.
          * @param {number} [params.limit] Controls the maximum number of search results returned.
          * @param {number} [params.offset] Controls the starting position for pagination of search results.
+         * @param {string} [params.inPort] Optional required input port type id.
+         * @param {string} [params.outPort] Optional required output port type id.
          * @param {*} [params.options] Override http request option.
          * @throws {RequiredError}
          * @throws {ServiceCallException} If a Gateway service call failed for some reason.
          * @throws {LoggedOutException} If a web request could not be authorized because the space provider isn&#39;t logged in
          * @throws {NetworkException} If a Gateway service call failed due to a network error.
          */
-        async searchComponents(
-        	params: { query?: string,  limit?: number,  offset?: number  }
+        async suggestComponents(
+        	params: { query?: string,  limit?: number,  offset?: number,  inPort?: string,  outPort?: string  }
         ): Promise<Array<ComponentSearchItem>> {
             const defaultParams = { 
                 query: null,
                 limit: null,
                 offset: null,
+                inPort: null,
+                outPort: null,
             }
             
-            return rpcClient.call('SpaceService.searchComponents', { ...defaultParams, ...params });
+            return rpcClient.call('SpaceService.suggestComponents', { ...defaultParams, ...params });
         },
     }
 };

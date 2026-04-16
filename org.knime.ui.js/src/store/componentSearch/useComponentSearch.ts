@@ -4,20 +4,30 @@ import { API } from "@api";
 
 import { promise } from "@knime/utils";
 
+import type { NodeRelation } from "@/api/custom-types";
 import type { ComponentNodeTemplateWithExtendedPorts } from "@/lib/data-mappers";
 import { nodeTemplate } from "@/lib/data-mappers";
 
-const PAGE_SIZE = 150;
+const PAGE_SIZE = 100;
 const SEARCH_DEBOUNCE_MS = 300;
 
 export const useComponentSearch = () => {
   const isLoading = ref(false);
   const hasLoaded = ref(false);
   const query = ref("");
+  const portTypeId = ref<string | null>(null);
+  const nodeRelation = ref<NodeRelation | null>(null);
   const currentOffset = ref(0);
 
   const results = ref<ComponentNodeTemplateWithExtendedPorts[]>([]);
   let abortController: AbortController;
+
+  const getPortFilters = () => ({
+    inPort:
+      nodeRelation.value === "SUCCESSORS" ? portTypeId.value ?? null : null,
+    outPort:
+      nodeRelation.value === "PREDECESSORS" ? portTypeId.value ?? null : null,
+  });
 
   const fetchResults = async (
     params: { append?: boolean; onDone?: () => void } = {},
@@ -36,18 +46,26 @@ export const useComponentSearch = () => {
     abortController = newAbortController;
 
     try {
+      const requestOffset = append ? currentOffset.value * PAGE_SIZE : 0;
+
       consola.info("componentSearch:: Fetching results", {
         query: query.value,
-        offset: currentOffset.value,
+        offset: requestOffset,
         limit: PAGE_SIZE,
       });
 
       const response = await runAbortablePromise(async () => {
-        const apiResponse = await API.space.searchComponents({
+        const { inPort, outPort } = getPortFilters();
+
+        const request: Parameters<typeof API.space.suggestComponents>[0] = {
           query: query.value,
-          offset: currentOffset.value * PAGE_SIZE,
+          offset: requestOffset,
           limit: PAGE_SIZE,
-        });
+          inPort: inPort ?? undefined,
+          outPort: outPort ?? undefined,
+        };
+
+        const apiResponse = await API.space.suggestComponents(request);
 
         return apiResponse.map(
           nodeTemplate.toComponentTemplateWithExtendedPorts,
@@ -57,7 +75,7 @@ export const useComponentSearch = () => {
       results.value = append ? results.value.concat(response) : response;
 
       hasLoaded.value = true;
-      currentOffset.value++;
+      currentOffset.value = append ? currentOffset.value + 1 : 1;
 
       params.onDone?.();
     } catch (error) {
@@ -86,9 +104,15 @@ export const useComponentSearch = () => {
    */
   const searchByQueryDebounced = async (
     value: string,
-    opts: { onDone?: () => void } = {},
+    opts: {
+      onDone?: () => void;
+      portTypeId?: string | null;
+      nodeRelation?: NodeRelation | null;
+    } = {},
   ) => {
     query.value = value;
+    portTypeId.value = opts.portTypeId ?? null;
+    nodeRelation.value = opts.nodeRelation ?? null;
     currentOffset.value = 0;
     results.value = [];
     hasLoaded.value = false;
@@ -97,8 +121,20 @@ export const useComponentSearch = () => {
     await debouncedFetchResults({ onDone: opts.onDone });
   };
 
+  const setSearchContext = (
+    opts: {
+      portTypeId?: string | null;
+      nodeRelation?: NodeRelation | null;
+    } = {},
+  ) => {
+    portTypeId.value = opts.portTypeId ?? null;
+    nodeRelation.value = opts.nodeRelation ?? null;
+  };
+
   const clearSearch = () => {
     query.value = "";
+    portTypeId.value = null;
+    nodeRelation.value = null;
     currentOffset.value = 0;
     results.value = [];
     hasLoaded.value = false;
@@ -112,6 +148,7 @@ export const useComponentSearch = () => {
     results,
     searchComponents: (opts: { append?: boolean } = {}) => fetchResults(opts),
     searchByQueryDebounced,
+    setSearchContext,
     clearSearch,
   };
 };

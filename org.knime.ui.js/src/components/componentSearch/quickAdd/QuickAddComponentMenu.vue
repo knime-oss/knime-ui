@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { storeToRefs } from "pinia";
 
 import { SearchInput } from "@knime/components";
@@ -35,6 +41,7 @@ const { isLoading, hasLoaded, results, query } =
 const onSearchInputChange = async (searchTerm: string) => {
   try {
     await componentSearchStore.searchByQueryDebounced(searchTerm, {
+      ...getComponentSearchPortFilters(),
       onDone: () => {
         useAnalytics().track({
           id: "node_searched::qam_type_",
@@ -64,6 +71,18 @@ const canvasPosition = computed(() => props.quickActionContext.canvasPosition);
 const nodeId = computed(() => props.quickActionContext.nodeId);
 const port = computed(() => props.quickActionContext.port);
 const nodeRelation = computed(() => props.quickActionContext.nodeRelation);
+
+function getComponentSearchPortFilters() {
+  return {
+    portTypeId: port.value?.typeId ?? null,
+    nodeRelation: nodeRelation.value ?? null,
+  };
+}
+
+const fetchComponentResults = (params: { append: boolean }) => {
+  componentSearchStore.setSearchContext(getComponentSearchPortFilters());
+  return componentSearchStore.searchComponents(params);
+};
 
 const addNode = async (
   nodeTemplate: NodeTemplateWithExtendedPorts,
@@ -129,6 +148,15 @@ const searchEnterKey = () => {
 onBeforeUnmount(() => {
   componentSearchStore.clearSearch();
 });
+
+watch(port, async (newPort, oldPort) => {
+  if (newPort?.index !== oldPort?.index) {
+    await componentSearchStore.searchByQueryDebounced(
+      componentSearchStore.query,
+      getComponentSearchPortFilters(),
+    );
+  }
+});
 </script>
 
 <template>
@@ -154,7 +182,7 @@ onBeforeUnmount(() => {
       :is-loading="isLoading"
       :has-loaded="hasLoaded"
       :results="results"
-      :fetch-data="componentSearchStore.searchComponents"
+      :fetch-data="fetchComponentResults"
       @nav-reached-top="($refs.search as any).focus()"
       @on-enter-key="addNode($event, 'enter')"
     >

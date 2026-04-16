@@ -151,7 +151,7 @@ export const mockWebsocket = async (
           return;
         }
 
-        case "SpaceService.searchComponents": {
+        case "SpaceService.suggestComponents": {
           answerFromFile(
             path.resolve(
               import.meta.dirname,
