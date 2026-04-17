@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
 
 import PlusIcon from "@knime/styles/img/icons/node-stack.svg";
 
 import Metainfo from "@/assets/metainfo.svg";
 import { useIsKaiEnabled } from "@/composables/useIsKaiEnabled";
+import { TABS } from "@/store/panel";
 import { createNativeNode, createWorkflow } from "@/test/factories";
 import { mockStores } from "@/test/utils/mockStores";
 import Sidebar from "../Sidebar.vue";
@@ -64,12 +65,11 @@ describe("Sidebar", () => {
     isWorkflowEmpty = false,
     isKaiEnabled = true,
   } = {}) => {
-    const { testingPinia, panelStore, workflowStore, applicationStore } =
-      mockStores();
+    const mockedStores = mockStores();
 
-    applicationStore.setActiveProjectId("activeProject1");
+    mockedStores.applicationStore.setActiveProjectId("activeProject1");
 
-    workflowStore.setActiveWorkflow(
+    mockedStores.workflowStore.setActiveWorkflow(
       createWorkflow({
         projectId: "activeProject1",
         info: {
@@ -98,7 +98,7 @@ describe("Sidebar", () => {
         ...props,
       },
       global: {
-        plugins: [testingPinia],
+        plugins: [mockedStores.testingPinia],
         stubs: {
           ContextAwareDescription: true,
           NodeRepository: true,
@@ -114,8 +114,8 @@ describe("Sidebar", () => {
     };
 
     return {
+      ...mockedStores,
       wrapper,
-      panelStore,
       activateTab,
       isKaiEnabledRef,
     };
@@ -125,8 +125,10 @@ describe("Sidebar", () => {
     vi.clearAllMocks();
   });
 
-  it("renders default", () => {
-    const { wrapper } = doMount();
+  it("renders default", async () => {
+    const { wrapper } = doMount({ isWorkflowEmpty: false });
+
+    await nextTick();
     expect(wrapper.exists()).toBe(true);
     expect(wrapper.findComponent(Metainfo).exists()).toBe(true);
     expect(wrapper.findComponent(PlusIcon).exists()).toBe(true);
@@ -135,6 +137,22 @@ describe("Sidebar", () => {
     expect(wrapper.find('[title="Nodes"]').classes("active")).toBe(false);
     wrapper.findAll("li").forEach((wp) => {
       expect(wp.classes("expanded")).toBe(true);
+    });
+  });
+
+  describe("initialize default tab", () => {
+    it("for empty workflows", () => {
+      const { panelStore } = doMount({ isWorkflowEmpty: true });
+      expect(panelStore.setCurrentProjectActiveTab).toHaveBeenCalledWith(
+        TABS.NODE_REPOSITORY,
+      );
+    });
+
+    it("for non-empty workflows", () => {
+      const { panelStore } = doMount({ isWorkflowEmpty: false });
+      expect(panelStore.setCurrentProjectActiveTab).toHaveBeenCalledWith(
+        TABS.CONTEXT_AWARE_DESCRIPTION,
+      );
     });
   });
 
@@ -198,18 +216,6 @@ describe("Sidebar", () => {
   it("has portal for extension panel", () => {
     const { wrapper } = doMount();
     expect(wrapper.findComponent(SidebarExtensionPanel).exists()).toBe(true);
-  });
-
-  it("should show node repository if workflow is empty", () => {
-    const { wrapper } = doMount({
-      isWorkflowEmpty: true,
-    });
-
-    expect(wrapper.find('[title="Nodes"]').classes("active")).toBe(true);
-    expect(wrapper.find('[title="Info"]').classes("active")).toBe(false);
-    wrapper.findAll("li").forEach((wp) => {
-      expect(wp.classes("expanded")).toBe(true);
-    });
   });
 
   it("should hide the 'K-AI' tab if K-AI is disabled", () => {

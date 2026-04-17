@@ -1,7 +1,6 @@
 import { defineStore } from "pinia";
 
 import { useApplicationStore } from "@/store/application/application";
-import { useWorkflowStore } from "@/store/workflow/workflow";
 
 /**
  * Store that manages the global state of the side-panel (tabs plus expanding drawer).
@@ -73,21 +72,21 @@ export const usePanelStore = defineStore("panel", {
     },
   },
   getters: {
+    getActiveTabForProject(state) {
+      return (projectId: string): TabValues | undefined => {
+        return state.activeTab[projectId];
+      };
+    },
+
     isTabActive(state) {
       return (tabName: TabValues) => {
         const activeProjectId = useApplicationStore().activeProjectId;
-
-        const getDefaultTab = () => {
-          return useWorkflowStore().isWorkflowEmpty
-            ? TABS.NODE_REPOSITORY
-            : TABS.CONTEXT_AWARE_DESCRIPTION;
-        };
 
         if (!activeProjectId) {
           return false;
         }
 
-        const _activeTab = state.activeTab[activeProjectId] || getDefaultTab();
+        const _activeTab = state.activeTab[activeProjectId];
 
         return _activeTab === tabName;
       };

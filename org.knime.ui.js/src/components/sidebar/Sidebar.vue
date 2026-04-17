@@ -8,6 +8,7 @@ import {
 } from "vue";
 import type { Component } from "vue";
 import { onKeyDown } from "@vueuse/core";
+import { storeToRefs } from "pinia";
 
 import { useHint } from "@knime/components";
 import AiIcon from "@knime/styles/img/icons/ai-general.svg";
@@ -20,9 +21,11 @@ import { useIsKaiEnabled } from "@/composables/useIsKaiEnabled";
 import { HINTS } from "@/hints/hints.config";
 import { hintUsageTracking } from "@/hints/trackUsage";
 import { useAnalytics } from "@/services/analytics";
+import { useApplicationStore } from "@/store/application/application";
 import { TABS, type TabValues } from "@/store/panel";
 import { usePanelStore } from "@/store/panel";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
+import { useWorkflowStore } from "@/store/workflow/workflow";
 
 import LeftCollapsiblePanel from "./LeftCollapsiblePanel.vue";
 import SidebarContentLoading from "./SidebarContentLoading.vue";
@@ -79,6 +82,32 @@ const { createHint } = useHint();
 const hintIds = HINTS;
 
 const hintIsVisibleCondition = computed(() => !panelStore.isTabActive("kai"));
+const { activeProjectId } = storeToRefs(useApplicationStore());
+
+const initializeDefaultTab = () => {
+  const { isWorkflowEmpty } = useWorkflowStore();
+
+  if (!activeProjectId.value) {
+    return;
+  }
+
+  const hasInitializedTabForProject = Boolean(
+    panelStore.getActiveTabForProject(activeProjectId.value),
+  );
+
+  if (hasInitializedTabForProject) {
+    return;
+  }
+
+  // For empty projects, the NodeRepository should be the default tab
+  const defaultTab = isWorkflowEmpty
+    ? TABS.NODE_REPOSITORY
+    : TABS.CONTEXT_AWARE_DESCRIPTION;
+
+  panelStore.setCurrentProjectActiveTab(defaultTab);
+};
+
+watch(activeProjectId, initializeDefaultTab, { immediate: true });
 
 onMounted(() => {
   createHint({
