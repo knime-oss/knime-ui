@@ -284,16 +284,16 @@ const onCanvasDrop = (event: DragEvent) => {
   overflow: hidden;
   isolation: isolate;
 
-  & :deep(canvas) {
+  & :deep(.pixi-canvas) {
     position: relative;
     z-index: v-bind("$zIndices.layerCanvasSurface");
+  }
 
-    /* override z-index added by Pixi's DOMContainer implementation */
-    & ~ div:not([class]) {
-      z-index: v-bind("$zIndices.layerCanvasDomContainers") !important;
-      isolation: isolate;
-      transform: none !important;
-    }
+  /* override z-index added by Pixi's DOMContainer implementation */
+  & :deep(.pixi-dom-container-root) {
+    z-index: v-bind("$zIndices.layerCanvasDomContainers") !important;
+    isolation: isolate;
+    transform: none !important;
   }
 
   &:focus {

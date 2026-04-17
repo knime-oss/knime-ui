@@ -8,6 +8,7 @@ import type {
   GpuPowerPreference,
   WebGLOptions,
   WebGPUOptions,
+  RendererPreference,
 } from "pixi.js";
 import {
   defineComponent,
@@ -70,7 +71,9 @@ export const Application = defineComponent({
     resolution: { type: Number, default: 1 },
 
     preference: {
-      type: String as PropType<"webgl" | "webgpu" | "canvas">,
+      type: [String, Array] as PropType<
+        RendererPreference | RendererPreference[]
+      >,
       default: undefined,
     },
     /** Optional WebGPUOptions to pass only to WebGPU renderer. */

@@ -85,6 +85,8 @@ const onAppInitialized = (pixiApp: PixiApplication) => {
     globalThis.__PIXI_APP__ = pixiApp;
   }
 
+  pixiApp.domContainerRoot.classList.add("pixi-dom-container-root");
+
   pixiGlobals.setApplicationInstance(pixiApp);
   pixiGlobals.setMainContainer(mainContainer.value!);
 
@@ -161,9 +163,6 @@ watch(
   },
   { immediate: true },
 );
-
-// TODO: NXT-4597 use `["webgl", "canvas"]` as soon as its supported
-const preference = "webgl";
 </script>
 
 <template>
@@ -172,7 +171,7 @@ const preference = "webgl";
     :background-color="0x000000"
     :background-alpha="0"
     :width="containerSize.width"
-    :preference
+    :preference="['webgl', 'canvas']"
     :height="containerSize.height"
     :resolution="pixelRatio"
     :auto-density="true"
@@ -180,6 +179,7 @@ const preference = "webgl";
     :resize-to="() => getKanvasDomElement()!"
     :auto-start="!performanceTracker.isCanvasPerfMode()"
     :class="[
+      'pixi-canvas',
       {
         panning: shouldShowMoveCursor || hasPanModeEnabled,
         grabbing: isGrabbing,
