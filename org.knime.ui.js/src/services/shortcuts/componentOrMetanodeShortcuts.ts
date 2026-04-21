@@ -226,9 +226,13 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
     hotkey: ["CtrlOrCmd", "Alt", "Enter"],
     group: "componentAndMetanode",
     description: "Open component or metanode",
-    execute: async ({ $router }) => {
+    execute: async ({ $router, payload = {} }) => {
       const projectId = useApplicationStore().activeProjectId;
       const selectedNode = useSelectionStore().singleSelectedNode;
+      const analyticsEventMapper = {
+        contextmenu: "component_ctxmenu_",
+        global: "keyboard_shortcut_",
+      } as const;
 
       if (!selectedNode) {
         return;
@@ -250,10 +254,26 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
         }
       }
 
-      $router.push({
+      await $router.push({
         name: APP_ROUTES.WorkflowPage,
         params: { projectId, workflowId: id },
       });
+
+      if (
+        (isComponent(selectedNode) || isMetanode(selectedNode)) &&
+        (payload.src === "contextmenu" || payload.src === "global")
+      ) {
+        const eventId = `containernode_entered::${
+          analyticsEventMapper[payload.src]
+        }` as const;
+        useAnalytics().track({
+          id: eventId,
+          payload: {
+            nodeType:
+              selectedNode.kind === "component" ? "component" : "metanode",
+          },
+        });
+      }
     },
     condition: () => {
       return canOpen("component") || canOpen("metanode");
@@ -276,6 +296,20 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
         force: true,
         replace: true,
       });
+
+      const activeWorkflow = useWorkflowStore().activeWorkflow;
+      if (
+        activeWorkflow &&
+        (activeWorkflow.info.containerType === "component" ||
+          activeWorkflow.info.containerType === "metanode")
+      ) {
+        useAnalytics().track({
+          id: "containernode_exited::keyboard_shortcut_",
+          payload: {
+            nodeType: activeWorkflow.info.containerType,
+          },
+        });
+      }
     },
     condition: () => {
       const activeWorkflowParents = useWorkflowStore().activeWorkflow?.parents;

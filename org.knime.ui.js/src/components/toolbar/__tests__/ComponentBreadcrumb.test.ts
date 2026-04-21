@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowMount } from "@vue/test-utils";
 import { useRouter } from "vue-router";
 
@@ -15,6 +15,11 @@ import { createWorkflow } from "@/test/factories";
 import ComponentBreadcrumb from "../ComponentBreadcrumb.vue";
 
 const routerPush = vi.hoisted(() => vi.fn());
+const track = vi.hoisted(() => vi.fn());
+
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({ track }),
+}));
 
 vi.mock("vue-router", async (importOriginal) => {
   const actual = await importOriginal();
@@ -28,6 +33,10 @@ vi.mock("vue-router", async (importOriginal) => {
 });
 
 describe("ComponentBreadcrumb.vue", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   type MountOpts = { workflow: Workflow };
   const doMount = ({ workflow }: MountOpts) => {
     const $router = { push: routerPush };
@@ -135,7 +144,7 @@ describe("ComponentBreadcrumb.vue", () => {
   });
 
   describe("event handling", () => {
-    it("handles clicks on link", () => {
+    it("handles clicks on link", async () => {
       const workflow = createWorkflow({
         parents: [],
         info: {
@@ -152,7 +161,7 @@ describe("ComponentBreadcrumb.vue", () => {
         },
         id: "root:0:123",
       };
-      wrapper.vm.onClick(event);
+      await wrapper.vm.onClick(event);
       expect(useRouter().push).toHaveBeenCalledWith({
         name: APP_ROUTES.WorkflowPage,
         params: {
@@ -161,6 +170,37 @@ describe("ComponentBreadcrumb.vue", () => {
         },
         force: true,
         replace: true,
+      });
+      expect(track).not.toHaveBeenCalled();
+    });
+
+    it("tracks leaving a nested container", async () => {
+      const workflow = createWorkflow({
+        parents: [{ containerType: WorkflowInfo.ContainerTypeEnum.Project }],
+        info: {
+          containerType: WorkflowInfo.ContainerTypeEnum.Component,
+        },
+        projectId: "proj",
+      });
+
+      const { wrapper } = doMount({ workflow });
+
+      await wrapper.vm.onClick({ id: "root" });
+
+      expect(useRouter().push).toHaveBeenCalledWith({
+        name: APP_ROUTES.WorkflowPage,
+        params: {
+          workflowId: "root",
+          projectId: "proj",
+        },
+        force: true,
+        replace: true,
+      });
+      expect(track).toHaveBeenCalledWith({
+        id: "containernode_exited::wftoolbar_button_workflow",
+        payload: {
+          nodeType: "component",
+        },
       });
     });
   });

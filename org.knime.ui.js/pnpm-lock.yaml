@@ -41,8 +41,8 @@ importers:
         specifier: 1.46.3
         version: 1.46.3(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/hub-features':
-        specifier: ^1.25.2
-        version: 1.25.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
+        specifier: ^1.26.0
+        version: 1.26.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-components':
         specifier: 0.23.2
         version: 0.23.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
@@ -1196,6 +1196,13 @@ packages:
       consola: 3.x
       vue: ~3.5.0
 
+  '@knime/components@1.46.4':
+    resolution: {integrity: sha512-TzmOskC33heYe/5IC2wTGmGhanKmjIHUgi4VHAThH6Iu5nu7CZ3Xxva77ekliTrMdb54v7TNdcZ1YdDcLTm4cA==}
+    engines: {node: '>=22 <25'}
+    peerDependencies:
+      consola: 3.x
+      vue: ~3.5.0
+
   '@knime/eslint-config@9.5.5':
     resolution: {integrity: sha512-bEpPn3Z2sK0dnSLnPB4ZXyL30z4Uuz4G40eIPhBu5r+cnb0iAigXMd3XqXJXiJUBMEDmERpIJgawsW9Vuk/b0Q==}
     engines: {node: '>=22 <25'}
@@ -1205,8 +1212,8 @@ packages:
       prettier: 3.x
       stylelint: 16.x
 
-  '@knime/hub-features@1.25.2':
-    resolution: {integrity: sha512-eYRTNxpV6xnztQGc8+A7kpuZez6PuT9VhKo0wj/Cotmk5uvoE7yGTALBdtIVCzbiSCgElP0ARjixCw2FM5utzw==}
+  '@knime/hub-features@1.26.0':
+    resolution: {integrity: sha512-x9IdUCgtVoZwMxVr4p9GPmCr0g9612J7dfI7W1fsvuVU5coRcMgGJEacm++BW77NPcswMvsT4s8TnYlj2oQtjQ==}
     engines: {node: '>=22 <25'}
     peerDependencies:
       consola: 3.x
@@ -7086,6 +7093,37 @@ snapshots:
       - react
       - react-dom
 
+  '@knime/components@1.46.4(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))':
+    dependencies:
+      '@floating-ui/vue': 1.1.8(vue@3.5.30(typescript@5.8.3))
+      '@knime/styles': 1.15.1(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)
+      '@knime/utils': 1.11.0(consola@3.4.2)
+      '@knime/vue-headless-virtual-scroller': 0.1.3(vue@3.5.30(typescript@5.8.3))
+      '@vueuse/components': 13.8.0(vue@3.5.30(typescript@5.8.3))
+      '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
+      '@vueuse/shared': 13.8.0(vue@3.5.30(typescript@5.8.3))
+      color-hash: 2.0.2
+      consola: 3.4.2
+      date-fns: 2.30.0
+      date-fns-tz: 2.0.0(date-fns@2.30.0)
+      filesize: 10.0.6
+      focus-trap-vue: 4.0.2(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
+      lodash-es: 4.18.1
+      motion: 12.38.0
+      typescript: 5.9.3
+      uuid: 13.0.0
+      v-calendar: https://github.com/knime/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3))
+      vue: 3.5.30(typescript@5.8.3)
+    transitivePeerDependencies:
+      - '@emotion/is-prop-valid'
+      - '@fontsource/roboto'
+      - '@fontsource/roboto-mono'
+      - '@popperjs/core'
+      - '@vue/composition-api'
+      - focus-trap
+      - react
+      - react-dom
+
   '@knime/eslint-config@9.5.5(@stylistic/eslint-plugin@5.10.0(eslint@9.39.1))(@vue/compiler-sfc@3.5.30)(eslint-import-resolver-node@0.3.10)(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.46.2(eslint@9.39.1)(typescript@5.8.3))(eslint@9.39.1))(eslint@9.39.1)(postcss-html@1.8.0)(prettier@3.0.1)(stylelint@16.18.0(typescript@5.8.3))(typescript@5.8.3)(vitest@4.1.1(@types/node@24.12.0)(jsdom@24.1.3)(vite@7.3.1(@types/node@24.12.0)(yaml@2.7.1)))':
     dependencies:
       '@eslint/js': 9.39.4
@@ -7124,10 +7162,10 @@ snapshots:
       - typescript
       - vitest
 
-  '@knime/hub-features@1.25.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))':
+  '@knime/hub-features@1.26.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))':
     dependencies:
       '@floating-ui/vue': 1.1.8(vue@3.5.30(typescript@5.8.3))
-      '@knime/components': 1.46.3(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
+      '@knime/components': 1.46.4(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/styles': 1.15.1(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@vueuse/components': 13.8.0(vue@3.5.30(typescript@5.8.3))

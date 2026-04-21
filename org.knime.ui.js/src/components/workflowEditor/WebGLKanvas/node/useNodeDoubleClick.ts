@@ -9,6 +9,7 @@ import type { KnimeNode } from "@/api/custom-types";
 import { Node } from "@/api/gateway-api/generated-api";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { APP_ROUTES } from "@/router/appRoutes";
+import { useAnalytics } from "@/services/analytics";
 import { useApplicationStore } from "@/store/application/application";
 import { useApplicationSettingsStore } from "@/store/application/settings";
 import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
@@ -56,10 +57,24 @@ export const useNodeDoubleClick = (options: UseNodeDoubleClickOptions) => {
         }
       }
 
-      $router.push({
+      await $router.push({
         name: APP_ROUTES.WorkflowPage,
         params: { projectId: projectId.value, workflowId: node.id },
       });
+
+      if (
+        workflowDomain.node.isComponent(node) ||
+        workflowDomain.node.isMetaNode(node)
+      ) {
+        useAnalytics().track({
+          id: "containernode_entered::component_doubleclick_ctrl",
+          payload: {
+            nodeType: workflowDomain.node.isComponent(node)
+              ? "component"
+              : "metanode",
+          },
+        });
+      }
 
       return;
     }

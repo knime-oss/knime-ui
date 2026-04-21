@@ -10,6 +10,7 @@ import NodeWorkflowIcon from "@knime/styles/img/icons/node-workflow.svg";
 import type { Workflow } from "@/api/custom-types";
 import ActionBreadcrumb from "@/components/common/ActionBreadcrumb.vue";
 import { APP_ROUTES } from "@/router/appRoutes";
+import { useAnalytics } from "@/services/analytics";
 
 const props = defineProps<{
   workflow: Workflow;
@@ -54,13 +55,24 @@ const items = computed(() => {
   return items;
 });
 
-const onClick = ({ id }: { id: string }) => {
-  router.push({
+const onClick = async ({ id }: { id: string }) => {
+  const containerType = props.workflow.info.containerType;
+
+  await router.push({
     name: APP_ROUTES.WorkflowPage,
     params: { projectId: props.workflow.projectId, workflowId: id },
     force: true,
     replace: true,
   });
+
+  if (containerType === "component" || containerType === "metanode") {
+    useAnalytics().track({
+      id: "containernode_exited::wftoolbar_button_workflow",
+      payload: {
+        nodeType: containerType,
+      },
+    });
+  }
 };
 </script>
 

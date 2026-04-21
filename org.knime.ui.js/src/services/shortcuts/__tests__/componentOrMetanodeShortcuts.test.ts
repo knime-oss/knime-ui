@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { capitalize } from "es-toolkit/string";
 
@@ -16,9 +16,10 @@ import componentOrMetanodeShortcuts from "../componentOrMetanodeShortcuts";
 
 import { mockShortcutContext } from "./mock-context";
 
-const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+const track = vi.hoisted(() => vi.fn());
+
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({ track }),
 }));
 
 describe("componentOrMetanodeShortcuts", () => {
@@ -64,6 +65,10 @@ describe("componentOrMetanodeShortcuts", () => {
   };
 
   describe("execute", () => {
+    beforeEach(() => {
+      track.mockClear();
+    });
+
     it("create metanode", () => {
       const { workflowStore } = createStore();
       vi.mocked(workflowStore.collapseToContainer).mockResolvedValue({
@@ -152,7 +157,7 @@ describe("componentOrMetanodeShortcuts", () => {
           containerType,
         });
 
-        expect(trackFn).toHaveBeenCalledWith({
+        expect(track).toHaveBeenCalledWith({
           id: expectedEventId,
           payload: {
             nodeType: containerType,
@@ -177,6 +182,67 @@ describe("componentOrMetanodeShortcuts", () => {
         params: {
           workflowId: "root:0",
           projectId: "activeTestProjectId",
+        },
+      });
+      expect(track).not.toHaveBeenCalled();
+    });
+
+    it("tracks opening component via keyboard shortcut", async () => {
+      const { mockPush, $router } = createRouter();
+      const { selectionStore } = createStore();
+      // @ts-expect-error
+      selectionStore.singleSelectedNode = createComponentNode({ id: "root:0" });
+
+      await componentOrMetanodeShortcuts.openComponentOrMetanode.execute(
+        mockShortcutContext({ $router, payload: { src: "global" } }),
+      );
+
+      expect(track).toHaveBeenCalledWith({
+        id: "containernode_entered::keyboard_shortcut_",
+        payload: {
+          nodeType: "component",
+        },
+      });
+      expect(mockPush).toHaveBeenCalled();
+    });
+
+    it("tracks opening component via context menu", async () => {
+      const { mockPush, $router } = createRouter();
+      const { selectionStore } = createStore();
+      // @ts-expect-error
+      selectionStore.singleSelectedNode = createComponentNode({ id: "root:0" });
+
+      await componentOrMetanodeShortcuts.openComponentOrMetanode.execute(
+        mockShortcutContext({ $router, payload: { src: "contextmenu" } }),
+      );
+
+      expect(mockPush).toHaveBeenCalledWith({
+        name: APP_ROUTES.WorkflowPage,
+        params: {
+          workflowId: "root:0",
+          projectId: "activeTestProjectId",
+        },
+      });
+      expect(track).toHaveBeenCalledWith({
+        id: "containernode_entered::component_ctxmenu_",
+        payload: {
+          nodeType: "component",
+        },
+      });
+    });
+
+    it("tracks opening a metanode", async () => {
+      const { $router } = createRouter();
+      createStore();
+
+      await componentOrMetanodeShortcuts.openComponentOrMetanode.execute(
+        mockShortcutContext({ $router, payload: { src: "global" } }),
+      );
+
+      expect(track).toHaveBeenCalledWith({
+        id: "containernode_entered::keyboard_shortcut_",
+        payload: {
+          nodeType: "metanode",
         },
       });
     });
@@ -248,6 +314,38 @@ describe("componentOrMetanodeShortcuts", () => {
         },
         force: true,
         replace: true,
+      });
+    });
+
+    it("tracks leaving a container via open parent workflow shortcut", () => {
+      const { mockPush, $router } = createRouter();
+      const { workflowStore } = createStore();
+
+      workflowStore.activeWorkflow = createWorkflow({
+        info: {
+          containerType: WorkflowInfo.ContainerTypeEnum.Component,
+        },
+        parents: [{ containerId: "direct:parent:id" }],
+      });
+
+      componentOrMetanodeShortcuts.openParentWorkflow.execute(
+        mockShortcutContext({ $router }),
+      );
+
+      expect(mockPush).toHaveBeenCalledWith({
+        name: APP_ROUTES.WorkflowPage,
+        params: {
+          workflowId: "direct:parent:id",
+          projectId: "activeTestProjectId",
+        },
+        force: true,
+        replace: true,
+      });
+      expect(track).toHaveBeenCalledWith({
+        id: "containernode_exited::keyboard_shortcut_",
+        payload: {
+          nodeType: "component",
+        },
       });
     });
 
