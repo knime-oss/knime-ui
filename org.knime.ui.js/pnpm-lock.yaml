@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  v-calendar: https://github.com/knime/v-calendar/archive/048477f.tar.gz
+  v-calendar: https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz
   '@knime/knime-ui-table@0.5.22>@knime/components': 1.33.0
   '@typescript-eslint/utils': ^8.56.0
   dompurify@>=3.0.0 <3.4.0: '>=3.4.0'
@@ -5769,8 +5769,8 @@ packages:
     resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
     hasBin: true
 
-  v-calendar@https://github.com/knime/v-calendar/archive/048477f.tar.gz:
-    resolution: {tarball: https://github.com/knime/v-calendar/archive/048477f.tar.gz}
+  v-calendar@https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz:
+    resolution: {tarball: https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz}
     version: 3.1.2
     peerDependencies:
       '@popperjs/core': ^2.0.0
@@ -7050,7 +7050,7 @@ snapshots:
       motion: 12.38.0
       typescript: 5.9.3
       uuid: 11.1.0
-      v-calendar: https://github.com/knime/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3))
+      v-calendar: https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3))
       vue: 3.5.30(typescript@5.8.3)
     transitivePeerDependencies:
       - '@emotion/is-prop-valid'
@@ -7081,7 +7081,7 @@ snapshots:
       motion: 12.38.0
       typescript: 5.9.3
       uuid: 13.0.0
-      v-calendar: https://github.com/knime/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3))
+      v-calendar: https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3))
       vue: 3.5.30(typescript@5.8.3)
     transitivePeerDependencies:
       - '@emotion/is-prop-valid'
@@ -12413,7 +12413,7 @@ snapshots:
 
   uuid@9.0.1: {}
 
-  v-calendar@https://github.com/knime/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3)):
+  v-calendar@https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3)):
     dependencies:
       '@popperjs/core': 2.11.8
       '@types/lodash': 4.17.24
