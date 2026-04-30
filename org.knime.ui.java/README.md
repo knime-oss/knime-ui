@@ -31,3 +31,14 @@ The frontend (web app), however, is transport-agnostic and thus doesn't know abo
 The messages that are being transferred are [json-rpc](https://www.jsonrpc.org/) messages (json-rpc requests and json-rpc responses) or json-rpc notifications in case of events.
 
 The json-rpc messages encode 'remote procedure call' (method-name + parameters) which are being translated into real method calls into the API (the so-called Gateway API) on the Java-side.
+
+## Implemented Parameters
+
+| Parameter name | Default value | Possible other values | Description |
+| --- | --- | --- | --- |
+| `-Dorg.knime.ui.dev.url=<url>` | Built-in bundled app URL | Any URL | Loads the specified URL instead of bundled web resources in the embedded browser. |
+| `-Dorg.knime.ui.disable_healthchecker=<value>` | `false` | `true` | Disables the browser health checker when set to `true`. |
+| `-Dorg.knime.ui.dev.showMenu=<value>` | `false` | `true` | Keeps the Eclipse main menu visible in development setups. |
+| `-Dorg.knime.ui.java.use_cef_browser_for_external_links=<value>` | `false` | `true` | Opens external links in CEF instead of the system browser. |
+| `-Dorg.knime.ui.userdirectory=<path>` | KNIME user directory (for example `~/.knime/`) | Any filesystem path (`##workspace##` placeholder supported) | Overrides the directory used for KNIME user/profile data. |
+| `-Dperspective=<id>` | Value derived from persisted startup preference | `org.knime.ui.java.perspective`, `org.knime.workbench.ui.ModellerPerspective` | Selects whether the application starts in Modern UI or classic perspective. |

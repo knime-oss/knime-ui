@@ -6,3 +6,7 @@
 This repository is maintained by the [AP.next Development Team](mailto:team-ap-next@knime.com).
 
 This repository contains the frontend code for KNIME UI and backend code relevant for the desktop application (browser embedding, desktop-specific API, etc.).
+
+See
+- `org.knime.ui.js/README.md`
+- `org.knime.ui.java/README.md`

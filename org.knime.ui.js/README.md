@@ -1,19 +1,19 @@
-/BKNIME UI -- org.knime.ui.js
+# KNIME UI -- org.knime.ui.js
 
 This project contains the web frontend for the KNIME Analytics Platform.
 The frontend is based on the [Vue.js] JavaScript framework.
 
-# Development
+## Development
 
 Install [Node.js][node], see version in [package.json](package.json)
 
-## Install dependencies
+### Install dependencies
 
 ```sh
 pnpm install
 ```
 
-## Run the development server
+### Run the development server
 
 ```sh
 pnpm dev
@@ -30,7 +30,7 @@ application) or in your web browser of choice.
 
 ---
 
-## Option 1: UI running in Desktop AP
+### Option 1: UI running in Desktop AP
 
 You will need to start and instance of the KNIME Analytics Platform and
 configure it so that it accesses the UI served from your local development
@@ -81,7 +81,7 @@ Set the system properties in the IDE's run configuration.
 
 ---
 
-## Option 2: UI running in the browser
+### Option 2: UI running in your browser
 
 In this setting, the Backend (i.e the Executor) and the browser displaying
 the frontend are separate components and must not necessarily be running
@@ -129,7 +129,7 @@ Obtain an application password and ID via
 `https://hubdev.knime.com/<YOUR_HUBDEV_USER>/settings/application-passwords`.
 
 For the frontend, set the environment variables `VITE_HUB_API_URL`,
-`VITE_HUB_AUTH_USER` and `VITE_HUB_AUTH_PASS` in `org.knime.js/.env`. See
+`VITE_HUB_AUTH_USER` and `VITE_HUB_AUTH_PASS` in `.env`. See
 the provided `.env.example` file for an example. This will setup a local vite
 server proxy that can easily make requests to the hub without running into CORS issues.
 
@@ -144,7 +144,7 @@ Instruct the frontend where to reach the websocket server:
   (node dialogs, node views, port views, ...) work.
 
 Configure and start the websocket server: see instructions at [com.knime.
-gateway.executor/README.md](https://bitbucket.org/KNIME/knime-com-gateway/src/master/com.knime.gateway.executor/README.md)
+gateway.executor/README.md](https://github.com/knime/knime-gateway/blob/master/com.knime.gateway.executor/README.md)
 
 ### Install and use the Vue.js dev tools browser extension (Optional)
 
@@ -155,7 +155,7 @@ gateway.executor/README.md](https://bitbucket.org/KNIME/knime-com-gateway/src/ma
 
 ---
 
-## Option 3: UI Loaded in iframe via [AP-loader](https://bitbucket.org/KNIME/knime-hub-ap-loader/src/master/)
+### Option 3: UI loaded in iframe via [AP-loader](https://github.com/knime/knime-hub-ap-loader)
 
 Only relevant if you need to develop for both knime-ui and the ap-loader
 application: in addition to the above, you need to set in your `.env` file:
@@ -269,4 +269,76 @@ This will also run the `type-check` step to ensure there are no TypeScript error
 [Installation guide]: https://docs.knime.com/latest/analytics_platform_installation_guide/index.html#_configuration_settings_and_knime_ini_file
 [husky]: https://www.npmjs.com/package/husky
 [lintstaged]: https://github.com/okonet/lint-staged
-[debugap]: https://knime-com.atlassian.net/wiki/spaces/SPECS/pages/1418854401/Debug+the+KNIME+AP+Modern+UI+inside+the+AP
+
+## Architecture overview
+
+All the data exchange between the frontend and the backend happens in 2 ways:
+
+- Client (FE) → Server (BE): via JSON RPC calls
+- Server (BE) → Client (FE): via custom events.
+
+### Client (FE) -> Server (BE)
+
+The communication is made via [JSON RPC](https://www.jsonrpc.org/specification) (or rather, the message format conforms to JSON RPC). When the app starts, an RPC client will be created (using the [open-rpc](https://www.npmjs.com/package/@open-rpc/client-js) library); this client will be created with the appropriate transport depending on where the app will run. For example:
+
+- For the desktop application it will create a custom transport that communicates to the BE via calls on the EquoCommService, which is globally registered (automatically) on the `window` object, supplied by the [Equo](https://equo.dev/) framework (which uses CEF).
+- For the browser it will create a transport which will make the RPC calls over a WSS connection
+
+All messages passed are automatically formatted and serialized for you. The methods that are available on the API are declared in the knime-com-shared repository, specifically in the [gateway.yaml](https://github.com/knime/knime-com-shared/blob/master/com.knime.gateway.codegen/src-gen/api/web-ui/gateway.yaml) file; which is used by knime-gateway.
+
+Do note, that there’s an API integration on the application, so the typing (Typescript) for this API will be automatically created when the API code generation is run. More details on the corresponding section.
+
+### Server (BE) -> Client (FE)
+
+The application also has a mechanism to receive events sent from the BE; this is also enabled via the EquoCommService by registering an event handler under a specific action ID (think of it like a special message id)**; **this behavior is also registered when the app starts.
+
+Whenever the handler is executed it means that an event is being received. These events are usually part of an operation made in the Workflow itself, but they can be any sort of event that the backend needs to send and that requires processing in the frontend application. Note that the format of this events is custom, and unlike outgoing requests from FE → BE the payload doesn’t conform to JSON RPC (nor it needs to)
+
+> When running the app for the browser, the BE → FE communication is enabled by simply sending WSS messages that the application knows how to listen to
+
+API calls behave like any other regular asynchronous HTTP call; they're a promise that when resolved either return a value or not. Special mention, however, should be made to certain API calls named “**workflow command**”s
+
+A **workflow command**, is a term used to describe an action performed over the workflow that mutates the workflow state in some way (e.g moving an object, creating a connection, etc). Commands are also special in the sense that they’re part of the undo/redo stack; that is, a command can always be undone / replayed (this is of course handled by the backend itself).
+
+The reason for making this distinction, is that a **workflow command** API call can, optionally, return a response object containing a `snapshotId` property (for most cases it does, but not always), as well as other properties depending on the type of command. Snapshot ids are incremental, and increase as you execute commands throughout the life-cycle of the app, guaranteeing that a higher `snapshotId` refers to a “more recent command”.
+
+Commands, by nature, are asynchronous; not in the sense of a promise being resolved/rejected, but rather meaning that once the workflow command is completed on the backend side, their result will be communicated to the frontend via an event. This event is processed using the described behavior above (Server → Client) and its type in this particular case is a `WorkflowChangedEvent`. The event payload will also contain a `snapshotId` which will be used to correlate the arriving event with the command that originated the API call, as well as a number of operations to perform which will mutate and update the workflow state. (See “JSON Patch store plugin” in the **Other notes** section)
+
+The backend guarantees that the events arrive in order, meaning that calling 2 commands in a certain order will guarantee that their corresponding events arrive also in the same order. Additionally, it could be the case that the state mutation for those 2 commands will be resolved by a single, optimized event.
+
+Whenever a command that returns a `snapshotId` is called, the promise will be stalled and will only be resolved once an event arrives whose `snapshotId` **is equal or greater than that of the original command**. This ensures that state mutations on the workflow are always in-sync, and also provides other guarantees, like using the properties returned by the command’s response to execute an operation after the command is completed (for instance, selecting a node that was added to the workflow).
+
+Making sure the command call’s promise **only resolves after its corresponding event has arrived** guarantees that all necessary operations have been applied, and the state is up to date, **before** executing any post-command operation which would rely on an up-to-date workflow state.
+
+_Relevant files that can help clarify the described behavior:_ `src/api/events/event-syncer.ts` and the `postProcessCommandResponse` function in `src/api/gateway-api/index.ts`.
+
+More details on the lifecycle of a workflow command as it goes from the FE to the BE (and back) can be seen [here](https://knime-com.atlassian.net/wiki/spaces/SPECS/pages/3423600838/Backend+Development+KNIME-GATEWAY#The-Signal-Cycle-of-a-FE-%E2%86%94%EF%B8%8E-BE-Interaction).
+
+### API integration
+
+For the development of knime-ui is also important to understand how the API integration works and how to update the API type definitions.
+When you need to call any API method, you can do so by importing:
+
+```
+import { API } from '@api';
+```
+
+This `API` import will expose all available functionality grouped in 2 categories: Gateway API calls and Desktop API calls. We’ll go into details about each.
+
+#### Gateway API calls
+
+The implementation is found in the `src/api/gateway-api` folder. You can think of this as your standard http calls to a remote server. As described on the previous section (FE ↔︎ BE communication), these are technically not http calls, but rather JSON RPC calls that happen through a specific transport, but they will be wrapped in a promise so you can interact with them in a similar fashion to native http calls.
+
+To improve development experience and reduce errors, all available API methods are typed and automatically generated based on the API schema (see: [gateway.yaml](https://github.com/knime/knime-com-shared/blob/master/com.knime.gateway.codegen/src-gen/api/web-ui/gateway.yaml)). Code generation can be run by checking out [knime-com-shared](https://github.com/knime/knime-com-shared) and running the corresponding Java app. Note that you need to have the knime-ui repository checked out and included in your Eclipse workspace. This is because the code generation will write a file called `generated-api` on the knime-ui project that's relative to knime-com-shared in the Eclipse workspace. The file will be written to: `org.knime.ui.js/src/api/gateway-api/generated-api.ts`.
+
+When developing a feature, if your work includes changes to the API, then you must run the code generation and update the `generated-api` file, otherwise your changes in the API won't be detected correctly by typescript. (If you try to access the new API method and you have TS errors then the build step will fail on the type checking phase)
+
+If you go to the file `src/api/gateway-api/index.ts` you'll notice how `createAPI` is initialized. This setup receives a configuration object (described by the type declared in `configuration.ts`) and returns an object that has all available methods as properties. The setup uses the RPC client implementation in the same folder (`rpc-client.ts`), which conforms to a specific interface so the generated code can trigger RPC calls in a predictable way, regardless of transport details.
+
+#### Desktop API calls
+
+The implementation for these can be found in the `src/api/desktop-api` folder. The general idea is that these are meant to be separated from the Gateway API calls for 2 reasons: first because they're meant to describe behavior/functionality that should only be available/implemented for the desktop version of the Analytics Platform and second because they don't make use of the transport to send RPC calls but rather they call “Browser functions” (also commonly referred to as “desktop functions”).
+
+Browser functions (BF) are, simply put, functions that are registered by the backend directly to the window object. They're used to directly call behavior present on the backend code. This enables the BE to open dialogs and do any other type of logic where control is wanted to remain on the BE side. Since of course these functions are custom they won't be present in the window object when the app is ran in a browser environment; this is why they're considered as desktop-only functionality.
+
+Unlike Gateway API calls, these are (at the time of writing) not part of any code generation logic. In order to get type completion of all the existing functions we must manually declare them in the `desktop.d.ts` definitions file. So, if working on a feature and your changes include making use of a new BF then you must declare its type in the aforementioned file. In addition to that, the implementation should be written in the `desktop-api.ts` file as an exported function, doing so will automatically make them available as part of the `API.desktop` object. Note that even though you can technically call the function directly by accessing it in the window object, it is discouraged to do so, and instead do it by writing the implementation as described before. This way we can have a way to guarantee that all desktop behavior access is made via a single entry point (API.desktop.xxx)
