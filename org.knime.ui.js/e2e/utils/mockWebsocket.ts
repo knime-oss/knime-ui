@@ -21,7 +21,7 @@ export const mockWebsocket = async (
     componentDescriptionFixturePath,
   } = options;
   const websocketUrl =
-    process.env.VITE_BROWSER_DEV_WS_URL ?? "ws://localhost:7000"; // eslint-disable-line n/no-process-env
+    process.env.KNIME_BROWSER_DEV_WS_URL ?? "ws://localhost:7000"; // eslint-disable-line n/no-process-env
 
   await page.routeWebSocket(websocketUrl, (ws) => {
     ws.onMessage((message) => {

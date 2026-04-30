@@ -41,7 +41,8 @@ export default {
       return `width:${this.progressPercentage}%;`;
     },
     progressPercentage() {
-      const fallbackNeeded = isNaN(this.totalPercentage) || this.totalPercentage < 1;
+      const fallbackNeeded =
+        isNaN(this.totalPercentage) || this.totalPercentage < 1;
       return fallbackNeeded ? 1 : this.totalPercentage;
     },
   },
@@ -94,23 +95,23 @@ export default {
 }
 
 .details {
+  position: relative;
   display: flex;
   justify-content: flex-end;
-  transition: width 1s;
-  position: relative;
-  height: 40px;
   width: 0;
-  margin-left: 80px;
+  height: 40px;
   margin-right: -80px;
+  margin-left: 80px;
+  transition: width 1s;
 }
 
 .info {
   & .time {
     align-self: flex-end;
-    font-size: 16px;
-    line-height: 20px;
     margin: 0 0 0 15px;
+    font-size: 16px;
     font-weight: 700;
+    line-height: 20px;
 
     & abbr {
       text-decoration: none;
@@ -119,10 +120,10 @@ export default {
   }
 
   & .percentage {
-    font-size: 22px;
-    line-height: 26px;
-    font-weight: 700;
     margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 26px;
 
     & .cancel-icon {
       width: 24px;
@@ -133,19 +134,19 @@ export default {
 
   & .divider {
     position: absolute;
+    top: 1px;
     right: 70px;
     width: 45px;
-    top: 1px;
     height: 30px;
     border-bottom: 1px solid var(--knime-stone-gray);
     transform: translateY(-20px) translateX(5px) rotate(-60deg);
   }
 
   & .status-executing {
-    font-size: 16px;
-    line-height: 24px;
     padding: 0;
     margin: 0;
+    font-size: 16px;
+    line-height: 24px;
     list-style-type: none;
   }
 

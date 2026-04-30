@@ -26,18 +26,18 @@ export default {
 <style lang="postcss" scoped>
 .bar-wrapper {
   position: absolute;
-  width: 100%;
+  top: -5px;
+  left: 0;
   display: flex;
   align-items: flex-start;
-  left: 0;
-  top: -5px;
+  width: 100%;
   height: 10px;
 }
 
 .bar {
+  max-width: 100%;
   height: 100%;
   background-color: var(--theme-slider-background-color);
-  max-width: 100%;
   border-radius: var(--theme-slider-border-radius);
   transition: width 1s;
 }

@@ -1,5 +1,7 @@
-import { createRPCClient } from "@/api/gateway-api/rpc-client";
+import { createRPCClient } from "@shared/rpc-client";
+
 import { waitForPatch } from "../events/event-syncer";
+import { registerEventHandler } from "../events/server-events";
 
 import { createAPI } from "./generated-api";
 
@@ -17,6 +19,11 @@ const postProcessCommandResponse = async (commandCall: Promise<any>) => {
 export const gateway = createAPI({
   postProcessCommandResponse,
   createRPCClient,
+  registerEventHandlers(handlers) {
+    Object.entries(handlers).forEach(([eventName, eventHandler]) => {
+      registerEventHandler(eventName, eventHandler);
+    });
+  },
 });
 
 // TODO(AP-22380): Remove this. This is part of a temporary solution in the UIExtensionApiLayer of the node configuration for enabling nested UIExtensions.

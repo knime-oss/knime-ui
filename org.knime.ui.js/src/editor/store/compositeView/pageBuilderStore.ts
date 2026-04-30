@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { computed } from "vue";
 import { API } from "@api";
+import { removeComponentIdentifier } from "@shared/node-id";
 
 import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
 import { sleep } from "@knime/utils";
@@ -497,9 +498,6 @@ const actions = {
     await dispatch("pagebuilder/setPage", { page }, { root: true });
   },
 };
-
-const removeComponentIdentifier = (nodeId: string) =>
-  nodeId.replace(/:0:/g, ":").replace(/^0:/, "");
 
 const getters = {
   // resolves the download link for, e.g., the File Download Widget

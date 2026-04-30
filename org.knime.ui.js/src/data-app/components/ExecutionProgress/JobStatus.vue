@@ -38,15 +38,15 @@ export default {
 h5 {
   margin: 70px 0;
   font-family: var(--theme-headlines-font-family);
-  color: var(--theme-headlines-color);
   font-weight: var(--theme-headlines-font-weight);
+  color: var(--theme-headlines-color);
 }
 
 .headline {
-  background-color: var(--knime-gray-ultra-light);
+  position: relative;
   left: calc((100% - 100vw) / 2);
   width: 100vw;
-  position: relative;
+  background-color: var(--knime-gray-ultra-light);
 }
 
 .title {
@@ -65,25 +65,25 @@ h5 {
 .info {
   display: flex;
   align-items: center;
-  margin-left: auto;
   margin-right: auto;
+  margin-left: auto;
 }
 
 .graph {
-  margin-top: 40px;
   position: relative;
   display: flex;
+  padding-bottom: 5px;
+  margin-top: 40px;
   margin-right: auto;
   margin-left: auto;
-  padding-bottom: 5px;
 
   &::before {
-    content: "";
     position: absolute;
-    right: 0;
-    border-top: 1px solid var(--knime-silver-sand);
-    width: 100%;
     top: -1px;
+    right: 0;
+    width: 100%;
+    content: "";
+    border-top: 1px solid var(--knime-silver-sand);
   }
 }
 

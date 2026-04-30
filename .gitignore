@@ -113,7 +113,7 @@ launch.json
 **/.polyglot.META-INF
 
 # SBOM
-bom.json
+bom*.json
 
 # Playwright
 playwright-report/

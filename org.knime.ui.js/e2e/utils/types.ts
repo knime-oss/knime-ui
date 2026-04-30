@@ -1,6 +1,6 @@
 import { type Application } from "pixi.js";
 
-import { type E2ETestUtils } from "../../src/components/workflowEditor/WebGLKanvas/util/e2eTest";
+import { type E2ETestUtils } from "../../src/editor/components/workflowEditor/WebGLKanvas/util/e2eTest";
 
 declare global {
   interface Window {

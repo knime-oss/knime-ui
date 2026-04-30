@@ -1,7 +1,9 @@
 import { computed, onBeforeUnmount, onBeforeUpdate } from "vue";
 import { useStore } from "vuex";
 
-import { wizardExecutionStates } from "@/config";
+import { embeddingSDK } from "@knime/hub-features";
+
+import { wizardExecutionStates } from "../config";
 
 export const useJobExecution = () => {
   const store = useStore();
@@ -9,25 +11,31 @@ export const useJobExecution = () => {
   const page = computed(() => {
     return store.state.wizardExecution.page;
   });
-  const isFinished = computed(() => store.getters["wizardExecution/isFinished"]);
-  const hasPreviousPage = computed(() => store.getters["wizardExecution/hasPreviousPage"]);
+  const isFinished = computed(
+    () => store.getters["wizardExecution/isFinished"],
+  );
+  const hasPreviousPage = computed(
+    () => store.getters["wizardExecution/hasPreviousPage"],
+  );
   const hasReport = computed(() => store.getters["wizardExecution/hasReport"]);
 
   const executionState = computed(() => {
     return page.value?.wizardExecutionState;
   });
 
-  const showPageBuilder = computed(() => Boolean(page.value?.wizardPageContent));
+  const showPageBuilder = computed(() =>
+    Boolean(page.value?.wizardPageContent),
+  );
 
   const isExecutionStateValid = computed(() => {
     // The second condition always returns true. Documented in:
     // https://knime-com.atlassian.net/wiki/spaces/SPECS/pages/3302981822/Potential+Refactorings+for+Executions+and+Deployments
-    return page.value && wizardExecutionStates[executionState.value] !== "undefined";
+    return (
+      page.value && wizardExecutionStates[executionState.value] !== "undefined"
+    );
   });
 
-  const isPageValid = computed(() => {
-    return showPageBuilder.value && isExecutionStateValid.value;
-  });
+  const isPageValid = computed(() => isExecutionStateValid.value);
 
   const showResult = computed(() => {
     if (!isFinished.value) {
@@ -35,7 +43,10 @@ export const useJobExecution = () => {
     }
     // hide results with page content and no error messages
 
-    return !showPageBuilder.value || executionState.value !== wizardExecutionStates.FINISHED;
+    return (
+      !showPageBuilder.value ||
+      executionState.value !== wizardExecutionStates.FINISHED
+    );
   });
 
   const showProgress = computed(() =>
@@ -48,7 +59,8 @@ export const useJobExecution = () => {
   );
 
   const showControlBar = computed(() => {
-    const noUserActionPossible = isFinished.value && !hasPreviousPage.value && !hasReport.value;
+    const noUserActionPossible =
+      isFinished.value && !hasPreviousPage.value && !hasReport.value;
     const showControlBar = isPageValid.value && !noUserActionPossible;
 
     return showControlBar;
@@ -58,7 +70,8 @@ export const useJobExecution = () => {
     if (!isFinished.value) {
       return false;
     }
-    const disableReportPreview = import.meta.env.KNIME_DISABLE_REPORT_PREVIEW === "true";
+    const disableReportPreview =
+      import.meta.env.KNIME_DISABLE_REPORT_PREVIEW === "true";
     return !disableReportPreview && hasReport.value;
   });
 
@@ -90,14 +103,14 @@ export const useJobExecution = () => {
    */
   const handleErrors = (printDetails) => {
     consola.debug("job-exec hook failed. Displaying error.");
-    let message = "A problem occurred. Please contact your team admin if the problem persists.";
+    let message =
+      "A problem occurred. Please contact your team admin if the problem persists.";
     if (printDetails) {
       message += ` (${notificationDetails.value})`;
     }
-    store.dispatch("error/setError", {
-      hasError: true,
-      message,
-      details: notificationDetails,
+    embeddingSDK.guest.dispatchGenericEventToHost({
+      kind: "showNotification",
+      payload: { type: "error", message },
     });
   };
 

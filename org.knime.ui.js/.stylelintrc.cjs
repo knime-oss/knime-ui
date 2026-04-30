@@ -6,7 +6,7 @@ module.exports = {
       true,
       {
         importFrom: [
-          "src/assets/index.css",
+          "src/editor/assets/index.css",
           "node_modules/@knime/kds-styles/dist/tokens/css/_variables.css",
         ],
       },

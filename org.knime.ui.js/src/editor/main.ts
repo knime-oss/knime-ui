@@ -4,10 +4,7 @@ import { createPinia } from "pinia";
 import { embeddingSDK } from "@knime/hub-features";
 import { useKdsLegacyMode } from "@knime/kds-components";
 
-import {
-  initBrowserRPCClient,
-  initDesktopRPCClient,
-} from "./api/json-rpc-client";
+import { initBrowserBackend, initDesktopBackend } from "./api/init";
 import KnimeUI from "./components/KnimeUI.vue";
 import {
   initGlobalEnvProperty,
@@ -47,12 +44,17 @@ try {
 
   await runInEnvironment({
     DESKTOP: () => {
-      initDesktopRPCClient();
+      initDesktopBackend();
       return Promise.resolve();
     },
     BROWSER: async () => {
       const embeddingContext = await waitForEmbeddingContext();
-      const { ws } = initBrowserRPCClient(embeddingContext);
+      const wsConnectionUri =
+        embeddingContext.wsConnectionUri ?? embeddingContext.url;
+      if (!wsConnectionUri) {
+        throw new Error("Missing websocket uri");
+      }
+      const { ws } = initBrowserBackend(wsConnectionUri);
 
       webResourceLocation.setContext({
         jobId: embeddingContext.jobId,

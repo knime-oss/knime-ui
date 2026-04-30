@@ -51,7 +51,10 @@ export const useExecutionResult = () => {
   });
 
   const messageHeader = computed(() => {
-    return resultPageMessages[wizardExecutionState.value] || resultPageMessages.EXECUTION_FAILED;
+    return (
+      resultPageMessages[wizardExecutionState.value] ||
+      resultPageMessages.EXECUTION_FAILED
+    );
   });
 
   return {

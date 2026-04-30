@@ -1,6 +1,12 @@
 # KNIME UI -- org.knime.ui.js
 
-This project contains the web frontend for the KNIME Analytics Platform.
+This project contains the web frontends for the KNIME Analytics Platform:
+
+- **Editor** (`src/editor/`): The workflow editor UI
+- **Data App** (`src/data-app/`): The data application / wizard execution UI
+
+Shared RPC transport code lives in `src/rpc-transport/`.
+
 The frontend is based on the [Vue.js] JavaScript framework.
 
 ## Development
@@ -16,11 +22,10 @@ pnpm install
 ### Run the development server
 
 ```sh
-pnpm dev
+pnpm dev          # starts editor dev server (port 3000)
+pnpm dev:editor   # same as above
+pnpm dev:data-app # starts data app dev server (port 3001)
 ```
-
-This will start a Vite server supplying the KNIME UI Vue application on
-port 3000 (by default).
 
 This includes hot-reloading, so code changes will be visible in the app
 immediately.
@@ -144,11 +149,11 @@ Instruct the frontend where to reach the websocket server:
   (node dialogs, node views, port views, ...) work.
 
 Configure and start the websocket server: see instructions at [com.knime.
-gateway.executor/README.md](https://github.com/knime/knime-gateway/blob/master/com.knime.gateway.executor/README.md)
+gateway.executor/README.md](https://github.com/knime/knime-com-gateway/blob/master/com.knime.gateway.executor/README.md)
 
 ### Install and use the Vue.js dev tools browser extension (Optional)
 
-- Install the browser extension [Vue.js dev tools](https://github.com/vuejs/vue-devtools)
+- Install the browser extension [Vue.js dev tools](https://devtools.vuejs.org/)
 - On your browser, open up the Web Developer Tools and switch to the Vue tab
 - You can inspect components, see their state and inspect the Vuex store,
   which makes development so much easier now.

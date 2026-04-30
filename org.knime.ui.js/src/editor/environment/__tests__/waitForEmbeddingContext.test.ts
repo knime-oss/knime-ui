@@ -36,9 +36,9 @@ vi.mock("@knime/hub-features", async (importOriginal) => {
 describe("waitForEmbeddingContext", () => {
   beforeAll(() => {
     // @ts-expect-error
-    import.meta.env.VITE_BROWSER_DEV_WS_URL = "ws://local.ws";
+    import.meta.env.KNIME_BROWSER_DEV_WS_URL = "ws://local.ws";
     // @ts-expect-error
-    import.meta.env.VITE_BROWSER_DEV_HTTP_URL = "http://local.http";
+    import.meta.env.KNIME_BROWSER_DEV_HTTP_URL = "http://local.http";
   });
 
   beforeEach(() => {
@@ -76,7 +76,7 @@ describe("waitForEmbeddingContext", () => {
   it("works for DEV", async () => {
     import.meta.env.DEV = true;
     // @ts-expect-error
-    import.meta.env.VITE_BROWSER_DEV_MODE_EMBEDDED = "false";
+    import.meta.env.KNIME_BROWSER_DEV_MODE_EMBEDDED = "false";
 
     const { wsConnectionUri, restApiBaseUrl, httpResourceUri } =
       await waitForEmbeddingContext();
@@ -89,7 +89,7 @@ describe("waitForEmbeddingContext", () => {
   it("works for DEV (embedded mode)", async () => {
     import.meta.env.DEV = true;
     // @ts-expect-error
-    import.meta.env.VITE_BROWSER_DEV_MODE_EMBEDDED = "true";
+    import.meta.env.KNIME_BROWSER_DEV_MODE_EMBEDDED = "true";
 
     const { wsConnectionUri, restApiBaseUrl, httpResourceUri } =
       await waitForEmbeddingContext();

@@ -4,7 +4,7 @@ import { useStore } from "vuex";
 
 import { useExecutionResult } from "@/composables/useExecutionResult";
 import { useJobExecution } from "@/composables/useJobExecution";
-import { useConstants } from "@/plugins/constants";
+import { useJobId } from "@/composables/useJobId";
 
 import ExecutionProgress from "./ExecutionProgress/ExecutionProgress.vue";
 import ReportPreview from "./ReportPreview.vue";
@@ -24,7 +24,7 @@ const {
   sectionStyles,
 } = useJobExecution();
 
-const { jobId } = useConstants();
+const { jobId } = useJobId();
 
 onBeforeMount(async () => {
   await store.dispatch("wizardExecution/fetchPage", { jobId });
@@ -42,7 +42,10 @@ onBeforeMount(async () => {
     <div class="grid-container">
       <div class="grid-item-12">
         <PageBuilder v-if="showPageBuilder && isPageValid" />
-        <ExecutionProgress v-if="showProgress" :execution-state="executionState" />
+        <ExecutionProgress
+          v-if="showProgress"
+          :execution-state="executionState"
+        />
         <ReportPreview v-else-if="showReport" class="report" />
       </div>
     </div>

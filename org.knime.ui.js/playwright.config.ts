@@ -10,7 +10,7 @@ const envFilePath = path.resolve(import.meta.dirname, ".env.e2e");
 dotenvx.config({ path: envFilePath });
 
 const WEBSERVER_HOST = "127.0.0.1";
-const WEBSERVER_PORT = process.env.VITE_APP_PORT;
+const WEBSERVER_PORT = process.env.KNIME_APP_PORT;
 const WEBSERVER_URL = `http://${WEBSERVER_HOST}:${WEBSERVER_PORT}`;
 
 process.env.PLAYWRIGHT_WEBSERVER_URL = WEBSERVER_URL;

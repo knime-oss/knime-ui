@@ -1,18 +1,18 @@
+import {
+  type WebResourceContext,
+  buildNodeOutputResourceUrl,
+  buildUiExtensionResourceUrl,
+} from "@shared/web-resource-urls";
+
 import { runInEnvironment } from "@/environment";
 
-type Context = {
-  jobId: string;
-  restAPIBaseURL: string;
-  httpResourceUri?: string;
-};
-
-let __context: Context;
+let __context: WebResourceContext;
 
 /**
  * Set the context required to resolve locations on the browser environment.
  * This is *NOT* required/used in the desktop AP
  */
-const setContext = (value: Context) => {
+const setContext = (value: WebResourceContext) => {
   if (__context) {
     consola.error("Context cannot be re-initialized");
     return;
@@ -30,8 +30,8 @@ const logNoContextFound = (scope: string, payload: unknown) =>
 const uiExtensionResource = (path: string, baseUrl?: string): string => {
   consola.trace("Resolving UI Extension resource: ", { path, baseUrl });
 
-  if (import.meta.env.DEV && import.meta.env.VITE_BROWSER_DEV_HTTP_URL) {
-    const url = import.meta.env.VITE_BROWSER_DEV_HTTP_URL;
+  if (import.meta.env.DEV && import.meta.env.KNIME_BROWSER_DEV_HTTP_URL) {
+    const url = import.meta.env.KNIME_BROWSER_DEV_HTTP_URL;
     return `${url}/${path}`;
   }
 
@@ -44,9 +44,7 @@ const uiExtensionResource = (path: string, baseUrl?: string): string => {
         return "";
       }
 
-      return __context.httpResourceUri
-        ? `${__context.httpResourceUri}/${path}`
-        : `${__context.restAPIBaseURL}/jobs/${__context.jobId}/workflow/wizard/web-resources/${path}`;
+      return buildUiExtensionResourceUrl(__context, path);
     },
   });
 };
@@ -69,11 +67,7 @@ const nodeOutputResource = (resourceName: string) => {
         return "";
       }
 
-      return encodeURI(
-        __context.httpResourceUri
-          ? `${__context.httpResourceUri}/output-resources/${resourceName}`
-          : `${__context.restAPIBaseURL}/jobs/${__context.jobId}/output-resources/${resourceName}`,
-      );
+      return buildNodeOutputResourceUrl(__context, resourceName);
     },
   });
 };
@@ -95,9 +89,7 @@ const hintAsset = (url: string) => {
       const ASSET_PATH = "org/knime/ui/js";
       const withLeadingSlash = url.startsWith("/") ? url : `/${url}`;
       const path = `${ASSET_PATH}${withLeadingSlash}`;
-      return __context.httpResourceUri
-        ? `${__context.httpResourceUri}/${path}`
-        : `${__context.restAPIBaseURL}/jobs/${__context.jobId}/workflow/wizard/web-resources/${path}`;
+      return buildUiExtensionResourceUrl(__context, path);
     },
   });
 };

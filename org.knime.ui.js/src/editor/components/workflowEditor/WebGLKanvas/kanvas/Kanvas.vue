@@ -98,7 +98,8 @@ const onAppInitialized = (pixiApp: PixiApplication) => {
   // used by e2e tests in this repo and by QA
   globalThis.__E2E_TEST__ = initE2ETestUtils();
 
-  canvasStore.isDebugModeEnabled = import.meta.env.VITE_CANVAS_DEBUG === "true";
+  canvasStore.isDebugModeEnabled =
+    import.meta.env.KNIME_CANVAS_DEBUG === "true";
 
   emit("canvasReady");
 

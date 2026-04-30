@@ -5,12 +5,26 @@
          point="org.knime.js.core.webResources">
       <webResourceBundle
             debug="false"
-            name="org.knime.ui.js"
+            name="org.knime.ui.editor"
             version="5.2.0"
-            webResourceBundleID="org.knime.ui.js">
+            webResourceBundleID="org.knime.ui.editor">
          <webResource
-               relativePathSource="dist/"
-               relativePathTarget="org/knime/ui/js/">
+               relativePathSource="dist/editor/"
+               relativePathTarget="org/knime/ui/editor/">
+         </webResource>
+      </webResourceBundle>
+   </extension>
+
+   <extension
+         point="org.knime.js.core.webResources">
+      <webResourceBundle
+            debug="false"
+            name="org.knime.ui.dataapp"
+            version="5.2.0"
+            webResourceBundleID="org.knime.ui.dataapp">
+         <webResource
+               relativePathSource="dist/data-app/"
+               relativePathTarget="org/knime/ui/dataapp/">
          </webResource>
       </webResourceBundle>
    </extension>

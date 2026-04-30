@@ -14,8 +14,8 @@ export const waitForEmbeddingContext = async (): Promise<EmbeddingContext> => {
     const twentyMinutes = 20 * 60 * 1000;
 
     return {
-      wsConnectionUri: import.meta.env.VITE_BROWSER_DEV_WS_URL,
-      httpResourceUri: import.meta.env.VITE_BROWSER_DEV_HTTP_URL,
+      wsConnectionUri: import.meta.env.KNIME_BROWSER_DEV_WS_URL,
+      httpResourceUri: import.meta.env.KNIME_BROWSER_DEV_HTTP_URL,
       restApiBaseUrl: "_NOOP_",
       userIdleTimeout: twentyMinutes,
       jobId: "_NOOP_",
@@ -29,7 +29,7 @@ export const waitForEmbeddingContext = async (): Promise<EmbeddingContext> => {
   }
 
   const isBrowserEmbeddedDevMode =
-    import.meta.env.VITE_BROWSER_DEV_MODE_EMBEDDED === "true";
+    import.meta.env.KNIME_BROWSER_DEV_MODE_EMBEDDED === "true";
 
   if (isDev && isBrowserEmbeddedDevMode) {
     // still perform the message exchange for embedded mode
@@ -38,15 +38,15 @@ export const waitForEmbeddingContext = async (): Promise<EmbeddingContext> => {
 
     return {
       ...context,
-      wsConnectionUri: import.meta.env.VITE_BROWSER_DEV_WS_URL,
-      httpResourceUri: import.meta.env.VITE_BROWSER_DEV_HTTP_URL,
+      wsConnectionUri: import.meta.env.KNIME_BROWSER_DEV_WS_URL,
+      httpResourceUri: import.meta.env.KNIME_BROWSER_DEV_HTTP_URL,
     } satisfies EmbeddingContext;
   }
 
   const context = {
     ...getMockContext(),
-    restApiBaseUrl: import.meta.env.VITE_BROWSER_DEV_HTTP_URL ?? "",
-    httpResourceUri: import.meta.env.VITE_BROWSER_DEV_HTTP_URL,
+    restApiBaseUrl: import.meta.env.KNIME_BROWSER_DEV_HTTP_URL ?? "",
+    httpResourceUri: import.meta.env.KNIME_BROWSER_DEV_HTTP_URL,
   };
   embeddingSDK.guest.setContext(context);
   return context;

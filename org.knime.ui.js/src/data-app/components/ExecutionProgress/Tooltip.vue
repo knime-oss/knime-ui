@@ -14,37 +14,37 @@
 
   & .tooltip,
   &::after {
-    opacity: 0;
-    transition: opacity 0.3s;
-    transition-delay: 0.2s;
-    pointer-events: none;
-    z-index: 10000;
     position: absolute;
     top: -10px;
     left: 50%;
+    z-index: 10000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    transition-delay: 0.2s;
   }
 
   & .tooltip {
-    white-space: nowrap;
-    transform: translateX(-50%) translateY(-100%);
-    font-size: 11px;
-    line-height: 18px;
-    font-weight: normal;
-    padding: 4px 6px;
     min-width: 50px;
-    background-color: var(--theme-tooltip-background-color);
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: normal;
+    line-height: 18px;
     color: var(--theme-tooltip-foreground-color);
+    white-space: nowrap;
+    background-color: var(--theme-tooltip-background-color);
     box-shadow: 1px 1px 4px 0 var(--knime-gray-dark-semi);
+    transform: translateX(-50%) translateY(-100%);
   }
 
   &::after {
-    content: " ";
-    transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
+    content: " ";
     border-top: 8px solid var(--knime-masala);
+    border-right: 8px solid transparent;
+    border-left: 8px solid transparent;
+    transform: translateX(-50%);
   }
 
   &:focus,

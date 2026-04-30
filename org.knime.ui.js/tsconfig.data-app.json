@@ -1,0 +1,22 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "include": [
+    "vite-env.d.ts",
+    "src/data-app/**/*",
+    "src/data-app/**/*.vue",
+    "src/shared/**/*"
+  ],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "allowJs": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.data-app.tsbuildinfo",
+    "paths": {
+      "@/*": ["./src/data-app/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@api": ["./src/data-app/api"]
+    }
+  }
+}

@@ -8,14 +8,21 @@ import {
   vi,
 } from "vitest";
 
-import { registerEventHandler, serverEventHandler } from "../server-events";
+import type { serverEventHandler as ServerEventHandlerType } from "../server-events";
 
 const origErrorLogger = consola.error;
 
 describe("server-events", () => {
   let eventHandlers: Record<string, () => any>;
+  let registerEventHandler: typeof import("../server-events").registerEventHandler;
+  let serverEventHandler: typeof ServerEventHandlerType;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.resetModules();
+    const mod = await import("../server-events");
+    registerEventHandler = mod.registerEventHandler;
+    serverEventHandler = mod.serverEventHandler;
+
     eventHandlers = {
       WorkingEvent: vi.fn(),
       CompositeEvent: vi.fn(),

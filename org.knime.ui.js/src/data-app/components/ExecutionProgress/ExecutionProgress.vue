@@ -18,7 +18,9 @@ const { executionState = undefined } = defineProps<{
 
 const store = useStore();
 
-const totalPercentage = computed(() => store.getters["wizardExecution/totalPercentage"]);
+const totalPercentage = computed(
+  () => store.getters["wizardExecution/totalPercentage"],
+);
 const loading = computed(() => executionState === LOADING);
 const executing = computed(() => executionState === EXECUTING);
 const stopped = computed(() => !loading.value && !executing.value);
@@ -69,8 +71,8 @@ const message = computed(() =>
 .loading-icon {
   width: 24px;
   height: 24px;
-  stroke-width: calc(32px / 24);
   margin: auto;
   stroke: var(--knime-masala);
+  stroke-width: calc(32px / 24);
 }
 </style>

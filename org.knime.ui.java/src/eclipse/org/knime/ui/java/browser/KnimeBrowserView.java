@@ -99,7 +99,7 @@ public class KnimeBrowserView {
     @SuppressWarnings({"javadoc", "MissingJavadoc"})
     public static final String BASE_URL = SCHEME + "://" + DOMAIN_NAME;
 
-    private static final String APP_PAGE = BASE_URL + "/index.html";
+    private static final String APP_PAGE = BASE_URL + "/editor/index.html";
 
     private static Runnable viewInitializer;
 

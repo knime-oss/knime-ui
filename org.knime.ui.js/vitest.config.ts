@@ -2,7 +2,7 @@ import { fileURLToPath } from "url";
 
 import { defineConfig } from "vitest/config";
 
-import viteCfg from "./vite.config";
+import viteCfg from "./vite.editor.config";
 
 export default defineConfig((env) => {
   return {
@@ -10,17 +10,25 @@ export default defineConfig((env) => {
 
     resolve: {
       alias: {
-        "@": fileURLToPath(new URL("./src", import.meta.url)),
-        "@api": fileURLToPath(new URL("./src/api/__mocks__", import.meta.url)),
+        "@": fileURLToPath(new URL("./src/editor", import.meta.url)),
+        "@api": fileURLToPath(
+          new URL("./src/editor/api/__mocks__", import.meta.url),
+        ),
+        "@shared": fileURLToPath(new URL("./src/shared", import.meta.url)),
       },
     },
 
     test: {
       include: ["**/__tests__/*.test.{js,mjs,cjs,ts,mts,cts}"],
-      setupFiles: ["src/test/setup"],
+      setupFiles: ["src/editor/test/setup"],
       environment: "jsdom",
       testTimeout: 30000,
       reporters: ["default", "junit"],
+
+      environmentMatchGlobs: [
+        ["src/shared/**", "node"],
+        ["src/data-app/**", "node"],
+      ],
 
       server: {
         deps: {
@@ -35,16 +43,16 @@ export default defineConfig((env) => {
         reporter: ["lcov"],
         exclude: [
           "test-results",
-          "src/test",
+          "src/editor/test",
           "target",
           "bin",
           "buildtools",
           ".history",
-          "src/main.js",
-          "src/router/index.js",
-          "src/plugins/index.js",
-          "src/plugins/constants.js",
-          "src/store/index.js",
+          "src/editor/main.ts",
+          "src/editor/router/index.js",
+          "src/editor/plugins/index.js",
+          "src/editor/plugins/constants.js",
+          "src/editor/store/index.js",
           "coverage/**",
           "dist/**",
           "**/*.d.ts",

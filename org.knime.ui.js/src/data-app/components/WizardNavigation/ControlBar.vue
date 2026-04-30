@@ -33,26 +33,26 @@ export default {
 <style lang="postcss" scoped>
 section {
   position: fixed;
-  z-index: 2;
-  left: 0;
   bottom: 0;
+  left: 0;
+  z-index: 2;
   width: 100%;
-  background-color: var(--knime-gray-ultra-light);
-  box-shadow: 0 1px 4px 0 var(--knime-gray-dark-semi);
 
   /* prevent disappearing controls on small screens */
   min-width: 0;
   white-space: nowrap;
+  background-color: var(--knime-gray-ultra-light);
+  box-shadow: 0 1px 4px 0 var(--knime-gray-dark-semi);
 
   & .controls {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     height: 70px;
 
     & .control-container {
-      width: 33%;
       display: flex;
+      width: 33%;
 
       &.left-space {
         justify-content: flex-start;

@@ -1,7 +1,12 @@
 <script>
 import { mapGetters } from "vuex";
 
-import { Button, FunctionButton, SplitButton, SubMenu } from "@knime/components";
+import {
+  Button,
+  FunctionButton,
+  SplitButton,
+  SubMenu,
+} from "@knime/components";
 import DropdownIcon from "@knime/styles/img/icons/arrow-dropdown.svg";
 import ArrowLeftIcon from "@knime/styles/img/icons/arrow-left.svg";
 import DownloadIcon from "@knime/styles/img/icons/cloud-download.svg";
@@ -78,7 +83,9 @@ export default {
     linkItems() {
       const userFormats = defaultReportFormats;
       const formatsWithDescription = reportFormats.filter(([format]) =>
-        userFormats.some((settingFormat) => new RegExp(settingFormat, "i").test(format)),
+        userFormats.some((settingFormat) =>
+          new RegExp(settingFormat, "i").test(format),
+        ),
       );
       return formatsWithDescription.map(([id, description]) => ({
         href: this.$store.getters["api/reportDownloadLink"]({ format: id }),
@@ -145,10 +152,18 @@ export default {
     </template>
     <template #rightItem>
       <SplitButton v-if="hasReport" class="report-download">
-        <Button primary :disabled="allButtonsDisabled" :href="linkItems[0].href">
+        <Button
+          primary
+          :disabled="allButtonsDisabled"
+          :href="linkItems[0].href"
+        >
           <DownloadIcon class="download-icon" /> Download report
         </Button>
-        <SubMenu orientation="top" :items="linkItems" :disabled="allButtonsDisabled">
+        <SubMenu
+          orientation="top"
+          :items="linkItems"
+          :disabled="allButtonsDisabled"
+        >
           <DropdownIcon />
         </SubMenu>
       </SplitButton>
@@ -168,7 +183,12 @@ export default {
           <Button
             primary
             :prevent-default="true"
-            :disabled="allButtonsDisabled || isWebNodesLoading || loadingNextPage || isReExecuting"
+            :disabled="
+              allButtonsDisabled ||
+              isWebNodesLoading ||
+              loadingNextPage ||
+              isReExecuting
+            "
             @click="nextPage"
           >
             Next
@@ -226,15 +246,15 @@ export default {
   display: inline-flex;
 
   & .next-separator {
-    height: 44px;
     width: 30px;
+    height: 44px;
     margin-left: 30px;
     border-left: 1px solid var(--knime-silver-sand);
   }
 
   & .delete-checkbox {
-    vertical-align: sub;
     margin-right: 30px;
+    vertical-align: sub;
   }
 }
 

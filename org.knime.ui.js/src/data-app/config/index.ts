@@ -7,7 +7,9 @@ export const pageBuilderResources = [
   {
     name: "PageBuilder", // module name
     componentName: "PageBuilder", // top level component name
-    url: import.meta.env.PAGEBUILDER_URL || "/org/knime/core/ui/pagebuilder/lib/PageBuilder.umd.js",
+    url:
+      import.meta.env.PAGEBUILDER_URL ||
+      "/org/knime/core/ui/pagebuilder/lib/PageBuilder.umd.js",
     backup: "/lib/PageBuilder.umd.js",
   },
 ];

@@ -1,9 +1,9 @@
 import { expect } from "@playwright/test";
 import type { Page } from "playwright-core";
 
-import { KANVAS_ID } from "../../src/lib/workflow-canvas/getKanvasDomElement";
+import { KANVAS_ID } from "../../src/editor/lib/workflow-canvas/getKanvasDomElement";
 
-import { CANVAS_DOUBLE_CLICK_TIME_BETWEEN_MS } from "./../../src/components/workflowEditor/WebGLKanvas/common/constants";
+import { CANVAS_DOUBLE_CLICK_TIME_BETWEEN_MS } from "./../../src/editor/components/workflowEditor/WebGLKanvas/common/constants";
 import { mockWebsocket } from "./mockWebsocket";
 import type { StartApplicationHelperOptions } from "./types";
 
