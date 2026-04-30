@@ -70,7 +70,9 @@ const nodeOutputResource = (resourceName: string) => {
       }
 
       return encodeURI(
-        `${__context.restAPIBaseURL}/jobs/${__context.jobId}/output-resources/${resourceName}`,
+        __context.httpResourceUri
+          ? `${__context.httpResourceUri}/output-resources/${resourceName}`
+          : `${__context.restAPIBaseURL}/jobs/${__context.jobId}/output-resources/${resourceName}`,
       );
     },
   });

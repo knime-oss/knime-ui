@@ -88,6 +88,20 @@ describe("webResourceLocation", () => {
         "http://example.com/jobs/job123/output-resources/resource%20with%20spaces",
       );
     });
+
+    it("[BROWSER] uses httpResourceUri when available", async () => {
+      const webResourceLocation = await setupWebResourceLocation({
+        context: {
+          jobId: "job123",
+          restAPIBaseURL: "http://example.com",
+          httpResourceUri: "http://httpresource.uri",
+        },
+      });
+
+      expect(webResourceLocation.nodeOutputResource("something")).toBe(
+        "http://httpresource.uri/output-resources/something",
+      );
+    });
   });
 
   describe("hintAsset", () => {
