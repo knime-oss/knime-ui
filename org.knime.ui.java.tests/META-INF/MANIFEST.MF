@@ -2,14 +2,14 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Unit-Tests for org.knime.ui.java
 Bundle-SymbolicName: org.knime.ui.java.tests;singleton:=true
-Bundle-Version: 5.9.0.qualifier
+Bundle-Version: 5.12.0.qualifier
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Fragment-Host: org.knime.ui.java;bundle-version="[5.6.0,6.0.0)"
+Fragment-Host: org.knime.ui.java;bundle-version="[5.12.0,6.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: org.knime.ui.java.tests
 Require-Bundle: junit-jupiter-api;bundle-version="[5.8.1,6.0.0)",
  junit-jupiter-params;bundle-version="[5.8.1,6.0.0)",
  assertj-core;bundle-version="[3.27.3,4.0.0)",
  org.mockito.mockito-core;bundle-version="[5.18.0,6.0.0)",
- org.knime.testing;bundle-version="[5.6.0,6.0.0)",
+ org.knime.testing;bundle-version="[5.12.0,6.0.0)",
  org.awaitility;bundle-version="[3.0.0,4.0.0)"
