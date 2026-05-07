@@ -124,6 +124,7 @@ watch(isLoading, (value) => {
 
         <AppRightPanelSkeleton
           v-if="isBrowser() || isVersionsSidepanelOpen"
+          class="right-sidebar-skeleton"
           :transparent="isVersionsSidepanelOpen"
           :width="rightPanelWidth"
           with-border
@@ -208,6 +209,10 @@ watch(isLoading, (value) => {
 
   & .sidebar-tabs-skeleton {
     grid-area: tabs;
+  }
+
+  & .right-sidebar-skeleton {
+    padding: var(--kds-spacing-container-0-75x);
   }
 }
 </style>

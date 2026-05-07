@@ -50,6 +50,7 @@ onMounted(() => {
   min-width: calc(v-bind("width") * 1px);
   height: 100%;
   margin-left: auto;
+  overflow: hidden;
   background-color: var(--kds-color-surface-default);
 
   &.with-border {
