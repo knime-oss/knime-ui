@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import SkeletonItem from "@/components/common/skeleton-loader/SkeletonItem.vue";
+import { onMounted, ref } from "vue";
+
+import { KdsLoadingSkeleton } from "@knime/kds-components";
 
 type Props = {
-  width: number;
+  width?: number;
   withBorder?: boolean;
   transparent?: boolean;
 };
 
-withDefaults(defineProps<Props>(), { withBorder: false });
+withDefaults(defineProps<Props>(), { withBorder: false, width: 1 });
+
+/**
+ * The number of milliseconds to wait before showing the loading dialog.
+ * Otherwise, the loading dialog would flash for a very short time.
+ */
+const LOADING_DIALOG_DELAY = 200;
+const afterDelay = ref(false);
+onMounted(() => {
+  setTimeout(() => {
+    afterDelay.value = true;
+  }, LOADING_DIALOG_DELAY);
+});
 </script>
 
 <template>
@@ -17,16 +31,13 @@ withDefaults(defineProps<Props>(), { withBorder: false });
       { 'with-border': withBorder, transparent },
     ]"
   >
-    <template v-if="!transparent">
-      <SkeletonItem height="32px" />
-      <div class="form-skeleton">
-        <SkeletonItem width="50%" />
-        <SkeletonItem width="50%" />
+    <template v-if="!transparent && afterDelay">
+      <KdsLoadingSkeleton variant="input-with-label" :repeat="3" />
+      <div class="two-columns">
+        <KdsLoadingSkeleton variant="input-with-label" />
+        <KdsLoadingSkeleton variant="input-with-label" />
       </div>
-      <div class="buttons-skeleton">
-        <SkeletonItem width="100px" type="button" />
-        <SkeletonItem width="100px" type="button" />
-      </div>
+      <KdsLoadingSkeleton variant="input-with-label" :repeat="3" />
     </template>
   </div>
 </template>
@@ -35,33 +46,25 @@ withDefaults(defineProps<Props>(), { withBorder: false });
 .right-panel-skeleton {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--kds-spacing-container-1x);
   min-width: calc(v-bind("width") * 1px);
   height: 100%;
-  padding: 10px;
   margin-left: auto;
-  background: var(--knime-gray-ultra-light);
+  background-color: var(--kds-color-surface-default);
 
   &.with-border {
-    border-left: 1px solid var(--knime-silver-sand);
+    border-left: var(--kds-border-base-subtle);
   }
 
   &.transparent {
     background: transparent;
   }
 
-  & .form-skeleton {
-    display: flex;
-    gap: 8px;
-    height: 150px;
-    margin-top: 12px;
-  }
-
-  & .buttons-skeleton {
-    display: flex;
-    justify-content: space-between;
-    height: 40px;
-    margin-top: auto;
+  .two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--kds-spacing-container-1x);
+    margin-bottom: var(--kds-spacing-container-3x);
   }
 }
 </style>

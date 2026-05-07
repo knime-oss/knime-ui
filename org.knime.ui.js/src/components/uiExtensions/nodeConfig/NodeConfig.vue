@@ -53,7 +53,7 @@ useEventListener(panel, "click", (event) => {
   <dialog
     :id="EMBEDDED_CONTENT_PANEL_ID__RIGHT"
     ref="panel"
-    class="node-config-embedded-content-panel full-height"
+    class="node-config-embedded-content-panel"
     :class="{
       large: isLargeMode,
       small: !isLargeMode,
@@ -75,12 +75,10 @@ useEventListener(panel, "click", (event) => {
 </template>
 
 <style lang="postcss" scoped>
-@import url("@/assets/mixins.css");
-
 /* style reset */
 dialog {
   padding: 0;
-  color: var(--knime-masala);
+  color: var(--kds-color-text-and-icon-neutral);
   border: none;
 
   &:focus-visible {
@@ -92,26 +90,25 @@ dialog {
   z-index: calc(v-bind("$zIndices.layerToasts"));
 }
 
-::backdrop {
-  background-color: var(--knime-black-semi, hsl(0deg 3% 12% / 80%));
-}
-
-.full-height {
-  height: 100%;
-}
-
 .node-config-embedded-content-panel {
-  width: 100%;
   background-color: var(--kds-color-surface-default);
+
+  &::backdrop {
+    background: var(--kds-color-blanket-default);
+  }
 
   &.small {
     position: relative;
     display: block;
+    width: 100%;
+    height: 100%;
   }
 
   &.large {
     width: 95vw;
     height: 95vh;
+    border-radius: var(--kds-border-radius-container-0-37x);
+    box-shadow: var(--kds-elevation-level-3);
   }
 }
 </style>

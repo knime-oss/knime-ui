@@ -2,23 +2,23 @@
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 
-import { Button, FunctionButton } from "@knime/components";
-import MinimizeDialogIcon from "@knime/styles/img/icons/minimize-large-dialog.svg";
-import OpenDialogIcon from "@knime/styles/img/icons/open-large-dialog.svg";
+import {
+  KdsPanel,
+  type KdsPanelButtonAction,
+  type KdsPanelHeadlineTrailingAction,
+} from "@knime/kds-components";
 
+import { NodeState } from "@/api/gateway-api/generated-api";
 import AppRightPanelSkeleton from "@/components/application/AppSkeletonLoader/AppRightPanelSkeleton.vue";
-import RightPanelHeader from "@/components/common/side-panel/RightPanelHeader.vue";
 import { useAnalytics } from "@/services/analytics";
 import { useApplicationStore } from "@/store/application/application";
 import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
 import { usePanelStore } from "@/store/panel";
-import { useSettingsStore } from "@/store/settings";
 import { useExecutionStore } from "@/store/workflow/execution";
 import { useNodeInteractionsStore } from "@/store/workflow/nodeInteractions";
 import { useWorkflowStore } from "@/store/workflow/workflow";
 import type { UIExtensionLoadingState } from "../common/types";
 
-import NodeConfigButtons from "./NodeConfigButtons.vue";
 import NodeConfigLoader from "./NodeConfigLoader.vue";
 
 const mountKey = ref(0);
@@ -35,7 +35,6 @@ const {
   activeContext,
   isConfigurationDisabled,
 } = storeToRefs(nodeConfigurationStore);
-const { settings } = storeToRefs(useSettingsStore());
 const panelStore = usePanelStore();
 
 const workflowId = computed(() => activeWorkflow.value!.info.containerId);
@@ -56,11 +55,10 @@ const nodeName = computed<string>(() =>
     : "",
 );
 
-const rightPanelWidth = computed(() => settings.value.nodeDialogSize);
-
 const isUIExtensionLoading = computed(
   () => loadingState.value.value === "loading",
 );
+
 const isUIExtensionReady = computed(() => loadingState.value.value === "ready");
 
 const tryExitLargeMode = () => {
@@ -103,137 +101,168 @@ const discardSettings = () => {
   nodeConfigurationStore.discardSettings();
   tryExitLargeMode();
 };
+
+/*
+ * Panel headline actions
+ */
+const panelHeadlineTrailingActions = computed(() => {
+  const actions: KdsPanelHeadlineTrailingAction[] = [];
+
+  if (canBeEnlarged.value) {
+    if (isLargeMode.value && activeContext.value) {
+      actions.push({
+        type: "button",
+        props: {
+          leadingIcon: "minimize-dialog",
+          label: "Minimize",
+          variant: "transparent",
+          dataTestId: "exit-large-mode",
+        },
+        onClick: tryExitLargeMode,
+      });
+    } else {
+      actions.push({
+        type: "button",
+        props: {
+          leadingIcon: "expand-panel",
+          title: "Expand into a more advanced configuration view",
+          ariaLabel: "Expand into a more advanced configuration view",
+          variant: "transparent",
+          dataTestId: "expand-dialog-btn",
+        },
+        onClick: () => nodeConfigurationStore.setIsLargeMode(true),
+      });
+    }
+  }
+
+  return actions;
+});
+
+/*
+ * Panel footer actions
+ */
+const nodeState = computed(
+  () => activeContext.value?.node.state?.executionState,
+);
+
+const showExecuteOnlyButton = computed(
+  () =>
+    nodeState.value === NodeState.ExecutionStateEnum.CONFIGURED &&
+    dirtyState.value.apply === "clean",
+);
+
+const canApplyOrDiscard = computed(() => {
+  return dirtyState.value.apply !== "clean";
+});
+
+const canApplyAndExecute = computed(() => {
+  switch (nodeState.value) {
+    case NodeState.ExecutionStateEnum.IDLE:
+    case NodeState.ExecutionStateEnum.CONFIGURED: {
+      return dirtyState.value.apply !== "clean";
+    }
+
+    case NodeState.ExecutionStateEnum.EXECUTED: {
+      return dirtyState.value.apply === "configured";
+    }
+
+    default: {
+      return false;
+    }
+  }
+});
+
+const panelFooterLeadingActions = computed(() => {
+  if (!areControlsVisible.value || !isUIExtensionReady.value) {
+    return [];
+  }
+
+  const actions: KdsPanelButtonAction[] = [
+    {
+      type: "button",
+      props: {
+        label: "Discard",
+        variant: "transparent",
+        disabled: !canApplyOrDiscard.value,
+      },
+      onClick: discardSettings,
+    },
+  ];
+
+  return actions;
+});
+
+const panelFooterTrailingActions = computed(() => {
+  if (!areControlsVisible.value || !isUIExtensionReady.value) {
+    return [];
+  }
+
+  const actions: KdsPanelButtonAction[] = [
+    {
+      type: "button",
+      props: {
+        label: "Apply",
+        variant: "filled",
+        disabled: !canApplyOrDiscard.value,
+      },
+      onClick: () => applySettings(activeContext.value!.node.id, false),
+    },
+  ];
+
+  if (showExecuteOnlyButton.value) {
+    actions.push({
+      type: "button",
+      props: {
+        label: "Execute",
+        variant: "outlined",
+      },
+      onClick: executeActiveNode,
+    });
+  } else {
+    actions.push({
+      type: "button",
+      props: {
+        label: "Apply and Execute",
+        variant: "outlined",
+        disabled: !canApplyAndExecute.value,
+      },
+      onClick: () => applySettings(activeContext.value!.node.id, true),
+    });
+  }
+
+  return actions;
+});
 </script>
 
 <template>
-  <div class="node-configuration">
-    <div v-if="isLargeMode" class="title-bar">
-      <h1 class="node-name">{{ nodeName }}</h1>
-      <Button
-        v-if="activeContext && canBeEnlarged"
-        on-dark
-        compact
-        class="minimize-btn"
-        data-test-id="exit-large-mode"
-        @click="tryExitLargeMode"
-      >
-        <MinimizeDialogIcon class="minimize-icon" />
-        Minimize
-      </Button>
-    </div>
+  <KdsPanel
+    :headline="nodeName"
+    :headline-trailing-actions="panelHeadlineTrailingActions"
+    :footer-leading-actions="panelFooterLeadingActions"
+    :footer-trailing-actions="panelFooterTrailingActions"
+    @close="panelStore.isRightPanelExpanded = false"
+  >
+    <AppRightPanelSkeleton v-if="isUIExtensionLoading" />
 
-    <div :class="['content', { 'large-mode': isLargeMode }]">
-      <RightPanelHeader
-        v-if="!isLargeMode"
-        :title="nodeName"
-        @close="panelStore.isRightPanelExpanded = false"
-      >
-        <template #actions>
-          <FunctionButton
-            v-if="canBeEnlarged"
-            title="Expand into a more advanced configuration view"
-            data-test-id="expand-dialog-btn"
-            class="expand-btn"
-            compact
-            @click="nodeConfigurationStore.setIsLargeMode(true)"
-          >
-            <OpenDialogIcon />
-          </FunctionButton>
-        </template>
-      </RightPanelHeader>
-
-      <AppRightPanelSkeleton
-        v-if="isUIExtensionLoading"
-        :width="rightPanelWidth"
+    <template v-if="activeContext && activeContext.isEmbeddable">
+      <NodeConfigLoader
+        v-show="isUIExtensionReady"
+        :key="mountKey"
+        :aria-disabled="isConfigurationDisabled"
+        :project-id="projectId!"
+        :workflow-id="workflowId"
+        :version-id="versionId"
+        :selected-node="activeContext.node"
+        @loading-state-change="loadingState = $event"
+        @controls-visibility-change="areControlsVisible = $event"
+        @escape-pressed="$emit('escapePressed')"
       />
-
-      <template v-if="activeContext && activeContext.isEmbeddable">
-        <NodeConfigLoader
-          v-show="isUIExtensionReady"
-          :key="mountKey"
-          :aria-disabled="isConfigurationDisabled"
-          :project-id="projectId!"
-          :workflow-id="workflowId"
-          :version-id="versionId"
-          :selected-node="activeContext.node"
-          @loading-state-change="loadingState = $event"
-          @controls-visibility-change="areControlsVisible = $event"
-          @escape-pressed="$emit('escapePressed')"
-        />
-        <NodeConfigButtons
-          v-if="areControlsVisible && isUIExtensionReady"
-          :aria-disabled="isConfigurationDisabled"
-          :dirty-state="dirtyState"
-          :active-node="activeContext.node"
-          @apply="applySettings(activeContext.node.id, $event)"
-          @execute="executeActiveNode"
-          @discard="discardSettings"
-        />
-      </template>
-
-      <slot v-else name="inactive" />
-    </div>
-  </div>
+    </template>
+    <slot v-else name="inactive" />
+  </KdsPanel>
 </template>
 
 <style lang="postcss" scoped>
-@import url("@/assets/mixins.css");
-
-.node-configuration {
-  --title-bar-height: var(--space-32);
-
-  height: 100%;
-
-  & .title-bar {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    justify-content: space-between;
-    max-width: 100%;
-    height: var(--title-bar-height);
-    padding: 0 var(--space-4) 0 var(--space-12);
-    color: var(--knime-white);
-    background-color: var(--knime-masala);
-
-    & .node-name {
-      flex: 1;
-      margin: 0;
-      font-size: 18px;
-      line-height: var(--title-bar-height);
-
-      @mixin truncate;
-    }
-
-    & .minimize-btn {
-      padding: var(--space-4) var(--space-8);
-      margin-bottom: 1px;
-      color: var(--knime-white);
-      white-space: nowrap;
-
-      &:hover,
-      &:focus {
-        background-color: var(--knime-black-semi);
-      }
-
-      & .minimize-icon {
-        margin-right: var(--space-4);
-        stroke: var(--knime-white);
-      }
-    }
-  }
-
-  & .content {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-
-    &.large-mode {
-      height: calc(100% - var(--title-bar-height));
-    }
-  }
-}
-
 /* TODO: UIEXT-2775 use a different approach */
 [aria-disabled="true"] {
   pointer-events: none;

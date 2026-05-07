@@ -1,14 +1,38 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, nextTick } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
+
+import type { KdsPanelButtonAction } from "@knime/kds-components";
+
+const KdsPanelStub = defineComponent({
+  name: "KdsPanel",
+  props: {
+    headline: {},
+    headlineTrailingActions: { default: () => [] },
+    footerLeadingActions: { default: () => [] },
+    footerTrailingActions: { default: () => [] },
+  },
+  emits: ["close"],
+  template: "<div><slot /></div>",
+});
+
+const NodeConfigLoaderStub = defineComponent({
+  name: "NodeConfigLoaderStub",
+  props: {
+    projectId: {},
+    workflowId: {},
+    versionId: {},
+    selectedNode: {},
+  },
+  emits: ["loadingStateChange", "controlsVisibilityChange", "escapePressed"],
+  template: "<div />",
+});
 
 import { Node, NodeState } from "@/api/gateway-api/generated-api";
 import AppRightPanelSkeleton from "@/components/application/AppSkeletonLoader/AppRightPanelSkeleton.vue";
 import { createNativeNode, createWorkflow } from "@/test/factories";
 import { mockStores } from "@/test/utils/mockStores";
 import type { ExtensionConfig } from "../../common/types";
-import NodeConfigButtons from "../NodeConfigButtons.vue";
-import NodeConfigLoader from "../NodeConfigLoader.vue";
 import NodeConfigWrapper from "../NodeConfigWrapper.vue";
 
 const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
@@ -99,6 +123,10 @@ describe("NodeConfigWrapper.vue", () => {
     const wrapper = mount(NodeConfigWrapper, {
       global: {
         plugins: [mockedStores.testingPinia],
+        stubs: {
+          KdsPanel: KdsPanelStub,
+          NodeConfigLoader: NodeConfigLoaderStub,
+        },
       },
       slots,
     });
@@ -106,11 +134,49 @@ describe("NodeConfigWrapper.vue", () => {
     return { wrapper, mockedStores };
   };
 
-  describe("title-bar", () => {
-    it("has title bar on large mode", async () => {
+  const getKdsPanel = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findComponent(KdsPanelStub);
+
+  const clickAction = (action: KdsPanelButtonAction | undefined) =>
+    action?.onClick?.(new MouseEvent("click"));
+
+  const getHeadlineAction = (
+    wrapper: ReturnType<typeof mount>,
+    testId: string,
+  ): KdsPanelButtonAction | undefined => {
+    const actions: KdsPanelButtonAction[] =
+      getKdsPanel(wrapper).props("headlineTrailingActions") ?? [];
+    return actions.find(
+      (a) =>
+        a.type === "button" &&
+        "dataTestId" in (a.props as object) &&
+        (a.props as any).dataTestId === testId,
+    );
+  };
+
+  const getFooterLeadingAction = (
+    wrapper: ReturnType<typeof mount>,
+    label: string,
+  ) => {
+    const actions: KdsPanelButtonAction[] =
+      getKdsPanel(wrapper).props("footerLeadingActions") ?? [];
+    return actions.find((a) => a.props.label === label);
+  };
+
+  const getFooterTrailingAction = (
+    wrapper: ReturnType<typeof mount>,
+    label: string,
+  ) => {
+    const actions: KdsPanelButtonAction[] =
+      getKdsPanel(wrapper).props("footerTrailingActions") ?? [];
+    return actions.find((a) => a.props.label === label);
+  };
+
+  describe("headline actions", () => {
+    it("shows minimize button in large mode and exits large mode on click", async () => {
       const { wrapper, mockedStores } = await doMount();
 
-      expect(wrapper.find(".title-bar").exists()).toBe(false);
+      expect(getHeadlineAction(wrapper, "exit-large-mode")).toBeUndefined();
 
       mockedStores.nodeConfigurationStore.setIsLargeMode(true);
       mockedStores.nodeConfigurationStore.activeExtensionConfig = {
@@ -118,18 +184,14 @@ describe("NodeConfigWrapper.vue", () => {
       } as ExtensionConfig;
 
       await nextTick();
-      expect(wrapper.find(".title-bar").exists()).toBe(true);
+      const minimizeAction = getHeadlineAction(wrapper, "exit-large-mode");
+      expect(minimizeAction).toBeDefined();
 
-      const minimizeButton = wrapper.find('[data-test-id="exit-large-mode"]');
-      expect(minimizeButton.exists()).toBe(true);
-      await minimizeButton.trigger("click");
-
+      clickAction(minimizeAction);
       expect(mockedStores.nodeConfigurationStore.isLargeMode).toBe(false);
     });
-  });
 
-  describe("header", () => {
-    it("should show header button on small dialogs and toggle large", async () => {
+    it("shows expand button on small dialogs and toggles large mode", async () => {
       const { wrapper, mockedStores } = await doMount();
 
       mockedStores.nodeConfigurationStore.activeExtensionConfig = {
@@ -137,15 +199,15 @@ describe("NodeConfigWrapper.vue", () => {
       } as ExtensionConfig;
       await nextTick();
 
-      const expandButton = wrapper.find('[data-test-id="expand-dialog-btn"]');
-      expect(expandButton.exists()).toBe(true);
-      await expandButton.trigger("click");
+      const expandAction = getHeadlineAction(wrapper, "expand-dialog-btn");
+      expect(expandAction).toBeDefined();
+      clickAction(expandAction);
       expect(
         vi.mocked(mockedStores.nodeConfigurationStore.setIsLargeMode),
       ).toHaveBeenCalledWith(true);
     });
 
-    it("should not show header on large dialogs", async () => {
+    it("does not show expand button in large mode when canBeEnlarged is false", async () => {
       const { wrapper, mockedStores } = await doMount();
       mockedStores.nodeConfigurationStore.setIsLargeMode(true);
       await nextTick();
@@ -155,28 +217,29 @@ describe("NodeConfigWrapper.vue", () => {
       } as ExtensionConfig;
       await nextTick();
 
-      expect(wrapper.find(".header").exists()).toBe(false);
-      const expandButton = wrapper.find('[data-test-id="expand-dialog-btn"]');
-      expect(expandButton.exists()).toBe(false);
+      expect(
+        getKdsPanel(wrapper).props("headlineTrailingActions"),
+      ).toHaveLength(0);
+      expect(getHeadlineAction(wrapper, "expand-dialog-btn")).toBeUndefined();
     });
 
-    it("should not show enlarge dialog button on dialogs that cannot be enlarged", async () => {
+    it("does not show expand button when dialog cannot be enlarged", async () => {
       const { wrapper, mockedStores } = await doMount();
       mockedStores.nodeConfigurationStore.activeExtensionConfig = {
         canBeEnlarged: false,
       } as ExtensionConfig;
       await nextTick();
 
-      expect(wrapper.find(".header").exists()).toBe(true);
-      const expandButton = wrapper.find('[data-test-id="expand-dialog-btn"]');
-      expect(expandButton.exists()).toBe(false);
+      expect(
+        getKdsPanel(wrapper).props("headlineTrailingActions"),
+      ).toHaveLength(0);
     });
   });
 
   it("renders a loading skeleton when UIExtension is loading", async () => {
     const { wrapper } = await doMount();
     wrapper
-      .findComponent(NodeConfigLoader)
+      .findComponent(NodeConfigLoaderStub)
       .vm.$emit("loadingStateChange", { value: "loading", message: "" });
 
     await nextTick();
@@ -187,15 +250,14 @@ describe("NodeConfigWrapper.vue", () => {
     const mountWithButtons = async (opts: MountOpts = {}) => {
       const result = await doMount({
         ...opts,
-        initiallySelectedNode: configuredNode.id,
+        initiallySelectedNode: opts.initiallySelectedNode ?? configuredNode.id,
       });
 
       result.wrapper
-        .findComponent(NodeConfigLoader)
-        .vm.$emit("controlsVisibilityChange", true);
-      result.wrapper
-        .findComponent(NodeConfigLoader)
+        .findComponent(NodeConfigLoaderStub)
         .vm.$emit("loadingStateChange", { value: "ready" });
+
+      await nextTick();
 
       return result;
     };
@@ -203,7 +265,7 @@ describe("NodeConfigWrapper.vue", () => {
     it("handles apply", async () => {
       const { wrapper, mockedStores } = await mountWithButtons();
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("apply", false);
+      clickAction(getFooterTrailingAction(wrapper, "Apply"));
 
       expect(
         mockedStores.nodeConfigurationStore.applySettings,
@@ -216,7 +278,14 @@ describe("NodeConfigWrapper.vue", () => {
     it("handles apply and execute", async () => {
       const { wrapper, mockedStores } = await mountWithButtons();
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("apply", true);
+      // Set dirty state so "Apply and Execute" is shown (not "Execute only")
+      mockedStores.nodeConfigurationStore.dirtyState = {
+        apply: "configured",
+        view: "configured",
+      };
+      await nextTick();
+
+      clickAction(getFooterTrailingAction(wrapper, "Apply and Execute"));
 
       expect(
         mockedStores.nodeConfigurationStore.applySettings,
@@ -234,13 +303,11 @@ describe("NodeConfigWrapper.vue", () => {
       async (didApply, expectedEventState) => {
         const { wrapper, mockedStores } = await mountWithButtons();
 
-        const buttonsWrapper = wrapper.findComponent(NodeConfigButtons);
-
         vi.mocked(
           mockedStores.nodeConfigurationStore.applySettings,
         ).mockImplementationOnce(() => Promise.resolve(didApply));
 
-        buttonsWrapper.vm.$emit("apply", false);
+        clickAction(getFooterTrailingAction(wrapper, "Apply"));
 
         await flushPromises();
 
@@ -257,7 +324,7 @@ describe("NodeConfigWrapper.vue", () => {
     it("handles execute", async () => {
       const { wrapper, mockedStores } = await mountWithButtons();
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("execute");
+      clickAction(getFooterTrailingAction(wrapper, "Execute"));
 
       expect(mockedStores.executionStore.executeNodes).toHaveBeenCalledWith([
         configuredNode.id,
@@ -267,7 +334,7 @@ describe("NodeConfigWrapper.vue", () => {
     it("handles discard", async () => {
       const { wrapper, mockedStores } = await mountWithButtons();
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("discard");
+      clickAction(getFooterLeadingAction(wrapper, "Discard"));
 
       expect(
         mockedStores.nodeConfigurationStore.discardSettings,
@@ -282,7 +349,7 @@ describe("NodeConfigWrapper.vue", () => {
         mockedStores.nodeConfigurationStore.applySettings,
       ).mockResolvedValue(true);
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("apply", false);
+      clickAction(getFooterTrailingAction(wrapper, "Apply"));
       await flushPromises();
 
       expect(
@@ -294,7 +361,7 @@ describe("NodeConfigWrapper.vue", () => {
       const { wrapper, mockedStores } = await mountWithButtons();
       mockedStores.nodeConfigurationStore.setIsLargeMode(true);
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("discard");
+      clickAction(getFooterLeadingAction(wrapper, "Discard"));
 
       expect(
         vi.mocked(mockedStores.nodeConfigurationStore).setIsLargeMode,
@@ -305,12 +372,141 @@ describe("NodeConfigWrapper.vue", () => {
       const { wrapper, mockedStores } = await mountWithButtons();
       mockedStores.nodeConfigurationStore.setIsLargeMode(true);
 
-      wrapper.findComponent(NodeConfigButtons).vm.$emit("execute");
+      clickAction(getFooterTrailingAction(wrapper, "Execute"));
       await flushPromises();
 
       expect(
         vi.mocked(mockedStores.nodeConfigurationStore).setIsLargeMode,
       ).toHaveBeenCalledWith(false);
+    });
+
+    describe("button disabled states", () => {
+      it("disables all buttons for IDLE node in clean state", async () => {
+        const { wrapper } = await mountWithButtons({
+          initiallySelectedNode: idleNode.id,
+        });
+
+        expect(getFooterLeadingAction(wrapper, "Discard")?.props.disabled).toBe(
+          true,
+        );
+        expect(getFooterTrailingAction(wrapper, "Apply")?.props.disabled).toBe(
+          true,
+        );
+        expect(
+          getFooterTrailingAction(wrapper, "Apply and Execute")?.props.disabled,
+        ).toBe(true);
+        expect(getFooterTrailingAction(wrapper, "Execute")).toBeUndefined();
+      });
+
+      it("enables buttons for IDLE node in dirty state", async () => {
+        const { wrapper, mockedStores } = await mountWithButtons({
+          initiallySelectedNode: idleNode.id,
+        });
+
+        mockedStores.nodeConfigurationStore.dirtyState = {
+          apply: "configured",
+          view: "configured",
+        };
+        await nextTick();
+
+        expect(getFooterLeadingAction(wrapper, "Discard")?.props.disabled).toBe(
+          false,
+        );
+        expect(getFooterTrailingAction(wrapper, "Apply")?.props.disabled).toBe(
+          false,
+        );
+        expect(
+          getFooterTrailingAction(wrapper, "Apply and Execute")?.props.disabled,
+        ).toBe(false);
+        expect(getFooterTrailingAction(wrapper, "Execute")).toBeUndefined();
+      });
+
+      it("shows Execute button for CONFIGURED node in clean state", async () => {
+        const { wrapper } = await mountWithButtons({
+          initiallySelectedNode: configuredNode.id,
+        });
+
+        expect(getFooterLeadingAction(wrapper, "Discard")?.props.disabled).toBe(
+          true,
+        );
+        expect(getFooterTrailingAction(wrapper, "Apply")?.props.disabled).toBe(
+          true,
+        );
+        expect(getFooterTrailingAction(wrapper, "Execute")).toBeDefined();
+        expect(
+          getFooterTrailingAction(wrapper, "Execute")?.props.disabled,
+        ).toBeFalsy();
+        expect(
+          getFooterTrailingAction(wrapper, "Apply and Execute"),
+        ).toBeUndefined();
+      });
+
+      it("shows Apply and Execute for CONFIGURED node in dirty state", async () => {
+        const { wrapper, mockedStores } = await mountWithButtons({
+          initiallySelectedNode: configuredNode.id,
+        });
+
+        mockedStores.nodeConfigurationStore.dirtyState = {
+          apply: "configured",
+          view: "configured",
+        };
+        await nextTick();
+
+        expect(getFooterLeadingAction(wrapper, "Discard")?.props.disabled).toBe(
+          false,
+        );
+        expect(getFooterTrailingAction(wrapper, "Apply")?.props.disabled).toBe(
+          false,
+        );
+        expect(
+          getFooterTrailingAction(wrapper, "Apply and Execute")?.props.disabled,
+        ).toBe(false);
+        expect(getFooterTrailingAction(wrapper, "Execute")).toBeUndefined();
+      });
+
+      it("disables Apply and Execute for EXECUTED node with executed dirty state", async () => {
+        const { wrapper, mockedStores } = await mountWithButtons({
+          initiallySelectedNode: executedNode.id,
+        });
+
+        mockedStores.nodeConfigurationStore.dirtyState = {
+          apply: "executed",
+          view: "executed",
+        };
+        await nextTick();
+
+        expect(getFooterLeadingAction(wrapper, "Discard")?.props.disabled).toBe(
+          false,
+        );
+        expect(getFooterTrailingAction(wrapper, "Apply")?.props.disabled).toBe(
+          false,
+        );
+        expect(
+          getFooterTrailingAction(wrapper, "Apply and Execute")?.props.disabled,
+        ).toBe(true);
+      });
+
+      it("enables Apply and Execute for EXECUTED node with configured dirty state", async () => {
+        const { wrapper, mockedStores } = await mountWithButtons({
+          initiallySelectedNode: executedNode.id,
+        });
+
+        mockedStores.nodeConfigurationStore.dirtyState = {
+          apply: "configured",
+          view: "configured",
+        };
+        await nextTick();
+
+        expect(getFooterLeadingAction(wrapper, "Discard")?.props.disabled).toBe(
+          false,
+        );
+        expect(getFooterTrailingAction(wrapper, "Apply")?.props.disabled).toBe(
+          false,
+        );
+        expect(
+          getFooterTrailingAction(wrapper, "Apply and Execute")?.props.disabled,
+        ).toBe(false);
+      });
     });
   });
 
