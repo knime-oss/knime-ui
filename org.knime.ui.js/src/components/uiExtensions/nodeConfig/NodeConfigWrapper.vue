@@ -236,6 +236,8 @@ const panelFooterTrailingActions = computed(() => {
 
 <template>
   <KdsPanel
+    :body-variant="isUIExtensionLoading ? 'padded' : 'plain'"
+    body-overflow="hidden"
     :headline="nodeName"
     :headline-trailing-actions="panelHeadlineTrailingActions"
     :footer-leading-actions="panelFooterLeadingActions"

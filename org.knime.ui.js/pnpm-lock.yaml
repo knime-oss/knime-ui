@@ -47,11 +47,11 @@ importers:
         specifier: ^1.26.2
         version: 1.26.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-components':
-        specifier: 0.28.1
-        version: 0.28.1(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
+        specifier: 0.28.2
+        version: 0.28.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-styles':
-        specifier: 0.28.1
-        version: 0.28.1
+        specifier: 0.28.2
+        version: 0.28.2
       '@knime/knime-ui-table':
         specifier: 0.8.2
         version: 0.8.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
@@ -1215,8 +1215,8 @@ packages:
       consola: 3.x
       vue: ~3.5.0
 
-  '@knime/kds-components@0.28.1':
-    resolution: {integrity: sha512-01N03d8b4DpjSOuy9hm3byFKqyrxnKjcgUFZc9vlu3C5oIf/cw1AAVR1OSQy0xGSd9Lv/6M1YJYuY92uo7QNEQ==}
+  '@knime/kds-components@0.28.2':
+    resolution: {integrity: sha512-yVe6+sjMXUmRWE1cgFZ1RuzXePPWJHnc6yVLnkmxg48C3BoyfPakUKGvVuw0WBnd/eHJCQpcIt4wbWuWSxZ+KA==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
       '@vueuse/core': ~13.8.0
@@ -1229,8 +1229,8 @@ packages:
       '@vueuse/core': ~13.8.0
       vue: ~3.5.0
 
-  '@knime/kds-styles@0.28.1':
-    resolution: {integrity: sha512-8mH2xlyoEa/PcQRDXu+MO6BfhtqWi74WvyAiJUX0TjihElqs4lrAOaUN65euutFaQIOmF7J32k7d/vF2ez5mMg==}
+  '@knime/kds-styles@0.28.2':
+    resolution: {integrity: sha512-PgxFS+V34uXdvwLMOnA5yYGvrkFlUidtXh2PllNENIXLBMh3fpMsppivBiced1Cg9zI6aKOgmHkfSwi43agZhw==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
 
   '@knime/kds-styles@0.5.2':
@@ -7152,9 +7152,9 @@ snapshots:
       - react
       - react-dom
 
-  '@knime/kds-components@0.28.1(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
+  '@knime/kds-components@0.28.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
     dependencies:
-      '@knime/kds-styles': 0.28.1
+      '@knime/kds-styles': 0.28.2
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
       consola: 3.4.2
@@ -7170,7 +7170,7 @@ snapshots:
       consola: 3.4.2
       vue: 3.5.30(typescript@5.8.3)
 
-  '@knime/kds-styles@0.28.1':
+  '@knime/kds-styles@0.28.2':
     dependencies:
       '@fontsource/roboto': 5.2.10
       '@fontsource/roboto-condensed': 5.2.8
