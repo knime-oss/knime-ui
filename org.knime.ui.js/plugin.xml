@@ -10,7 +10,7 @@
             webResourceBundleID="org.knime.ui.editor">
          <webResource
                relativePathSource="dist/editor/"
-               relativePathTarget="org/knime/ui/editor/">
+               relativePathTarget="org/knime/ui/js/">
          </webResource>
       </webResourceBundle>
    </extension>
