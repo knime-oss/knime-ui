@@ -230,9 +230,30 @@ describe("NodeConfigWrapper.vue", () => {
       } as ExtensionConfig;
       await nextTick();
 
-      expect(
-        getKdsPanel(wrapper).props("headlineTrailingActions"),
-      ).toHaveLength(0);
+      expect(getHeadlineAction(wrapper, "expand-dialog-btn")).toBeUndefined();
+    });
+
+    it("shows close button when not in large mode and collapses the right panel on click", async () => {
+      const { wrapper, mockedStores } = await doMount();
+      await nextTick();
+
+      const closeAction = getHeadlineAction(wrapper, "close-node-config");
+      expect(closeAction).toBeDefined();
+
+      mockedStores.panelStore.isRightPanelExpanded = true;
+      clickAction(closeAction);
+      expect(mockedStores.panelStore.isRightPanelExpanded).toBe(false);
+    });
+
+    it("does not show close button in large mode", async () => {
+      const { wrapper, mockedStores } = await doMount();
+      mockedStores.nodeConfigurationStore.activeExtensionConfig = {
+        canBeEnlarged: true,
+      } as ExtensionConfig;
+      mockedStores.nodeConfigurationStore.setIsLargeMode(true);
+      await nextTick();
+
+      expect(getHeadlineAction(wrapper, "close-node-config")).toBeUndefined();
     });
   });
 

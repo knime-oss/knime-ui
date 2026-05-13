@@ -135,6 +135,22 @@ const panelHeadlineTrailingActions = computed(() => {
     }
   }
 
+  if (!isLargeMode.value) {
+    actions.push({
+      type: "button",
+      props: {
+        leadingIcon: "x-close",
+        title: "Close",
+        ariaLabel: "Close",
+        variant: "transparent",
+        dataTestId: "close-node-config",
+      },
+      onClick: () => {
+        panelStore.isRightPanelExpanded = false;
+      },
+    });
+  }
+
   return actions;
 });
 
@@ -242,7 +258,6 @@ const panelFooterTrailingActions = computed(() => {
     :headline-trailing-actions="panelHeadlineTrailingActions"
     :footer-leading-actions="panelFooterLeadingActions"
     :footer-trailing-actions="panelFooterTrailingActions"
-    @close="panelStore.isRightPanelExpanded = false"
   >
     <AppRightPanelSkeleton v-if="isUIExtensionLoading" />
 
