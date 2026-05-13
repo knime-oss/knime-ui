@@ -59,9 +59,7 @@ const annotationShortcuts: AnnotationShortcuts = {
         },
       });
 
-      useAnalytics().track({
-        id: "annotation_created::canvas_ctxmenu_newannotation",
-      });
+      useAnalytics().annotationCreatedCtxMenu();
     },
     condition: () => useWorkflowStore().isWritable,
   },
@@ -69,9 +67,7 @@ const annotationShortcuts: AnnotationShortcuts = {
     text: "Explain with K-AI",
     execute: async () => {
       try {
-        useAnalytics().track({
-          id: "annotation_created::canvas_ctxmenu_kaiexplain",
-        });
+        useAnalytics().annotationCreatedKaiExplain();
         await useAiQuickActionsStore().generateAnnotation();
       } catch (error) {
         handleQuickActionError(error);

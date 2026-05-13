@@ -16,13 +16,16 @@ import { mockStores } from "@/test/utils/mockStores";
 
 vi.mock("@/environment");
 
-const { trackFn, kdsModalAskConfirmation } = vi.hoisted(() => ({
-  trackFn: vi.fn(),
-  kdsModalAskConfirmation: vi.fn(),
-}));
+const { trackConfigurationCompletedAutoApply, kdsModalAskConfirmation } =
+  vi.hoisted(() => ({
+    trackConfigurationCompletedAutoApply: vi.fn(),
+    kdsModalAskConfirmation: vi.fn(),
+  }));
 
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({
+    configurationCompletedAutoApply: trackConfigurationCompletedAutoApply,
+  }),
 }));
 
 vi.mock("@knime/kds-components", async () => ({
@@ -301,12 +304,9 @@ describe("nodeConfiguration", () => {
         canContinue: true,
       });
 
-      expect(trackFn).toHaveBeenCalledWith({
-        id: "configuration_completed::nodedialog_click_autoapply",
-        payload: {
-          nodeFactoryId: "mock.node.factory",
-          state: "success",
-        },
+      expect(trackConfigurationCompletedAutoApply).toHaveBeenCalledWith({
+        nodeFactoryId: "mock.node.factory",
+        state: "success",
       });
     });
 
@@ -343,12 +343,9 @@ describe("nodeConfiguration", () => {
         canContinue: true,
       });
 
-      expect(trackFn).toHaveBeenCalledWith({
-        id: "configuration_completed::nodedialog_click_autoapply",
-        payload: {
-          nodeFactoryId: "mock.node.factory",
-          state: "failed_invalid_setting",
-        },
+      expect(trackConfigurationCompletedAutoApply).toHaveBeenCalledWith({
+        nodeFactoryId: "mock.node.factory",
+        state: "failed_invalid_setting",
       });
     });
 
@@ -385,12 +382,9 @@ describe("nodeConfiguration", () => {
         canContinue: false,
       });
 
-      expect(trackFn).toHaveBeenCalledWith({
-        id: "configuration_completed::nodedialog_click_autoapply",
-        payload: {
-          nodeFactoryId: "mock.node.factory",
-          state: "failed_invalid_setting",
-        },
+      expect(trackConfigurationCompletedAutoApply).toHaveBeenCalledWith({
+        nodeFactoryId: "mock.node.factory",
+        state: "failed_invalid_setting",
       });
     });
   });

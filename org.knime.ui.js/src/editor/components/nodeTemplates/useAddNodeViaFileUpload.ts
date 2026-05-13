@@ -132,16 +132,17 @@ export const useAddNodeViaFileUpload = () => {
         });
 
         if (newNodeId) {
-          useAnalytics().track({
-            id:
-              source === "drop"
-                ? "node_created::canvas_dragdrop_datafile"
-                : "node_created::floatingcanvastools_button_addnodebyfile",
-            payload: {
+          if (source === "drop") {
+            useAnalytics().nodeCreatedCanvasDragDropFile({
               nodeType: "node",
               nodeFactoryId: nodeTemplateId,
-            },
-          });
+            });
+          } else {
+            useAnalytics().nodeCreatedFloatingToolsAddByFile({
+              nodeType: "node",
+              nodeFactoryId: nodeTemplateId,
+            });
+          }
         }
 
         setProcessingCompleted({ uploadId });

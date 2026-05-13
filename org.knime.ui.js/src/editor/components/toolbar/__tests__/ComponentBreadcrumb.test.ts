@@ -15,10 +15,12 @@ import { createWorkflow } from "@/test/factories";
 import ComponentBreadcrumb from "../ComponentBreadcrumb.vue";
 
 const routerPush = vi.hoisted(() => vi.fn());
-const track = vi.hoisted(() => vi.fn());
+const trackContainerNodeExitedToolbarMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track }),
+  useAnalytics: () => ({
+    containerNodeExitedToolbar: trackContainerNodeExitedToolbarMock,
+  }),
 }));
 
 vi.mock("vue-router", async (importOriginal) => {
@@ -171,7 +173,7 @@ describe("ComponentBreadcrumb.vue", () => {
         force: true,
         replace: true,
       });
-      expect(track).not.toHaveBeenCalled();
+      expect(trackContainerNodeExitedToolbarMock).not.toHaveBeenCalled();
     });
 
     it("tracks leaving a nested container", async () => {
@@ -196,11 +198,8 @@ describe("ComponentBreadcrumb.vue", () => {
         force: true,
         replace: true,
       });
-      expect(track).toHaveBeenCalledWith({
-        id: "containernode_exited::wftoolbar_button_workflow",
-        payload: {
-          nodeType: "component",
-        },
+      expect(trackContainerNodeExitedToolbarMock).toHaveBeenCalledWith({
+        nodeType: "component",
       });
     });
   });

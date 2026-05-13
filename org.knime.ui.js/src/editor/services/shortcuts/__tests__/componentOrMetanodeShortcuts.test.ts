@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { capitalize } from "es-toolkit/string";
@@ -16,10 +17,19 @@ import componentOrMetanodeShortcuts from "../componentOrMetanodeShortcuts";
 
 import { mockShortcutContext } from "./mock-context";
 
-const track = vi.hoisted(() => vi.fn());
+const trackFns = vi.hoisted(() => ({
+  containerNodeCreatedKeyboard: vi.fn(),
+  containerNodeCreatedCtxMenu: vi.fn(),
+  containerNodeEnteredCtxMenu: vi.fn(),
+  containerNodeEnteredKeyboard: vi.fn(),
+  containerNodeExitedKeyboard: vi.fn(),
+  layoutEditorOpenedKeyboard: vi.fn(),
+  layoutEditorOpenedToolbar: vi.fn(),
+  layoutEditorOpenedCtxMenu: vi.fn(),
+}));
 
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track }),
+  useAnalytics: () => ({ ...trackFns }),
 }));
 
 describe("componentOrMetanodeShortcuts", () => {
@@ -66,7 +76,7 @@ describe("componentOrMetanodeShortcuts", () => {
 
   describe("execute", () => {
     beforeEach(() => {
-      track.mockClear();
+      vi.clearAllMocks();
     });
 
     it("create metanode", () => {
@@ -103,7 +113,7 @@ describe("componentOrMetanodeShortcuts", () => {
           fn: componentOrMetanodeShortcuts.createMetanode,
           src: "global" as const,
           containerType: "metanode" as const,
-          expectedEventId: "containernode_created::keyboard_shortcut_",
+          trackFn: trackFns.containerNodeCreatedKeyboard,
         },
       ],
       [
@@ -111,7 +121,7 @@ describe("componentOrMetanodeShortcuts", () => {
           fn: componentOrMetanodeShortcuts.createComponent,
           src: "global" as const,
           containerType: "component" as const,
-          expectedEventId: "containernode_created::keyboard_shortcut_",
+          trackFn: trackFns.containerNodeCreatedKeyboard,
         },
       ],
       [
@@ -119,7 +129,7 @@ describe("componentOrMetanodeShortcuts", () => {
           fn: componentOrMetanodeShortcuts.createMetanode,
           src: "contextmenu" as const,
           containerType: "metanode" as const,
-          expectedEventId: "containernode_created::canvas_ctxmenu_",
+          trackFn: trackFns.containerNodeCreatedCtxMenu,
         },
       ],
       [
@@ -127,12 +137,12 @@ describe("componentOrMetanodeShortcuts", () => {
           fn: componentOrMetanodeShortcuts.createComponent,
           src: "contextmenu" as const,
           containerType: "component" as const,
-          expectedEventId: "containernode_created::canvas_ctxmenu_",
+          trackFn: trackFns.containerNodeCreatedCtxMenu,
         },
       ],
     ])(
       "tracks create $containerType for $src shortcut",
-      async ({ fn, src, containerType, expectedEventId }) => {
+      async ({ fn, src, containerType, trackFn }) => {
         const { workflowStore, selectionStore } = createStore({
           stubActions: true,
         });
@@ -157,16 +167,13 @@ describe("componentOrMetanodeShortcuts", () => {
           containerType,
         });
 
-        expect(track).toHaveBeenCalledWith({
-          id: expectedEventId,
-          payload: {
-            nodeType: containerType,
-            childrenNodes: [
-              { nodeFactoryId: "foo.bar.baz", nodeType: "node" },
-              { nodeFactoryId: undefined, nodeType: "component" },
-              { nodeFactoryId: undefined, nodeType: "metanode" },
-            ],
-          },
+        expect(trackFn).toHaveBeenCalledWith({
+          nodeType: containerType,
+          childrenNodes: [
+            { nodeFactoryId: "foo.bar.baz", nodeType: "node" },
+            { nodeFactoryId: undefined, nodeType: "component" },
+            { nodeFactoryId: undefined, nodeType: "metanode" },
+          ],
         });
       },
     );
@@ -184,7 +191,8 @@ describe("componentOrMetanodeShortcuts", () => {
           projectId: "activeTestProjectId",
         },
       });
-      expect(track).not.toHaveBeenCalled();
+      expect(trackFns.containerNodeEnteredCtxMenu).not.toHaveBeenCalled();
+      expect(trackFns.containerNodeEnteredKeyboard).not.toHaveBeenCalled();
     });
 
     it("tracks opening component via keyboard shortcut", async () => {
@@ -197,11 +205,8 @@ describe("componentOrMetanodeShortcuts", () => {
         mockShortcutContext({ $router, payload: { src: "global" } }),
       );
 
-      expect(track).toHaveBeenCalledWith({
-        id: "containernode_entered::keyboard_shortcut_",
-        payload: {
-          nodeType: "component",
-        },
+      expect(trackFns.containerNodeEnteredKeyboard).toHaveBeenCalledWith({
+        nodeType: "component",
       });
       expect(mockPush).toHaveBeenCalled();
     });
@@ -223,11 +228,8 @@ describe("componentOrMetanodeShortcuts", () => {
           projectId: "activeTestProjectId",
         },
       });
-      expect(track).toHaveBeenCalledWith({
-        id: "containernode_entered::component_ctxmenu_",
-        payload: {
-          nodeType: "component",
-        },
+      expect(trackFns.containerNodeEnteredCtxMenu).toHaveBeenCalledWith({
+        nodeType: "component",
       });
     });
 
@@ -239,11 +241,8 @@ describe("componentOrMetanodeShortcuts", () => {
         mockShortcutContext({ $router, payload: { src: "global" } }),
       );
 
-      expect(track).toHaveBeenCalledWith({
-        id: "containernode_entered::keyboard_shortcut_",
-        payload: {
-          nodeType: "metanode",
-        },
+      expect(trackFns.containerNodeEnteredKeyboard).toHaveBeenCalledWith({
+        nodeType: "metanode",
       });
     });
 
@@ -341,11 +340,8 @@ describe("componentOrMetanodeShortcuts", () => {
         force: true,
         replace: true,
       });
-      expect(track).toHaveBeenCalledWith({
-        id: "containernode_exited::keyboard_shortcut_",
-        payload: {
-          nodeType: "component",
-        },
+      expect(trackFns.containerNodeExitedKeyboard).toHaveBeenCalledWith({
+        nodeType: "component",
       });
     });
 

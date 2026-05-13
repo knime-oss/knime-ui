@@ -58,15 +58,12 @@ const onInputMessage = (...args: Parameters<typeof sendMessage>) => {
       nodeId.value,
     ).className;
 
-    useAnalytics().track({
-      id: "kai_prompted::qam_button_",
-      payload: { nodeType: node!.kind, nodeFactoryId },
+    useAnalytics().kaiPromptedQuickBuild({
+      nodeType: node!.kind,
+      nodeFactoryId,
     });
   } else {
-    useAnalytics().track({
-      id: "kai_prompted::qam_button_",
-      payload: {},
-    });
+    useAnalytics().kaiPromptedQuickBuild({});
   }
 };
 

@@ -13,6 +13,13 @@ const { addNodeWithAutoPositioningMock } = vi.hoisted(() => ({
   ),
 }));
 
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({
+    nodeCreatedNodeRepoDoubleClick: vi.fn(),
+    nodeCreatedNodeRepoKeyboard: vi.fn(),
+  }),
+}));
+
 vi.mock("@/components/nodeTemplates", async () => {
   return {
     ...(await vi.importActual("@/components/nodeTemplates")),

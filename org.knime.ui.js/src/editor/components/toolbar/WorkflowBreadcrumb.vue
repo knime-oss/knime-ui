@@ -74,9 +74,7 @@ const dropdownItems = computed(() => {
       metadata: {
         handler: async () => {
           try {
-            useAnalytics().track({
-              id: "sidepanel_opened::wftoolbar_dropdownmenu_versionhistory",
-            });
+            useAnalytics().versionHistoryOpened();
             await useWorkflowVersionsStore().activateVersionsMode();
           } catch (error) {
             toastPresets.versions.activateModeFailed({ error });

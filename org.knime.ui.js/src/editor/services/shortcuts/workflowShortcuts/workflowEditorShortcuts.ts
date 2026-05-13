@@ -208,34 +208,30 @@ const workflowEditorShortcuts: WorkflowEditorShortcuts = {
       }
 
       try {
-        if (target) {
-          const nodeFactoryId = useNodeInteractionsStore().getNodeFactory(
-            target.node.id,
-          ).className;
-
-          // there's no contextmenu entry for this action, so when we have a target this
-          // can only mean that it's a shortcut fired off when a node is selected
-          useAnalytics().track({
-            id: "qam_opened::keyboard_shortcut_",
-            payload: {
-              connectedTo: {
-                nodeType: target.node.kind,
-                nodePortId: target.portTypeId,
-                nodePortIndex: target.port.index,
-                nodeFactoryId,
-                direction:
-                  target.openedSide === "SUCCESSORS" ? "forward" : "backward",
-              },
-            },
-          });
-        } else {
-          const trackId =
+        if (!target) {
+          const trackFn =
             ctx.payload.src === "contextmenu"
-              ? "qam_opened::canvas_ctxmenu_quickaddnode"
-              : "qam_opened::keyboard_shortcut_";
+              ? useAnalytics().qamOpenedCtxMenu
+              : useAnalytics().qamOpenedKeyboard;
 
-          useAnalytics().track({ id: trackId, payload: {} });
+          trackFn({});
+          return;
         }
+
+        const nodeFactoryId = useNodeInteractionsStore().getNodeFactory(
+          target.node.id,
+        ).className;
+
+        // there's no contextmenu entry for this action, so when we have a target this
+        // can only mean that it's a shortcut fired off when a node is selected
+        useAnalytics().qamOpenedKeyboard({
+          connectedTo: {
+            nodeType: target.node.kind,
+            nodePortId: target.portTypeId,
+            nodePortIndex: target.port.index,
+            nodeFactoryId,
+          },
+        });
       } catch (error) {
         consola.error("Failed to send analytics", error);
       }
@@ -264,13 +260,9 @@ const workflowEditorShortcuts: WorkflowEditorShortcuts = {
       handleAutoConnection(API.workflowCommand.AutoConnect);
 
       if (ctx.payload.src === "global") {
-        useAnalytics().track({
-          id: "connection_created::keyboard_shortcut_connectnodes",
-        });
+        useAnalytics().connectionCreatedKeyboard({ flowVariable: false });
       } else {
-        useAnalytics().track({
-          id: "connection_created::canvas_ctxmenu_connectnodes",
-        });
+        useAnalytics().connectionCreatedCtxMenu({ flowVariable: false });
       }
     },
     condition: canAutoConnectOrDisconnect,
@@ -284,13 +276,9 @@ const workflowEditorShortcuts: WorkflowEditorShortcuts = {
       handleAutoConnection(API.workflowCommand.AutoConnect, true);
 
       if (ctx.payload.src === "global") {
-        useAnalytics().track({
-          id: "connection_created::keyboard_shortcut_connectflowvar",
-        });
+        useAnalytics().connectionCreatedKeyboard({ flowVariable: true });
       } else {
-        useAnalytics().track({
-          id: "connection_created::canvas_ctxmenu_connectflowvar",
-        });
+        useAnalytics().connectionCreatedCtxMenu({ flowVariable: true });
       }
     },
     condition: canAutoConnectOrDisconnect,

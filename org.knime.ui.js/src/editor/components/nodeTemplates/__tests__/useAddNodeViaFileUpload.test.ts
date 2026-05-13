@@ -7,12 +7,17 @@ import { deepMocked } from "@/test/utils";
 import { mockStores } from "@/test/utils/mockStores";
 import { mountComposable } from "@/test/utils/mountComposable";
 
-const { trackFn } = vi.hoisted(() => ({
-  trackFn: vi.fn(),
+const trackFns = vi.hoisted(() => ({
+  nodeCreatedCanvasDragDropFile: vi.fn(),
+  nodeCreatedFloatingToolsAddByFile: vi.fn(),
 }));
 
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({
+    nodeCreatedCanvasDragDropFile: trackFns.nodeCreatedCanvasDragDropFile,
+    nodeCreatedFloatingToolsAddByFile:
+      trackFns.nodeCreatedFloatingToolsAddByFile,
+  }),
 }));
 
 const mockedAPI = deepMocked(API);
@@ -96,12 +101,9 @@ describe("useAddNodeViaFileUpload", () => {
 
     await runUploadCompleteCallback();
 
-    expect(trackFn).toHaveBeenCalledWith({
-      id: "node_created::canvas_dragdrop_datafile",
-      payload: {
-        nodeType: "node",
-        nodeFactoryId: "org.knime.base.node.io.csvreader.CSVReaderNodeFactory",
-      },
+    expect(trackFns.nodeCreatedCanvasDragDropFile).toHaveBeenCalledWith({
+      nodeType: "node",
+      nodeFactoryId: "org.knime.base.node.io.csvreader.CSVReaderNodeFactory",
     });
   });
 
@@ -120,12 +122,9 @@ describe("useAddNodeViaFileUpload", () => {
     await composable.importFilesViaDialog();
     await runUploadCompleteCallback();
 
-    expect(trackFn).toHaveBeenCalledWith({
-      id: "node_created::floatingcanvastools_button_addnodebyfile",
-      payload: {
-        nodeType: "node",
-        nodeFactoryId: "org.knime.base.node.io.csvreader.CSVReaderNodeFactory",
-      },
+    expect(trackFns.nodeCreatedFloatingToolsAddByFile).toHaveBeenCalledWith({
+      nodeType: "node",
+      nodeFactoryId: "org.knime.base.node.io.csvreader.CSVReaderNodeFactory",
     });
   });
 
@@ -145,6 +144,7 @@ describe("useAddNodeViaFileUpload", () => {
 
     await runUploadCompleteCallback();
 
-    expect(trackFn).not.toHaveBeenCalled();
+    expect(trackFns.nodeCreatedCanvasDragDropFile).not.toHaveBeenCalled();
+    expect(trackFns.nodeCreatedFloatingToolsAddByFile).not.toHaveBeenCalled();
   });
 });

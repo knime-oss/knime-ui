@@ -1,3 +1,5 @@
+/* eslint-disable vue/require-prop-types */
+/* eslint-disable vue/one-component-per-file */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
@@ -35,9 +37,13 @@ import { mockStores } from "@/test/utils/mockStores";
 import type { ExtensionConfig } from "../../common/types";
 import NodeConfigWrapper from "../NodeConfigWrapper.vue";
 
-const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+const { trackconfigurationCompletedApplyMock } = vi.hoisted(() => ({
+  trackconfigurationCompletedApplyMock: vi.fn(),
+}));
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({
+    configurationCompletedApply: trackconfigurationCompletedApplyMock,
+  }),
 }));
 
 describe("NodeConfigWrapper.vue", () => {
@@ -332,12 +338,9 @@ describe("NodeConfigWrapper.vue", () => {
 
         await flushPromises();
 
-        expect(trackFn).toHaveBeenLastCalledWith({
-          id: "configuration_completed::nodedialog_button_apply",
-          payload: {
-            nodeFactoryId: "mock.factory.id",
-            state: expectedEventState,
-          },
+        expect(trackconfigurationCompletedApplyMock).toHaveBeenLastCalledWith({
+          nodeFactoryId: "mock.factory.id",
+          state: expectedEventState,
         });
       },
     );

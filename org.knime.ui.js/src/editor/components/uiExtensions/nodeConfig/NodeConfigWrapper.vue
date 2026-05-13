@@ -75,12 +75,9 @@ const applySettings = async (nodeId: string, execute?: boolean) => {
 
   const nodeFactoryId = nodeInteractionStore.getNodeFactory(nodeId).className;
 
-  useAnalytics().track({
-    id: "configuration_completed::nodedialog_button_apply",
-    payload: {
-      state: isApplied ? "success" : "failed_invalid_setting",
-      nodeFactoryId,
-    },
+  useAnalytics().configurationCompletedApply({
+    state: isApplied ? "success" : "failed_invalid_setting",
+    nodeFactoryId,
   });
 
   tryExitLargeMode();

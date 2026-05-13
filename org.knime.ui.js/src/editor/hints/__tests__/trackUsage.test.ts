@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { hintUsageTracking } from "../trackUsage";
 
-const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+const { hintShown, hintClosed } = vi.hoisted(() => ({
+  hintShown: vi.fn(),
+  hintClosed: vi.fn(),
+}));
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({ hintShown, hintClosed }),
 }));
 
 describe("hints::trackUsage", () => {
@@ -12,11 +15,8 @@ describe("hints::trackUsage", () => {
     const hintId = "foo.bar";
     hintUsageTracking.onShow(hintId);
 
-    expect(trackFn).toHaveBeenCalledWith({
-      id: "hint_shown::autotrigger",
-      payload: {
-        hintId: "foo.bar",
-      },
+    expect(hintShown).toHaveBeenCalledWith({
+      hintId: "foo.bar",
     });
   });
 
@@ -24,11 +24,8 @@ describe("hints::trackUsage", () => {
     const hintId = "foo.bar";
     hintUsageTracking.onDismiss(hintId);
 
-    expect(trackFn).toHaveBeenCalledWith({
-      id: "hint_closed::hint_button_",
-      payload: {
-        hintId: "foo.bar",
-      },
+    expect(hintClosed).toHaveBeenCalledWith({
+      hintId: "foo.bar",
     });
   });
 });

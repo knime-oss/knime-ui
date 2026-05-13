@@ -177,9 +177,9 @@ export const useCustomDragPreview = (options: UseCustomDragPreviewOptions) => {
             componentName: sourceItem.name,
           });
 
-          useAnalytics().track({
-            id: "node_created::explorer_dragdrop_",
-            payload: { nodeType: "component", nodeHubId: sourceItem.id },
+          useAnalytics().nodeCreatedExplorerDragDrop({
+            nodeType: "component",
+            nodeHubId: sourceItem.id,
           });
 
           return result;
@@ -193,9 +193,9 @@ export const useCustomDragPreview = (options: UseCustomDragPreviewOptions) => {
           const node = nodeInteractionStore.getNodeById(newNodeId ?? "");
 
           if (node) {
-            useAnalytics().track({
-              id: "node_created::explorer_dragdrop_",
-              payload: { nodeFactoryId: nodeTemplateId, nodeType: "node" },
+            useAnalytics().nodeCreatedExplorerDragDrop({
+              nodeFactoryId: nodeTemplateId,
+              nodeType: "node",
             });
           }
 

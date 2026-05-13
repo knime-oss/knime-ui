@@ -23,10 +23,12 @@ import SpaceExplorer from "../SpaceExplorer.vue";
 const mockedAPI = deepMocked(API);
 
 const askConfirmationMock = vi.hoisted(() => vi.fn());
-const trackFn = vi.hoisted(() => vi.fn());
+const trackNodeCreatedExplorerDragDropMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({
+    nodeCreatedExplorerDragDrop: trackNodeCreatedExplorerDragDropMock,
+  }),
 }));
 
 vi.mock("@knime/kds-components", async (importOriginal) => {
@@ -833,7 +835,7 @@ describe("SpaceExplorer.vue", () => {
     });
 
     it("should add a node to canvas when dragged from the file explorer", async () => {
-      trackFn.mockClear();
+      trackNodeCreatedExplorerDragDropMock.mockClear();
       document.elementFromPoint = vi.fn().mockReturnValue(null);
       const { wrapper, mockedStores } = await doMountAndLoad({
         fileExtensionToNodeTemplateId: {
@@ -884,17 +886,14 @@ describe("SpaceExplorer.vue", () => {
       });
       await flushPromises();
       expect(onComplete).toHaveBeenCalledWith(true);
-      expect(trackFn).toHaveBeenCalledWith({
-        id: "node_created::explorer_dragdrop_",
-        payload: {
-          nodeFactoryId: "org.knime.test.test.nodeFactory",
-          nodeType: "node",
-        },
+      expect(trackNodeCreatedExplorerDragDropMock).toHaveBeenCalledWith({
+        nodeFactoryId: "org.knime.test.test.nodeFactory",
+        nodeType: "node",
       });
     });
 
     it("should add a component to canvas when dragged from the file explorer", async () => {
-      trackFn.mockClear();
+      trackNodeCreatedExplorerDragDropMock.mockClear();
       document.elementFromPoint = vi.fn().mockReturnValue(null);
       const { wrapper, mockedStores } = await doMountAndLoad({
         // components don't have an extension associated to them
@@ -940,9 +939,9 @@ describe("SpaceExplorer.vue", () => {
       });
       await flushPromises();
       expect(onComplete).toHaveBeenCalledWith(true);
-      expect(trackFn).toHaveBeenCalledWith({
-        id: "node_created::explorer_dragdrop_",
-        payload: { nodeType: "component", nodeHubId: "0" },
+      expect(trackNodeCreatedExplorerDragDropMock).toHaveBeenCalledWith({
+        nodeType: "component",
+        nodeHubId: "0",
       });
     });
 

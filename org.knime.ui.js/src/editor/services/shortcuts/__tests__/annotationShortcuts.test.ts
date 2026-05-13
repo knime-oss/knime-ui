@@ -12,6 +12,18 @@ import annotationShortcuts from "../annotationShortcuts";
 
 import { mockShortcutContext } from "./mock-context";
 
+const mockTrackFns = vi.hoisted(() => ({
+  annotationCreatedKaiExplain: vi.fn(),
+  annotationCreatedCtxMenu: vi.fn(),
+}));
+
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({
+    annotationCreatedKaiExplain: mockTrackFns.annotationCreatedKaiExplain,
+    annotationCreatedCtxMenu: mockTrackFns.annotationCreatedCtxMenu,
+  }),
+}));
+
 describe("annotationShortcuts", () => {
   const createStore = () => {
     const {
@@ -62,6 +74,7 @@ describe("annotationShortcuts", () => {
           height: shapes.defaultAddWorkflowAnnotationHeight,
         },
       });
+      expect(mockTrackFns.annotationCreatedCtxMenu).toHaveBeenCalled();
     });
 
     it.each([
@@ -109,6 +122,7 @@ describe("annotationShortcuts", () => {
       mockShortcutContext(),
     );
     expect(aiQuickActionsStore.generateAnnotation).toHaveBeenCalled();
+    expect(mockTrackFns.annotationCreatedKaiExplain).toHaveBeenCalled();
   });
 
   describe("condition", () => {

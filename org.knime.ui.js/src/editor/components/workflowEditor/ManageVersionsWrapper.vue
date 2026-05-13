@@ -101,9 +101,7 @@ const onCreate = async ({ name, description }) => {
       description,
     });
 
-    useAnalytics().track({
-      id: "version_created::versionhistorypanel_button_",
-    });
+    useAnalytics().versionCreated();
 
     closeVersionCreationPanel();
   } catch (error) {

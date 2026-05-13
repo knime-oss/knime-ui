@@ -45,18 +45,16 @@ const trackComponentInsertion = (
   action: "dblclick" | "enter" | "dragdrop",
   data: { template: ComponentNodeTemplateWithExtendedPorts },
 ) => {
-  const trackId = (
-    {
-      dblclick: "node_created::noderepo_doubleclick_",
-      enter: "node_created::noderepo_keyboard_enter",
-      dragdrop: "node_created::noderepo_dragdrop_",
-    } as const
-  )[action];
-
-  useAnalytics().track({
-    id: trackId,
-    payload: { nodeType: "component", nodeHubId: data.template.id },
-  });
+  const payload = {
+    nodeType: "component" as const,
+    nodeHubId: data.template.id,
+  };
+  const mapper = {
+    dblclick: () => useAnalytics().nodeCreatedNodeRepoDoubleClick(payload),
+    enter: () => useAnalytics().nodeCreatedNodeRepoKeyboard(payload),
+    dragdrop: () => useAnalytics().nodeCreatedNodeRepoDragDrop(payload),
+  };
+  mapper[action]?.();
 };
 </script>
 

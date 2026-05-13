@@ -117,11 +117,6 @@ const trackInsertion = (
     return;
   }
 
-  const trackId =
-    source === "click"
-      ? "node_created::qam_click_"
-      : "node_created::qam_keyboard_enter";
-
   if (props.quickActionContext.nodeId && props.quickActionContext.port) {
     const sourceNode = useNodeInteractionsStore().getNodeById(
       props.quickActionContext.nodeId,
@@ -130,31 +125,35 @@ const trackInsertion = (
       props.quickActionContext.nodeId,
     );
 
-    useAnalytics().track({
-      id: trackId,
-      payload: {
-        nodeType: node.kind as "component" | "node",
-        nodeFactoryId: newNodeFactoryId,
-        connectedTo: {
-          nodeType: sourceNode!.kind,
-          nodeFactoryId: sourceNodeFactory.className,
-          nodePortIndex: props.quickActionContext.port.index,
-          nodePortId: props.quickActionContext.port.typeId,
-          direction:
-            props.quickActionContext.nodeRelation === "SUCCESSORS"
-              ? "forward"
-              : "backward",
-        },
+    const payload = {
+      nodeType: node.kind as "component" | "node",
+      nodeFactoryId: newNodeFactoryId,
+      connectedTo: {
+        nodeType: sourceNode!.kind,
+        nodeFactoryId: sourceNodeFactory.className,
+        nodePortIndex: props.quickActionContext.port.index,
+        nodePortId: props.quickActionContext.port.typeId,
+        direction:
+          props.quickActionContext.nodeRelation === "SUCCESSORS"
+            ? "forward"
+            : "backward",
       },
-    });
+    };
+    if (source === "click") {
+      useAnalytics().nodeCreatedQamClick(payload);
+    } else {
+      useAnalytics().nodeCreatedQamKeyboard(payload);
+    }
   } else {
-    useAnalytics().track({
-      id: trackId,
-      payload: {
-        nodeType: node.kind as "component" | "node",
-        nodeFactoryId: newNodeFactoryId,
-      },
-    });
+    const payload = {
+      nodeType: node.kind as "component" | "node",
+      nodeFactoryId: newNodeFactoryId,
+    };
+    if (source === "click") {
+      useAnalytics().nodeCreatedQamClick(payload);
+    } else {
+      useAnalytics().nodeCreatedQamKeyboard(payload);
+    }
   }
 };
 
@@ -262,10 +261,7 @@ watch(port, async (newPort, oldPort) => {
 const onSearchInputChange = (searchTerm: string) => {
   quickAddNodesStore.searchByQueryDebounced(searchTerm, {
     onDone: () => {
-      useAnalytics().track({
-        id: "node_searched::qam_type_",
-        payload: { keyword: searchTerm, repoType: "node" },
-      });
+      useAnalytics().nodeSearchedQam({ keyword: searchTerm, repoType: "node" });
     },
   });
 };

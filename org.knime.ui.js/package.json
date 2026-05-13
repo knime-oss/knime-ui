@@ -45,7 +45,7 @@
     "@fontsource/roboto-condensed": "5.x",
     "@fontsource/roboto-mono": "5.x",
     "@knime/components": "1.46.6",
-    "@knime/hub-features": "^1.26.2",
+    "@knime/hub-features": "^1.27.0",
     "@knime/kds-components": "0.28.2",
     "@knime/kds-styles": "0.28.2",
     "@knime/knime-ui-table": "0.8.2",

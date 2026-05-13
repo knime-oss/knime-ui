@@ -234,12 +234,9 @@ export const useNodeConfigurationStore = defineStore("nodeConfiguration", {
                 contextNodeId,
               ).className;
 
-            useAnalytics().track({
-              id: "configuration_completed::nodedialog_click_autoapply",
-              payload: {
-                state: params.isApplied ? "success" : "failed_invalid_setting",
-                nodeFactoryId,
-              },
+            useAnalytics().configurationCompletedAutoApply({
+              state: params.isApplied ? "success" : "failed_invalid_setting",
+              nodeFactoryId,
             });
           };
 

@@ -72,7 +72,7 @@ const onPointerDown = (event: PointerEvent) => {
       props: { position: { x, y } },
     });
 
-    useAnalytics().track({ id: "qam_opened::canvas_doubleclick_" });
+    useAnalytics().qamOpenedCanvasDoubleClick();
   }
 };
 

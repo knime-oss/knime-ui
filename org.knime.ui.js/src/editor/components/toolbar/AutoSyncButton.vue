@@ -82,11 +82,8 @@ const saveProject = async () => {
   try {
     await API.workflow.saveProject({ projectId });
 
-    useAnalytics().track({
-      id: "workflow_saved::wftoolbar_button_save",
-      payload: {
-        isAutosyncEnabled: Boolean(syncState.value?.isAutoSyncEnabled),
-      },
+    useAnalytics().workflowSavedToolbar({
+      isAutosyncEnabled: Boolean(syncState.value?.isAutoSyncEnabled),
     });
   } catch (error) {
     toastPresets.app.saveProjectFailed({ error });

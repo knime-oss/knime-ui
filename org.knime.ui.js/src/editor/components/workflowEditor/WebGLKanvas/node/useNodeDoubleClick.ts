@@ -66,13 +66,10 @@ export const useNodeDoubleClick = (options: UseNodeDoubleClickOptions) => {
         workflowDomain.node.isComponent(node) ||
         workflowDomain.node.isMetaNode(node)
       ) {
-        useAnalytics().track({
-          id: "containernode_entered::component_doubleclick_ctrl",
-          payload: {
-            nodeType: workflowDomain.node.isComponent(node)
-              ? "component"
-              : "metanode",
-          },
+        useAnalytics().containerNodeEnteredCanvasDoubleClick({
+          nodeType: workflowDomain.node.isComponent(node)
+            ? "component"
+            : "metanode",
         });
       }
 

@@ -1,5 +1,3 @@
-import type { ValueOf } from "type-fest";
-
 import CreateComponent from "@knime/styles/img/icons/component.svg";
 import LayoutIcon from "@knime/styles/img/icons/layout-editor.svg";
 import CreateMetanode from "@knime/styles/img/icons/metanode-add.svg";
@@ -134,29 +132,24 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
         return;
       }
 
+      const containerNodePayload = {
+        nodeType: "metanode" as const,
+        childrenNodes: selectedNodes.map((node) => {
+          return {
+            nodeType: node.kind,
+            nodeFactoryId: workflowDomain.node.isNative(node)
+              ? node.templateId
+              : undefined,
+          };
+        }),
+      };
       const trackIdMap = Object.freeze({
-        global: "containernode_created::keyboard_shortcut_",
-        contextmenu: "containernode_created::canvas_ctxmenu_",
+        global: () =>
+          useAnalytics().containerNodeCreatedKeyboard(containerNodePayload),
+        contextmenu: () =>
+          useAnalytics().containerNodeCreatedCtxMenu(containerNodePayload),
       });
-
-      const trackId = trackIdMap[context.payload.src] as ValueOf<
-        typeof trackIdMap
-      >;
-
-      useAnalytics().track({
-        id: trackId,
-        payload: {
-          nodeType: "metanode",
-          childrenNodes: selectedNodes.map((node) => {
-            return {
-              nodeType: node.kind,
-              nodeFactoryId: workflowDomain.node.isNative(node)
-                ? node.templateId
-                : undefined,
-            };
-          }),
-        },
-      });
+      trackIdMap[context.payload.src as keyof typeof trackIdMap]?.();
     },
     condition: () => {
       const selectedNodes = useSelectionStore().getSelectedNodes.length;
@@ -186,29 +179,24 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
         return;
       }
 
+      const containerNodePayload = {
+        nodeType: "component" as const,
+        childrenNodes: selectedNodes.map((node) => {
+          return {
+            nodeType: node.kind,
+            nodeFactoryId: workflowDomain.node.isNative(node)
+              ? node.templateId
+              : undefined,
+          };
+        }),
+      };
       const trackIdMap = Object.freeze({
-        global: "containernode_created::keyboard_shortcut_",
-        contextmenu: "containernode_created::canvas_ctxmenu_",
+        global: () =>
+          useAnalytics().containerNodeCreatedKeyboard(containerNodePayload),
+        contextmenu: () =>
+          useAnalytics().containerNodeCreatedCtxMenu(containerNodePayload),
       });
-
-      const trackId = trackIdMap[context.payload.src] as ValueOf<
-        typeof trackIdMap
-      >;
-
-      useAnalytics().track({
-        id: trackId,
-        payload: {
-          nodeType: "component",
-          childrenNodes: selectedNodes.map((node) => {
-            return {
-              nodeType: node.kind,
-              nodeFactoryId: workflowDomain.node.isNative(node)
-                ? node.templateId
-                : undefined,
-            };
-          }),
-        },
-      });
+      trackIdMap[context.payload.src as keyof typeof trackIdMap]?.();
     },
     condition: () => {
       const selectedNodes = useSelectionStore().getSelectedNodes.length;
@@ -229,10 +217,6 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
     execute: async ({ $router, payload = {} }) => {
       const projectId = useApplicationStore().activeProjectId;
       const selectedNode = useSelectionStore().singleSelectedNode;
-      const analyticsEventMapper = {
-        contextmenu: "component_ctxmenu_",
-        global: "keyboard_shortcut_",
-      } as const;
 
       if (!selectedNode) {
         return;
@@ -263,16 +247,17 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
         (isComponent(selectedNode) || isMetanode(selectedNode)) &&
         (payload.src === "contextmenu" || payload.src === "global")
       ) {
-        const eventId = `containernode_entered::${
-          analyticsEventMapper[payload.src]
-        }` as const;
-        useAnalytics().track({
-          id: eventId,
-          payload: {
-            nodeType:
-              selectedNode.kind === "component" ? "component" : "metanode",
-          },
+        const nodeType =
+          selectedNode.kind === "component"
+            ? ("component" as const)
+            : ("metanode" as const);
+        const analyticsEventMapper = Object.freeze({
+          contextmenu: () =>
+            useAnalytics().containerNodeEnteredCtxMenu({ nodeType }),
+          global: () =>
+            useAnalytics().containerNodeEnteredKeyboard({ nodeType }),
         });
+        analyticsEventMapper[payload.src]();
       }
     },
     condition: () => {
@@ -303,11 +288,8 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
         (activeWorkflow.info.containerType === "component" ||
           activeWorkflow.info.containerType === "metanode")
       ) {
-        useAnalytics().track({
-          id: "containernode_exited::keyboard_shortcut_",
-          payload: {
-            nodeType: activeWorkflow.info.containerType,
-          },
+        useAnalytics().containerNodeExitedKeyboard({
+          nodeType: activeWorkflow.info.containerType,
         });
       }
     },
@@ -511,17 +493,14 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
       });
 
       const analyticsEventMapper = Object.freeze({
-        global: "layouteditor_opened::keyboard_shortcut_openlayouteditor",
-        workflowToolbar:
-          "layouteditor_opened::wftoolbar_button_openlayouteditor",
+        global: () => useAnalytics().layoutEditorOpenedKeyboard(),
+        workflowToolbar: () => useAnalytics().layoutEditorOpenedToolbar(),
       });
 
       if (payload.src && payload.src in analyticsEventMapper) {
-        useAnalytics().track({
-          id: analyticsEventMapper[payload.src] as ValueOf<
-            typeof analyticsEventMapper
-          >,
-        });
+        analyticsEventMapper[
+          payload.src as keyof typeof analyticsEventMapper
+        ]();
       }
     },
     condition: () => {
@@ -556,16 +535,14 @@ const componentOrMetanodeShortcuts: ComponentOrMetanodeShortcuts = {
       });
 
       const analyticsEventMapper = Object.freeze({
-        contextmenu: "layouteditor_opened::canvas_ctxmenu_openlayouteditor",
-        global: "layouteditor_opened::keyboard_shortcut_openlayouteditor",
+        contextmenu: () => useAnalytics().layoutEditorOpenedCtxMenu(),
+        global: () => useAnalytics().layoutEditorOpenedKeyboard(),
       });
 
       if (payload.src && payload.src in analyticsEventMapper) {
-        useAnalytics().track({
-          id: analyticsEventMapper[payload.src] as ValueOf<
-            typeof analyticsEventMapper
-          >,
-        });
+        analyticsEventMapper[
+          payload.src as keyof typeof analyticsEventMapper
+        ]();
       }
     },
     condition: () => {

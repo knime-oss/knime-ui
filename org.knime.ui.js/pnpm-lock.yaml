@@ -44,8 +44,8 @@ importers:
         specifier: 1.46.6
         version: 1.46.6(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/hub-features':
-        specifier: ^1.26.2
-        version: 1.26.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
+        specifier: ^1.27.0
+        version: 1.27.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-components':
         specifier: 0.28.2
         version: 0.28.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
@@ -1211,8 +1211,8 @@ packages:
       prettier: 3.x
       stylelint: 16.x
 
-  '@knime/hub-features@1.26.2':
-    resolution: {integrity: sha512-eesZOYCOyxVCIxqXLJseqyLdGF/X9gMVQwpgjr/LEMz3/V68tGo//699ygMQjz1uiQG+ncFi746s5Cu2s5Tsvw==}
+  '@knime/hub-features@1.27.0':
+    resolution: {integrity: sha512-q7m7m8JevN6X2vfcfd9avy98y+JewWqsAYj5rjNTCxI4vxlaETwEWwhlb7QPNnBF1dOKZxuOihfej9OojkpJ5Q==}
     engines: {node: '>=22 <25'}
     peerDependencies:
       consola: 3.x
@@ -7136,7 +7136,7 @@ snapshots:
       - typescript
       - vitest
 
-  '@knime/hub-features@1.26.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))':
+  '@knime/hub-features@1.27.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))':
     dependencies:
       '@floating-ui/vue': 1.1.8(vue@3.5.30(typescript@5.8.3))
       '@knime/components': 1.46.6(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))

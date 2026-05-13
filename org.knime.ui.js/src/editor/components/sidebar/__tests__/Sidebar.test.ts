@@ -54,9 +54,21 @@ vi.mock("@knime/kds-components", () => ({
   }),
 }));
 
-const { trackFn } = vi.hoisted(() => ({ trackFn: vi.fn() }));
+const mockTrackFns = vi.hoisted(() => ({
+  workflowInfoOpened: vi.fn(),
+  nodeRepositoryOpened: vi.fn(),
+  spaceExplorerOpened: vi.fn(),
+  kaiOpened: vi.fn(),
+  workflowMonitorOpened: vi.fn(),
+}));
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: trackFn }),
+  useAnalytics: () => ({
+    workflowInfoOpened: mockTrackFns.workflowInfoOpened,
+    nodeRepositoryOpened: mockTrackFns.nodeRepositoryOpened,
+    spaceExplorerOpened: mockTrackFns.spaceExplorerOpened,
+    kaiOpened: mockTrackFns.kaiOpened,
+    workflowMonitorOpened: mockTrackFns.workflowMonitorOpened,
+  }),
 }));
 
 describe("Sidebar", () => {
@@ -157,12 +169,12 @@ describe("Sidebar", () => {
   });
 
   it.each([
-    ["Info", "sidepanel_opened::sidepanel_click_info"],
-    ["Nodes", "sidepanel_opened::sidepanel_click_noderepo"],
-    ["Explorer", "sidepanel_opened::sidepanel_click_explorer"],
-    ["K-AI", "sidepanel_opened::sidepanel_click_kai"],
-    ["Monitor", "sidepanel_opened::sidepanel_click_monitor"],
-  ])("expands and activates tab %s", async (tabName, trackEventId) => {
+    ["Info", mockTrackFns.workflowInfoOpened],
+    ["Nodes", mockTrackFns.nodeRepositoryOpened],
+    ["Explorer", mockTrackFns.spaceExplorerOpened],
+    ["K-AI", mockTrackFns.kaiOpened],
+    ["Monitor", mockTrackFns.workflowMonitorOpened],
+  ])("expands and activates tab %s", async (tabName, trackFn) => {
     const { wrapper, activateTab } = doMount();
     // start by hiding the initial tab, to have a consistent state for all tests
     await activateTab("Info");
@@ -170,7 +182,7 @@ describe("Sidebar", () => {
     await activateTab(tabName);
     expect(wrapper.find(`[title="${tabName}"]`).classes("expanded")).toBe(true);
     expect(wrapper.find(`[title="${tabName}"]`).classes("active")).toBe(true);
-    expect(trackFn).toHaveBeenCalledWith({ id: trackEventId });
+    expect(trackFn).toHaveBeenCalledWith();
   });
 
   it("clicking on open tab should close it", async () => {

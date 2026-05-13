@@ -145,7 +145,7 @@ vi.mock("@/plugins/toasts", () => {
 });
 
 vi.mock("@/services/analytics", () => ({
-  useAnalytics: () => ({ track: vi.fn() }),
+  useAnalytics: () => ({}),
 }));
 
 class MockWorker {}

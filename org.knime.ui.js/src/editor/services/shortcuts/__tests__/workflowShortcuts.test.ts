@@ -19,6 +19,17 @@ import { mockShortcutContext } from "./mock-context";
 
 vi.mock("@/environment");
 
+const mockTrackFns = vi.hoisted(() => ({
+  connectionCreatedKeyboard: vi.fn(),
+  connectionCreatedCtxMenu: vi.fn(),
+}));
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({
+    connectionCreatedKeyboard: mockTrackFns.connectionCreatedKeyboard,
+    connectionCreatedCtxMenu: mockTrackFns.connectionCreatedCtxMenu,
+  }),
+}));
+
 describe("workflowShortcuts", () => {
   const mockedAPI = deepMocked(API);
 
@@ -722,7 +733,10 @@ describe("workflowShortcuts", () => {
       selectionStore.selectedNodeIds = nodes.map(({ id }) => id);
       // @ts-expect-error
       selectionStore.getSelectedMetanodePortBars = ["in"];
-      workflowShortcuts.autoConnectNodesDefault.execute(mockShortcutContext());
+      workflowShortcuts.autoConnectNodesDefault.execute({
+        ...mockShortcutContext(),
+        payload: { src: "global" },
+      });
       expect(mockedAPI.workflowCommand.AutoConnect).toHaveBeenCalledWith({
         projectId: "activeTestProjectId",
         workflowId: "testWorkflow",
@@ -730,6 +744,9 @@ describe("workflowShortcuts", () => {
         workflowInPortsBarSelected: true,
         workflowOutPortsBarSelected: false,
         flowVariablePortsOnly: false,
+      });
+      expect(mockTrackFns.connectionCreatedKeyboard).toHaveBeenCalledWith({
+        flowVariable: false,
       });
     });
 
@@ -741,7 +758,10 @@ describe("workflowShortcuts", () => {
       selectionStore.selectedNodeIds = nodes.map(({ id }) => id);
       // @ts-expect-error
       selectionStore.getSelectedMetanodePortBars = ["in"];
-      workflowShortcuts.autoConnectNodesFlowVar.execute(mockShortcutContext());
+      workflowShortcuts.autoConnectNodesFlowVar.execute({
+        ...mockShortcutContext(),
+        payload: { src: "global" },
+      });
       expect(mockedAPI.workflowCommand.AutoConnect).toHaveBeenCalledWith({
         projectId: "activeTestProjectId",
         workflowId: "testWorkflow",
@@ -749,6 +769,9 @@ describe("workflowShortcuts", () => {
         workflowInPortsBarSelected: true,
         workflowOutPortsBarSelected: false,
         flowVariablePortsOnly: true,
+      });
+      expect(mockTrackFns.connectionCreatedKeyboard).toHaveBeenCalledWith({
+        flowVariable: false,
       });
     });
 

@@ -6,4 +6,4 @@ export const mockShortcutContext = ({
 }: {
   $router?: unknown;
   payload?: unknown;
-} = {}) => ({ $router, $toast: {}, payload }) as ShortcutExecuteContext;
+} = {}) => ({ $router, payload }) as ShortcutExecuteContext;

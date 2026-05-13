@@ -38,11 +38,11 @@ const onChatSendMessage = (...args: Parameters<typeof sendMessage>) => {
 
   switch (props.chainType) {
     case "qa":
-      useAnalytics().track({ id: "kai_prompted::kaiqa_button_" });
+      useAnalytics().kaiPromptedQA();
       break;
 
     case "build":
-      useAnalytics().track({ id: "kai_prompted::kaibuild_button_" });
+      useAnalytics().kaiPromptedBuild();
       break;
 
     default:

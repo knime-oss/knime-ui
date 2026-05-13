@@ -66,11 +66,8 @@ const onClick = async ({ id }: { id: string }) => {
   });
 
   if (containerType === "component" || containerType === "metanode") {
-    useAnalytics().track({
-      id: "containernode_exited::wftoolbar_button_workflow",
-      payload: {
-        nodeType: containerType,
-      },
+    useAnalytics().containerNodeExitedToolbar({
+      nodeType: containerType,
     });
   }
 };

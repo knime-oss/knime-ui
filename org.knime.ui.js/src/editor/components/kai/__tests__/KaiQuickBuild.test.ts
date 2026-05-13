@@ -13,6 +13,15 @@ import KaiQuickBuild from "../KaiQuickBuild.vue";
 import QuickBuildInput from "../quickBuild/QuickBuildInput.vue";
 import QuickBuildResult from "../quickBuild/QuickBuildResult.vue";
 
+const mockTrackFns = vi.hoisted(() => ({
+  kaiPromptedQuickBuild: vi.fn(),
+}));
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({
+    kaiPromptedQuickBuild: mockTrackFns.kaiPromptedQuickBuild,
+  }),
+}));
+
 // Prevent useKaiPanels from pulling in the full auth/server chain
 const mockPanelComponent = ref<object | null>(null);
 vi.mock("@/components/kai/panels/useKaiPanels", () => ({
@@ -174,6 +183,7 @@ describe("KaiQuickBuild.vue", () => {
       expect(mockSendMessage).toHaveBeenCalledWith({
         message: "build a filter",
       });
+      expect(mockTrackFns.kaiPromptedQuickBuild).toHaveBeenCalled();
     });
 
     it("calls updateMenuStyle with top-right anchor when nodeRelation is null", async () => {

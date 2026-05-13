@@ -69,12 +69,9 @@ const updateSearchQuery = async (value: string) => {
 
     await updateQueryFn(value, {
       onDone: () => {
-        useAnalytics().track({
-          id: "node_searched::noderepo_type_",
-          payload: {
-            keyword: value,
-            repoType: isComponentSearch.value ? "component" : "node",
-          },
+        useAnalytics().nodeSearchedNodeRepo({
+          keyword: value,
+          repoType: isComponentSearch.value ? "component" : "node",
         });
       },
     });

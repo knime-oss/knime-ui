@@ -43,12 +43,9 @@ const onSearchInputChange = async (searchTerm: string) => {
     await componentSearchStore.searchByQueryDebounced(searchTerm, {
       ...getComponentSearchPortFilters(),
       onDone: () => {
-        useAnalytics().track({
-          id: "node_searched::qam_type_",
-          payload: {
-            keyword: searchTerm,
-            repoType: "component",
-          },
+        useAnalytics().nodeSearchedQam({
+          keyword: searchTerm,
+          repoType: "component",
         });
       },
     });
@@ -122,17 +119,15 @@ const addNode = async (
     ...autoConnectOptions,
   });
 
-  const trackId = (
-    {
-      click: "node_created::qam_click_",
-      enter: "node_created::qam_keyboard_enter",
-    } as const
-  )[action];
-
-  useAnalytics().track({
-    id: trackId,
-    payload: { nodeType: "component", nodeHubId: nodeTemplate.id },
-  });
+  const payload = {
+    nodeType: "component" as const,
+    nodeHubId: nodeTemplate.id,
+  };
+  if (action === "click") {
+    useAnalytics().nodeCreatedQamClick(payload);
+  } else {
+    useAnalytics().nodeCreatedQamKeyboard(payload);
+  }
 
   props.quickActionContext.closeMenu();
 };

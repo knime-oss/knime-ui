@@ -46,6 +46,15 @@ vi.mock(
   },
 );
 
+const mockTrackFns = vi.hoisted(() => ({
+  versionHistoryOpened: vi.fn(),
+}));
+vi.mock("@/services/analytics", () => ({
+  useAnalytics: () => ({
+    versionHistoryOpened: mockTrackFns.versionHistoryOpened,
+  }),
+}));
+
 const LOCAL_PROVIDER = createSpaceProvider({
   type: SpaceProvider.TypeEnum.LOCAL,
 });
@@ -168,6 +177,7 @@ describe("WorkflowBreadcrumb.vue", () => {
       ?.metadata.handler();
 
     expect(versionsStore.activateVersionsMode).toHaveBeenCalled();
+    expect(mockTrackFns.versionHistoryOpened).toHaveBeenCalled();
   });
 
   it('handles "Reveal in space explorer" dropdown item click', () => {

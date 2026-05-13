@@ -29,20 +29,15 @@ const trackNodeCreation = (
   action: "dragdrop" | "enter",
   nodeTemplate: NodeTemplateWithExtendedPorts,
 ) => {
-  const trackId = (
-    {
-      dragdrop: "node_created::kaiqa_dragdrop_",
-      enter: "node_created::kaiqa_keyboard_enter",
-    } as const
-  )[action];
-
-  useAnalytics().track({
-    id: trackId,
-    payload: {
-      nodeType: "node",
-      nodeFactoryId: nodeTemplate.nodeFactory!.className,
-    },
-  });
+  const payload = {
+    nodeType: "node" as const,
+    nodeFactoryId: nodeTemplate.nodeFactory!.className,
+  };
+  if (action === "dragdrop") {
+    useAnalytics().nodeCreatedKaiQaDragDrop(payload);
+  } else {
+    useAnalytics().nodeCreatedKaiQaKeyboard(payload);
+  }
 };
 
 const handleEnterKey = (nodeTemplate: NodeTemplateWithExtendedPorts) => {

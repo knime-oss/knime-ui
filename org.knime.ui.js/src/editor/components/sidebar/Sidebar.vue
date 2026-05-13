@@ -148,9 +148,7 @@ const sidebarSections = computed<Array<SidebarSection>>(() => {
       onClick: () => {
         activateSection(TABS.CONTEXT_AWARE_DESCRIPTION);
 
-        useAnalytics().track({
-          id: "sidepanel_opened::sidepanel_click_info",
-        });
+        useAnalytics().workflowInfoOpened();
       },
     },
 
@@ -163,9 +161,7 @@ const sidebarSections = computed<Array<SidebarSection>>(() => {
       onClick: () => {
         activateSection(TABS.NODE_REPOSITORY);
 
-        useAnalytics().track({
-          id: "sidepanel_opened::sidepanel_click_noderepo",
-        });
+        useAnalytics().nodeRepositoryOpened();
       },
     }),
 
@@ -178,9 +174,7 @@ const sidebarSections = computed<Array<SidebarSection>>(() => {
       onClick: () => {
         activateSection(TABS.SPACE_EXPLORER);
 
-        useAnalytics().track({
-          id: "sidepanel_opened::sidepanel_click_explorer",
-        });
+        useAnalytics().spaceExplorerOpened();
       },
     }),
 
@@ -196,9 +190,7 @@ const sidebarSections = computed<Array<SidebarSection>>(() => {
         onClick: () => {
           activateSection(TABS.KAI);
 
-          useAnalytics().track({
-            id: "sidepanel_opened::sidepanel_click_kai",
-          });
+          useAnalytics().kaiOpened();
         },
       },
     ),
@@ -212,9 +204,7 @@ const sidebarSections = computed<Array<SidebarSection>>(() => {
       onClick: () => {
         activateSection(TABS.WORKFLOW_MONITOR);
 
-        useAnalytics().track({
-          id: "sidepanel_opened::sidepanel_click_monitor",
-        });
+        useAnalytics().workflowMonitorOpened();
       },
     },
   ];

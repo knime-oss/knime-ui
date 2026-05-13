@@ -1,5 +1,4 @@
 import { API } from "@api";
-import type { ValueOf } from "type-fest";
 
 import FileExportIcon from "@knime/styles/img/icons/file-export.svg";
 import RedoIcon from "@knime/styles/img/icons/redo.svg";
@@ -66,11 +65,8 @@ const handleSyncSave = async () => {
   try {
     await API.workflow.saveProject({ projectId: activeProjectId });
 
-    useAnalytics().track({
-      id: "workflow_saved::keyboard_shortcut_savewf",
-      payload: {
-        isAutosyncEnabled: Boolean(activeWorkflow.syncState?.isAutoSyncEnabled),
-      },
+    useAnalytics().workflowSavedKeyboard({
+      isAutosyncEnabled: Boolean(activeWorkflow.syncState?.isAutoSyncEnabled),
     });
   } catch (error) {
     consola.error("Failed to perform a sync save", error);
@@ -135,16 +131,14 @@ const generalWorkflowShortcuts: GeneralNodeWorkflowShortcuts = {
       useWorkflowStore().undo();
 
       const analyticsEventMapper = Object.freeze({
-        global: "action_undone::keyboard_shortcut_",
-        workflowToolbar: "action_undone::wftoolbar_button_",
-      } as const);
+        global: () => useAnalytics().actionUndoneKeyboard(),
+        workflowToolbar: () => useAnalytics().actionUndoneToolbar(),
+      });
 
       if (ctx.payload.src && ctx.payload.src in analyticsEventMapper) {
-        useAnalytics().track({
-          id: analyticsEventMapper[ctx.payload.src] as ValueOf<
-            typeof analyticsEventMapper
-          >,
-        });
+        analyticsEventMapper[
+          ctx.payload.src as keyof typeof analyticsEventMapper
+        ]();
       }
     },
     condition: () =>
@@ -159,16 +153,14 @@ const generalWorkflowShortcuts: GeneralNodeWorkflowShortcuts = {
       useWorkflowStore().redo();
 
       const analyticsEventMapper = Object.freeze({
-        global: "action_redone::keyboard_shortcut_",
-        workflowToolbar: "action_redone::wftoolbar_button_",
+        global: () => useAnalytics().actionRedoneKeyboard(),
+        workflowToolbar: () => useAnalytics().actionRedoneToolbar(),
       });
 
       if (ctx.payload.src && ctx.payload.src in analyticsEventMapper) {
-        useAnalytics().track({
-          id: analyticsEventMapper[ctx.payload.src] as ValueOf<
-            typeof analyticsEventMapper
-          >,
-        });
+        analyticsEventMapper[
+          ctx.payload.src as keyof typeof analyticsEventMapper
+        ]();
       }
     },
     condition: () =>

@@ -1,36 +1,40 @@
 import { embeddingSDK } from "@knime/hub-features";
-import {
-  type CreateEventFn,
-  analyticsEvents,
-} from "@knime/hub-features/analytics";
+import { analyticsEvents } from "@knime/hub-features/analytics";
 
 import { canvasRendererUtils } from "@/components/workflowEditor/util/canvasRenderer";
 
-const noop = (...args: unknown[]) => {
-  if (import.meta.env.DEV) {
-    consola.trace("Analytics::DEV", ...args);
-  }
+const noopTracker = analyticsEvents.init({
+  context: { jobId: "" },
+  sender: {
+    // noop
+    send: (...args: unknown[]) => {
+      if (import.meta.env.DEV) {
+        consola.trace("Analytics::DEV", ...args);
+      }
+    },
+  },
+});
+
+type Context = { jobId: string };
+type EventTracker = ReturnType<typeof analyticsEvents.init>;
+let __tracker: EventTracker = noopTracker;
+
+export const setupAnalyticsService = (context: Context) => {
+  __tracker = analyticsEvents.init<Context>({
+    context,
+    sender: {
+      send: ({ event }) => {
+        if (canvasRendererUtils.isSVGRenderer()) {
+          return;
+        }
+
+        embeddingSDK.guest.dispatchGenericEventToHost({
+          kind: "analytics",
+          payload: event,
+        });
+      },
+    },
+  });
 };
 
-let __trackFn: CreateEventFn<void> = noop;
-
-export const setupAnalyticsService = (
-  ...context: Parameters<typeof analyticsEvents.eventBuilder>
-) => {
-  const { newEvent } = analyticsEvents.eventBuilder(...context);
-
-  __trackFn = (...args) => {
-    if (canvasRendererUtils.isSVGRenderer()) {
-      return;
-    }
-
-    const event = newEvent(...args);
-
-    embeddingSDK.guest.dispatchGenericEventToHost({
-      kind: "analytics",
-      payload: event,
-    });
-  };
-};
-
-export const useAnalytics = () => ({ track: __trackFn });
+export const useAnalytics = () => __tracker;

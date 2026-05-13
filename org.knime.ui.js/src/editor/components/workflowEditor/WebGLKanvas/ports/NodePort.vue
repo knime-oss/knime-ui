@@ -125,56 +125,42 @@ const onPointerDown = (event: FederatedPointerEvent) => {
         },
       });
 
-      const analyticsEventId = `qam_opened::${
-        props.direction === "out" ? "port_dragdrop_fwd" : "port_dragdrop_bwd"
-      }` as const;
-
-      useAnalytics().track({
-        id: analyticsEventId,
-        payload: {
-          connectedTo: {
-            nodeType: props.nodeKind,
-            nodePortIndex: props.port.index,
-            nodePortId: props.port.typeId,
-            nodeFactoryId: nodeInteractionsStore.getNodeFactory(props.nodeId)
-              .className,
-            direction: props.direction === "out" ? "forward" : "backward",
-          },
+      useAnalytics().qamOpenedPortDragDrop({
+        direction: props.direction === "out" ? "forwards" : "backwards",
+        connectedTo: {
+          nodeType: props.nodeKind,
+          nodePortIndex: props.port.index,
+          nodePortId: props.port.typeId,
+          nodeFactoryId: nodeInteractionsStore.getNodeFactory(props.nodeId)
+            .className,
         },
       });
-
       return { removeConnector: false };
     },
 
     onConnectionFinished: ({ from, to }) => {
       try {
-        const analyticsEventId = `connection_created::${
-          props.direction === "out" ? "port_dragdrop_fwd" : "port_dragdrop_bwd"
-        }` as const;
-
         const fromNode = nodeInteractionsStore.getNodeById(from.nodeId)!;
         const fromNodeTemplate = nodeInteractionsStore.getNodeFactory(
           from.nodeId,
         );
 
-        const toNode = nodeInteractionsStore.getNodeById(from.nodeId)!;
+        const toNode = nodeInteractionsStore.getNodeById(to.nodeId)!;
         const toNodeTemplate = nodeInteractionsStore.getNodeFactory(to.nodeId);
 
-        useAnalytics().track({
-          id: analyticsEventId,
-          payload: {
-            fromNode: {
-              nodeType: fromNode.kind,
-              nodeFactoryId: fromNodeTemplate.className,
-              nodePortIndex: from.portIndex,
-              nodePortId: from.typeId,
-            },
-            toNode: {
-              nodeType: toNode.kind,
-              nodeFactoryId: toNodeTemplate.className,
-              nodePortIndex: to.portIndex,
-              nodePortId: from.typeId,
-            },
+        useAnalytics().connectionCreatedPortDragDrop({
+          direction: props.direction === "out" ? "forwards" : "backwards",
+          fromNode: {
+            nodeType: fromNode.kind,
+            nodeFactoryId: fromNodeTemplate.className,
+            nodePortIndex: from.portIndex,
+            nodePortId: from.typeId,
+          },
+          toNode: {
+            nodeType: toNode.kind,
+            nodeFactoryId: toNodeTemplate.className,
+            nodePortIndex: to.portIndex,
+            nodePortId: to.typeId,
           },
         });
       } catch (error) {
