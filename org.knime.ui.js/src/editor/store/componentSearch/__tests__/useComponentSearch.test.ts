@@ -169,7 +169,6 @@ describe("useComponentSearch", () => {
       offset: 0,
       limit: 100,
       inPort: "org.knime.core.node.BufferedDataTable",
-      outPort: undefined,
     });
   });
 

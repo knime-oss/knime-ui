@@ -61,8 +61,8 @@ export const useComponentSearch = () => {
           query: query.value,
           offset: requestOffset,
           limit: PAGE_SIZE,
-          inPort: inPort ?? undefined,
-          outPort: outPort ?? undefined,
+          ...(inPort !== null && { inPort }),
+          ...(outPort !== null && { outPort }),
         };
 
         const apiResponse = await API.space.suggestComponents(request);
