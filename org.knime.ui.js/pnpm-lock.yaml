@@ -8,6 +8,7 @@ overrides:
   v-calendar: https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz
   '@knime/knime-ui-table@0.5.22>@knime/components': 1.33.0
   '@typescript-eslint/utils': ^8.56.0
+  brace-expansion@>=5.0.0 <5.0.6: '>=5.0.6'
   dompurify@>=3.0.0 <3.4.0: '>=3.4.0'
   lodash-es@>=4.0.0 <=4.18.1: '>=4.18.1'
   lodash@>=4.0.0 <=4.18.1: '>=4.18.1'
@@ -47,11 +48,11 @@ importers:
         specifier: ^1.27.0
         version: 1.27.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-components':
-        specifier: 0.28.2
-        version: 0.28.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
+        specifier: 0.28.5
+        version: 0.28.5(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-styles':
-        specifier: 0.28.2
-        version: 0.28.2
+        specifier: 0.28.5
+        version: 0.28.5
       '@knime/knime-ui-table':
         specifier: 0.8.2
         version: 0.8.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
@@ -1218,8 +1219,8 @@ packages:
       consola: 3.x
       vue: ~3.5.0
 
-  '@knime/kds-components@0.28.2':
-    resolution: {integrity: sha512-yVe6+sjMXUmRWE1cgFZ1RuzXePPWJHnc6yVLnkmxg48C3BoyfPakUKGvVuw0WBnd/eHJCQpcIt4wbWuWSxZ+KA==}
+  '@knime/kds-components@0.28.5':
+    resolution: {integrity: sha512-XsYCAWJ6J66KVOTcuH+zvEo/bOBIigl2ckmVN1Es3Nco5nQfvql7rEFBNGYS+X2xyH95TKlv35wf+QrXhIiFbQ==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
       '@vueuse/core': ~13.8.0
@@ -1232,8 +1233,8 @@ packages:
       '@vueuse/core': ~13.8.0
       vue: ~3.5.0
 
-  '@knime/kds-styles@0.28.2':
-    resolution: {integrity: sha512-PgxFS+V34uXdvwLMOnA5yYGvrkFlUidtXh2PllNENIXLBMh3fpMsppivBiced1Cg9zI6aKOgmHkfSwi43agZhw==}
+  '@knime/kds-styles@0.28.5':
+    resolution: {integrity: sha512-KLmvdQzs0Rrw9UWw3hdi/9EMMUaOZWJsft+6KcZgbOwrgO6uGdlXrvr33BkCq5fIe4hAzXuO4Ba2+mJygnA1Cg==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
 
   '@knime/kds-styles@0.5.2':
@@ -2409,8 +2410,8 @@ packages:
   brace-expansion@1.1.13:
     resolution: {integrity: sha512-9ZLprWS6EENmhEOpjCYW2c8VkmOvckIJZfkr7rBW6dObmfgJ/L1GpSYW5Hpo9lDz4D1+n0Ckz8rU7FwHDQiG/w==}
 
-  brace-expansion@5.0.5:
-    resolution: {integrity: sha512-VZznLgtwhn+Mact9tfiwx64fA9erHH/MCXEUfB/0bX/6Fz6ny5EGTXYltMocqg4xFAQZtnO3DHWWXi8RiuN7cQ==}
+  brace-expansion@5.0.6:
+    resolution: {integrity: sha512-kLpxurY4Z4r9sgMsyG0Z9uzsBlgiU/EFKhj/h91/8yHu0edo7XuixOIH3VcJ8kkxs6/jPzoI6U9Vj3WqbMQ94g==}
     engines: {node: 18 || 20 || >=22}
 
   braces@3.0.3:
@@ -7160,9 +7161,9 @@ snapshots:
       - react
       - react-dom
 
-  '@knime/kds-components@0.28.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
+  '@knime/kds-components@0.28.5(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
     dependencies:
-      '@knime/kds-styles': 0.28.2
+      '@knime/kds-styles': 0.28.5
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
       consola: 3.4.2
@@ -7178,7 +7179,7 @@ snapshots:
       consola: 3.4.2
       vue: 3.5.30(typescript@5.8.3)
 
-  '@knime/kds-styles@0.28.2':
+  '@knime/kds-styles@0.28.5':
     dependencies:
       '@fontsource/roboto': 5.2.10
       '@fontsource/roboto-condensed': 5.2.8
@@ -8546,7 +8547,7 @@ snapshots:
       balanced-match: 1.0.2
       concat-map: 0.0.1
 
-  brace-expansion@5.0.5:
+  brace-expansion@5.0.6:
     dependencies:
       balanced-match: 4.0.4
 
@@ -10370,11 +10371,11 @@ snapshots:
 
   minimatch@10.2.4:
     dependencies:
-      brace-expansion: 5.0.5
+      brace-expansion: 5.0.6
 
   minimatch@10.2.5:
     dependencies:
-      brace-expansion: 5.0.5
+      brace-expansion: 5.0.6
 
   minimatch@3.1.5:
     dependencies:
