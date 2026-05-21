@@ -82,6 +82,8 @@ export interface ApplicationState {
 
   appMode: AppState.AppModeEnum;
 
+  kaiMode: AppState.KaiModeEnum;
+
   dismissedUpdateBanner: boolean; // Property to track banner dismissal
   dismissedHomePageTile: boolean;
   dismissedHubLoginBanner: boolean;
@@ -110,6 +112,7 @@ export const useApplicationStore = defineStore("application", {
     customHelpMenuEntries: {},
 
     appMode: AppState.AppModeEnum.Default,
+    kaiMode: AppState.KaiModeEnum.LEGACY,
     dismissedUpdateBanner: false,
     dismissedHomePageTile: false,
     dismissedHubLoginBanner: false,
@@ -210,6 +213,10 @@ export const useApplicationStore = defineStore("application", {
       this.appMode = mode;
     },
 
+    setKaiMode(mode: AppState.KaiModeEnum) {
+      this.kaiMode = mode;
+    },
+
     setDismissedUpdateBanner(dismissed: boolean) {
       this.dismissedUpdateBanner = dismissed;
     },
@@ -296,6 +303,10 @@ export const useApplicationStore = defineStore("application", {
         applicationSettingsStore.setIsKaiEnabled(
           applicationState.isKaiEnabled!,
         );
+      }
+
+      if (applicationState.kaiMode) {
+        this.setKaiMode(applicationState.kaiMode);
       }
 
       // Note: since it's a boolean value, a truthy check won't work because the `false` value won't be set

@@ -682,6 +682,12 @@ export interface AppState {
      */
     isKaiEnabled?: boolean;
     /**
+     * Whether K-AI runs in legacy (Q&amp;A/Build modes) or agentic mode (unified).
+     * @type {string}
+     * @memberof AppState
+     */
+    kaiMode?: AppState.KaiModeEnum;
+    /**
      * Display name of currently active node collection. Compatible with \&quot;Search in {activeNodeCollection} nodes\&quot;.
      * @type {string}
      * @memberof AppState
@@ -754,6 +760,14 @@ export namespace AppState {
     export enum CanvasRendererEnum {
         WebGL = 'WebGL',
         SVG = 'SVG'
+    }
+    /**
+     * @export
+     * @enum {string}
+     */
+    export enum KaiModeEnum {
+        LEGACY = 'LEGACY',
+        AGENTIC = 'AGENTIC'
     }
 }
 /**
