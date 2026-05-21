@@ -24,7 +24,7 @@ vi.mock("@/components/nodeRepository/NodeRepository.vue", () => ({
 vi.mock("@/components/sidebar/SidebarSpaceExplorer.vue", () => ({
   default: { template: "<div />" },
 }));
-vi.mock("@/components/kai/KaiSidebar.vue", () => ({
+vi.mock("@/components/kai/legacy/KaiSidebar.vue", () => ({
   default: { template: "<div />" },
 }));
 vi.mock("@/components/workflowMonitor/WorkflowMonitor.vue", () => ({

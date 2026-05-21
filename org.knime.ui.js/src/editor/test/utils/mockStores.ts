@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import { createTestingPinia } from "@pinia/testing";
 
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
 import { useAiProviderStore } from "@/store/ai/aiProvider";
 import { useAiQuickActionsStore } from "@/store/ai/aiQuickActions";
 import { useAISettingsStore } from "@/store/ai/aiSettings";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import { useApplicationStore } from "@/store/application/application";
 import { useCanvasModesStore } from "@/store/application/canvasModes";
 import { useCanvasStateTrackingStore } from "@/store/application/canvasStateTracking";

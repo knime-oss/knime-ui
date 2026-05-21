@@ -7,9 +7,9 @@ import { KdsButton } from "@knime/kds-components";
 
 import { KaiMessage } from "@/api/gateway-api/generated-api";
 import { useAnalytics } from "@/services/analytics";
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import { useNodeInteractionsStore } from "@/store/workflow/nodeInteractions";
-import type { QuickActionMenuContext } from "../workflowEditor/CanvasAnchoredComponents/QuickActionMenu/types";
+import type { QuickActionMenuContext } from "../../workflowEditor/CanvasAnchoredComponents/QuickActionMenu/types";
 
 import Message from "./chat/message/Message.vue";
 import { useKaiPanels } from "./panels/useKaiPanels";

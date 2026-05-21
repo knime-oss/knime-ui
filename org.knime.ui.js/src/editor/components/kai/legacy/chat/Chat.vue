@@ -5,7 +5,7 @@ import { storeToRefs } from "pinia";
 import { KaiMessage } from "@/api/gateway-api/generated-api";
 import SidebarPanelScrollContainer from "@/components/common/side-panel/SidebarPanelScrollContainer.vue";
 import { useAnalytics } from "@/services/analytics";
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import type { ChainType } from "@/store/ai/types";
 
 import ChatControls from "./ChatControls.vue";

@@ -9,8 +9,8 @@ import ShieldCloseIcon from "@knime/styles/img/icons/shield-close.svg";
 import TrashIcon from "@knime/styles/img/icons/trash.svg";
 
 import SidebarPanelLayout from "@/components/common/side-panel/SidebarPanelLayout.vue";
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
 import { useAISettingsStore } from "@/store/ai/aiSettings";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import type { ChainType } from "@/store/ai/types";
 
 import KaiExtensionPanel from "./KaiExtensionPanel.vue";

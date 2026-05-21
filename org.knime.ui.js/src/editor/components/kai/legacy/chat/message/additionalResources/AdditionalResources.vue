@@ -7,7 +7,7 @@ import LinkIcon from "@knime/styles/img/icons/arrow-next-double.svg";
 import {
   type AdditionalResource,
   useKaiExtensionPanel,
-} from "@/components/kai/useKaiExtensionPanel";
+} from "@/components/kai/legacy/useKaiExtensionPanel";
 
 const props = defineProps<AdditionalResource>();
 

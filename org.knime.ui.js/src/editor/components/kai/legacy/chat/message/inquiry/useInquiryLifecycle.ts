@@ -1,6 +1,6 @@
 import { type ComputedRef, computed, onMounted, onUnmounted, ref } from "vue";
 
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import type { InquiryResponsePayload } from "@/store/ai/types";
 
 const COUNTDOWN_VISIBLE_THRESHOLD = 15;

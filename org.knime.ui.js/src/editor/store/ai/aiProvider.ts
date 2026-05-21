@@ -9,7 +9,7 @@ import { getToastPresets } from "@/services/toastPresets";
 import { useSpaceAuthStore } from "@/store/spaces/auth";
 import { useSpaceProvidersStore } from "@/store/spaces/providers";
 
-import { useAIAssistantStore } from "./aiAssistant";
+import { useAIAssistantStore } from "./legacy/aiAssistant";
 
 export type AiProviderStatus =
   | "unconfigured"

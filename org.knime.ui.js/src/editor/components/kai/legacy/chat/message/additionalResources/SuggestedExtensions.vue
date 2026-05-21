@@ -5,7 +5,10 @@ import { Button } from "@knime/components";
 import ExtensionIcon from "@knime/styles/img/icons/extension.svg";
 import LinkIcon from "@knime/styles/img/icons/link-external.svg";
 
-import type { ExtensionWithNodes, Extensions } from "@/components/kai/types";
+import type {
+  ExtensionWithNodes,
+  Extensions,
+} from "@/components/kai/legacy/types";
 import { knimeExternalUrls } from "@/plugins/knimeExternalUrls";
 
 const props = defineProps<{

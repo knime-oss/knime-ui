@@ -8,7 +8,7 @@ import { mockStores } from "@/test/utils/mockStores";
 import KaiSidebar from "../KaiSidebar.vue";
 
 const mockPanelComponent = ref<object | null>(null);
-vi.mock("@/components/kai/panels/useKaiPanels", () => ({
+vi.mock("@/components/kai/legacy/panels/useKaiPanels", () => ({
   useKaiPanels: vi.fn().mockImplementation(() => ({
     panelComponent: mockPanelComponent,
   })),

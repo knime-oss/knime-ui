@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { watch } from "vue";
 
-import NativeNodeDescription from "../nodeDescription/NativeNodeDescription.vue";
+import NativeNodeDescription from "../../nodeDescription/NativeNodeDescription.vue";
 
 import AdditionalResourcesPanel from "./chat/message/additionalResources/AdditionalResourcesPanel.vue";
 import { useKaiExtensionPanel } from "./useKaiExtensionPanel";

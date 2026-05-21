@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { Button } from "@knime/components";
 import DocumentationIcon from "@knime/styles/img/icons/file-text-stack.svg";
 
-import type { References } from "@/components/kai/types";
+import type { References } from "@/components/kai/legacy/types";
 
 const props = defineProps<{
   references: References;

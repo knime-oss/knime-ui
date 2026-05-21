@@ -24,7 +24,7 @@ vi.mock("@/services/analytics", () => ({
 
 // Prevent useKaiPanels from pulling in the full auth/server chain
 const mockPanelComponent = ref<object | null>(null);
-vi.mock("@/components/kai/panels/useKaiPanels", () => ({
+vi.mock("@/components/kai/legacy/panels/useKaiPanels", () => ({
   useKaiPanels: vi.fn().mockImplementation(() => ({
     panelComponent: mockPanelComponent,
   })),
@@ -42,7 +42,7 @@ const mockLastMessageInquiryTraces = ref<InquiryTrace[] | undefined>(undefined);
 const mockSendMessage = vi.fn();
 const mockAbortSendMessage = vi.fn();
 
-vi.mock("@/components/kai/quickBuild/useQuickBuild", () => ({
+vi.mock("@/components/kai/legacy/quickBuild/useQuickBuild", () => ({
   useQuickBuild: vi.fn().mockImplementation(() => ({
     result: mockResult,
     isProcessing: mockIsProcessing,

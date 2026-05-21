@@ -5,7 +5,7 @@ import WorkflowIcon from "@knime/styles/img/icons/workflow.svg";
 import CloseButton from "@/components/common/CloseButton.vue";
 import SidebarPanelLayout from "@/components/common/side-panel/SidebarPanelLayout.vue";
 import SidebarPanelScrollContainer from "@/components/common/side-panel/SidebarPanelScrollContainer.vue";
-import { useKaiExtensionPanel } from "@/components/kai/useKaiExtensionPanel";
+import { useKaiExtensionPanel } from "@/components/kai/legacy/useKaiExtensionPanel";
 
 import References from "./References.vue";
 import SuggestedExtensions from "./SuggestedExtensions.vue";

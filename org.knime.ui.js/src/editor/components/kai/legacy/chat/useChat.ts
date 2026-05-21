@@ -5,8 +5,8 @@ import { useKdsDynamicModal } from "@knime/kds-components";
 
 import { KaiMessage } from "@/api/gateway-api/generated-api";
 import { getToastPresets } from "@/services/toastPresets";
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
 import { useAiProviderStore } from "@/store/ai/aiProvider";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import type { ChainType, Message } from "@/store/ai/types";
 import { isAuthError } from "../utils";
 

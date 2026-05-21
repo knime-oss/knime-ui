@@ -24,7 +24,7 @@ import {
   componentPlaceholderToWorkflowObject,
   nodeToWorkflowObject,
 } from "@/lib/workflow-canvas";
-import { useAIAssistantStore } from "@/store/ai/aiAssistant";
+import { useAIAssistantStore } from "@/store/ai/legacy/aiAssistant";
 import { useSelectionStore } from "@/store/selection";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
 import { actions as jsonPatchActions } from "../json-patch/json-patch";

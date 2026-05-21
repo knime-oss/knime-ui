@@ -3,12 +3,12 @@ import { defineComponent, nextTick, ref } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 
 import { KaiInquiry, type XY } from "@/api/gateway-api/generated-api";
-import * as kaiUtils from "@/components/kai/utils";
+import * as kaiUtils from "@/components/kai/legacy/utils";
 import type { AiAssistantBuildEventPayload } from "@/store/ai/types";
 import { mockStores } from "@/test/utils/mockStores";
 import { useQuickBuild } from "../useQuickBuild";
 
-vi.mock("@/components/kai/utils", () => ({
+vi.mock("@/components/kai/legacy/utils", () => ({
   isAuthError: vi.fn().mockReturnValue(false),
 }));
 
@@ -17,7 +17,7 @@ const mockIsProcessing = ref(false);
 const mockStatusUpdate = ref<{ message: string; type?: string } | null>(null);
 const mockLastAiMessage = ref<{ inquiryTraces?: unknown[] } | null>(null);
 
-vi.mock("@/components/kai/chat/useChat", () => ({
+vi.mock("@/components/kai/legacy/chat/useChat", () => ({
   useChat: vi.fn().mockImplementation(() => ({
     isProcessing: mockIsProcessing,
     lastUserMessage: ref(""),

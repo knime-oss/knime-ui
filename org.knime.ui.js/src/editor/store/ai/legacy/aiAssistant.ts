@@ -13,9 +13,8 @@ import {
 import { useApplicationStore } from "@/store/application/application";
 import { useSelectionStore } from "@/store/selection";
 import { useWorkflowStore } from "@/store/workflow/workflow";
-
-import { useAiProviderStore } from "./aiProvider";
-import { useAISettingsStore } from "./aiSettings";
+import { useAiProviderStore } from "../aiProvider";
+import { useAISettingsStore } from "../aiSettings";
 import type {
   AiAssistantBuildEventPayload,
   AiAssistantEvent,
@@ -30,7 +29,7 @@ import type {
   Message,
   ProjectAndWorkflowIds,
   StatusUpdate,
-} from "./types";
+} from "../types";
 
 const responseCallback: Record<
   string,
