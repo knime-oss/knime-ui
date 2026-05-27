@@ -13,7 +13,7 @@
     "build:data-app": "vite build --config vite.data-app.config.ts",
     "build": "pnpm type-check && pnpm build:editor && pnpm build:data-app",
     "build:only": "pnpm build:editor && pnpm build:data-app",
-    "build:ci": "pnpm build && mv ./dist/editor/sbom/bom.json ./bom-editor.json && mv ./dist/data-app/sbom/bom.json ./bom-data-app.json",
+    "build:ci": "pnpm build && pnpm sbom:merge",
     "build:e2e": "vite build --config vite.editor.config.ts --mode e2e",
     "serve": "vite preview --config vite.editor.config.ts",
     "lint": "run-p 'lint:* --fix'",
@@ -36,6 +36,7 @@
     "jenkins:lint": "eslint --ext .js,.ts,.json . -f json -o target/eslint.json || true; stylelint '**/*.css' -f json -o target/stylelint.json || true",
     "jenkins:audit": "check-audit --omit dev --json > target/audit.json || true",
     "add-husky": "cd .. && husky ./org.knime.ui.js/.husky",
+    "sbom:merge": "node scripts/createDir.js ./dist/sbom && mv ./dist/editor/sbom/bom.json ./dist/sbom/sbom-editor.json && mv ./dist/data-app/sbom/bom.json ./dist/sbom/sbom-data-app.json && tsx scripts/merge-sbom.ts ./dist/sbom bom.json && node scripts/removeDir.js ./dist/sbom",
     "postinstall": "license-check -o licenses/used-packages.json"
   },
   "dependencies": {
@@ -79,6 +80,7 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-library": "^9.2.0",
     "@dotenvx/dotenvx": "^1.51.2",
     "@knime/eslint-config": "^9.5.5",
     "@knime/licenses": "^1.3.2",
@@ -109,6 +111,7 @@
     "prettier": "3.0.1",
     "rollup-plugin-sbom": "^2.0.3",
     "stylelint": "^16.18.0",
+    "tsx": "^4.22.3",
     "type-fest": "^4.40.0",
     "typescript": "^5.8.3",
     "vite": "^7.3.1",
