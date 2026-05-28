@@ -24,7 +24,9 @@ type Bom = CDX.Serialize.JSON.Types.Normalized.Bom;
 type Component = CDX.Serialize.JSON.Types.Normalized.Component;
 
 // --- Gather input files ---
-const files = readdirSync(SBOM_DIR).filter((f) => /^sbom-.*\.json$/i.test(f));
+const files = readdirSync(SBOM_DIR)
+  .filter((f) => /^sbom-.*\.json$/i.test(f))
+  .sort((a, b) => a.localeCompare(b));
 if (files.length === 0) {
   fatalError(`No ${SBOM_DIR}/sbom-*.json found`);
 }

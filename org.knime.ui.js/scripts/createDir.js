@@ -15,6 +15,8 @@ async function ensureDir(path) {
   }
 }
 
-ensureDir(dir).catch((err) => {
-  throw new Error("Failed to create directory:", err);
-});
+try {
+  await ensureDir(dir);
+} catch (err) {
+  throw new Error("Failed to create directory", { cause: err });
+}
