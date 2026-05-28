@@ -1,7 +1,10 @@
 pnpm-lock.yaml
+.pnpm-store
+licenses
 test-results
 dist
+.vscode
+bom.json
+
 generated-api.ts
 generated-exceptions.ts
-licenses/
-.pnpm-store
