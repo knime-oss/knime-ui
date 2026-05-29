@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 
-import { NODE_FACTORIES, createNativeNodeDescription } from "@/test/factories";
+import {
+  NODE_FACTORIES,
+  createAvailablePortTypes,
+  createNativeNodeDescription,
+} from "@/test/factories";
 import { mockStores } from "@/test/utils/mockStores";
 import NativeNodeDescription from "../NativeNodeDescription.vue";
 import NodeDescriptionExtensionInfo from "../NodeDescriptionExtensionInfo.vue";
@@ -44,6 +48,8 @@ describe("NativeNodeDescription", () => {
   const doMount = async ({ props = {} }: MountOpts = {}) => {
     const mockedStores = mockStores();
 
+    mockedStores.applicationStore.availablePortTypes =
+      createAvailablePortTypes();
     mockedStores.nodeDescriptionStore.getNativeNodeDescription =
       getNodeDescriptionMock;
 

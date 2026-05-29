@@ -5,3 +5,4 @@ import { project } from "./project";
 
 export const workflowDomain = { node, project, port, connection };
 export type * from "./connection";
+export type * from "./port";

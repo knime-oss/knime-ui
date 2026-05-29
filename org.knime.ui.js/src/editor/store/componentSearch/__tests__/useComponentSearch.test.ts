@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { API } from "@api";
 
-import { nodeTemplate } from "@/lib/data-mappers";
+import { componentSearch } from "@/lib/data-mappers";
 import { createComponentSearchItem } from "@/test/factories/componentSearch";
 import { deepMocked } from "@/test/utils";
 import { mountComposable } from "@/test/utils/mountComposable";
@@ -13,8 +13,8 @@ const mockedAPI = deepMocked(API);
 vi.mock("@/lib/data-mappers", async () => {
   return {
     ...(await vi.importActual("@/lib/data-mappers")),
-    nodeTemplate: {
-      toComponentTemplateWithExtendedPorts: vi.fn((x) => x),
+    componentSearch: {
+      toComponentNodeTemplatePreview: vi.fn((x) => x),
     },
   };
 });
@@ -185,7 +185,7 @@ describe("useComponentSearch", () => {
 
     await searchComponents();
     expect(
-      nodeTemplate.toComponentTemplateWithExtendedPorts,
+      componentSearch.toComponentNodeTemplatePreview,
     ).toHaveBeenCalledTimes(3);
   });
 

@@ -6,7 +6,7 @@ import type { DeepPartial } from "../utils";
 import { PORT_TYPE_IDS } from "./common";
 
 export const createComponentSearchItem = (
-  data: DeepPartial<ComponentSearchItem>,
+  data: DeepPartial<ComponentSearchItem> = {},
 ) => {
   return merge(
     {

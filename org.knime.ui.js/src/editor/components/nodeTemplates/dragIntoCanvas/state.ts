@@ -7,7 +7,7 @@
 import { ref } from "vue";
 
 import type {
-  ComponentNodeTemplateWithExtendedPorts,
+  ComponentNodeTemplatePreview,
   NodeTemplateWithExtendedPorts,
 } from "@/lib/data-mappers";
 
@@ -39,7 +39,7 @@ const dragTime = {
 };
 
 const draggedTemplateData = ref<
-  NodeTemplateWithExtendedPorts | ComponentNodeTemplateWithExtendedPorts | null
+  NodeTemplateWithExtendedPorts | ComponentNodeTemplatePreview | null
 >(null);
 
 const callbacks: Partial<Callbacks> = {};

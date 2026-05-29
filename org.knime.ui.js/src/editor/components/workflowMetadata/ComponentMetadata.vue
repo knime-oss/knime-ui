@@ -9,14 +9,15 @@ import {
   type ComponentNodeAndDescription,
   type ComponentPortDescription,
   type Link,
+  type NodePortDescription,
   TypedText,
   UpdateComponentMetadataCommand,
 } from "@/api/gateway-api/generated-api";
 import ExternalResourcesList from "@/components/common/ExternalResourcesList.vue";
 import ComponentIconEditor from "@/components/workflowMetadata/ComponentIconEditor.vue";
 import ComponentTypeEditor from "@/components/workflowMetadata/ComponentTypeEditor.vue";
-import { ports } from "@/lib/data-mappers";
 import { recreateLinebreaks } from "@/lib/rich-text";
+import { workflowDomain } from "@/lib/workflow-domain";
 import SidebarPanelLayout from "../common/side-panel/SidebarPanelLayout.vue";
 import SidebarPanelScrollContainer from "../common/side-panel/SidebarPanelScrollContainer.vue";
 import SidebarPanelSubHeading from "../common/side-panel/SidebarPanelSubHeading.vue";
@@ -44,24 +45,6 @@ const componentMetadata = computed<ComponentMetadata>(
   () => props.componentMetadata,
 );
 
-const nodeFeatures = computed(() => {
-  const {
-    inPorts = [],
-    outPorts = [],
-    options = [],
-    views = [],
-  } = componentMetadata.value;
-
-  return {
-    inPorts: inPorts.map(ports.toExtendedPortObject(props.availablePortTypes)),
-    outPorts: outPorts.map(
-      ports.toExtendedPortObject(props.availablePortTypes),
-    ),
-    views,
-    options,
-  };
-});
-
 export type MetadataDraftData = {
   description: string;
   links: Link[];
@@ -73,12 +56,12 @@ export type MetadataDraftData = {
 };
 
 const getInitialDraftData = () => {
-  const inPorts = (nodeFeatures.value.inPorts || []).map((port) => ({
+  const inPorts = (componentMetadata.value.inPorts || []).map((port) => ({
     name: port.name,
     description: sanitization.stripHTML(port.description ?? ""),
   }));
 
-  const outPorts = (nodeFeatures.value.outPorts || []).map((port) => ({
+  const outPorts = (componentMetadata.value.outPorts || []).map((port) => ({
     name: port.name,
     description: sanitization.stripHTML(port.description ?? ""),
   }));
@@ -134,10 +117,31 @@ const onValidChange = (isValid: boolean) => {
   metadataDraft.value.isValid = isValid;
 };
 
+type NodePreviewPort = { color?: string; optional?: boolean; type: string };
+
+type NodePreviewUi = {
+  type: string;
+  isComponent?: boolean;
+  inPorts: Array<NodePreviewPort>;
+  outPorts: Array<NodePreviewPort>;
+  hasDynPorts?: boolean;
+  icon: string | null;
+};
+
+const metadataPortToNodePreviewPort = (
+  port: NodePortDescription,
+): NodePreviewPort => {
+  const { color, type } = workflowDomain.port.typeIdToFullPortType(
+    props.availablePortTypes,
+    port.typeId,
+  );
+  return { color, type, optional: port.optional };
+};
+
 const icon = computed(() => getMetadataFieldValue("icon"));
 
 // node icon preview
-const nodePreview = computed(() => {
+const nodePreview = computed<NodePreviewUi>(() => {
   const { inPorts = [], outPorts = [] } = componentMetadata.value;
 
   // use data that might be changed due to the edit process
@@ -145,12 +149,10 @@ const nodePreview = computed(() => {
   const icon = getMetadataFieldValue("icon") || null;
 
   return {
-    inPorts: inPorts.map(ports.toExtendedPortObject(props.availablePortTypes)),
-    outPorts: outPorts.map(
-      ports.toExtendedPortObject(props.availablePortTypes),
-    ),
+    inPorts: inPorts.map(metadataPortToNodePreviewPort),
+    outPorts: outPorts.map(metadataPortToNodePreviewPort),
     icon,
-    type,
+    type: type ?? "",
     isComponent: true,
     hasDynPorts: false,
   };
@@ -265,9 +267,10 @@ const preserveWhitespaceBeforeEdit = () => {
       />
 
       <ComponentMetadataNodeFeatures
-        :node-features="nodeFeatures"
         :in-ports="getMetadataFieldValue('inPorts')"
         :out-ports="getMetadataFieldValue('outPorts')"
+        :component-metadata="componentMetadata"
+        :available-port-types="availablePortTypes"
         :editable="isEditing"
         @update:in-ports="updateMetadataField('inPorts', $event)"
         @update:out-ports="updateMetadataField('outPorts', $event)"

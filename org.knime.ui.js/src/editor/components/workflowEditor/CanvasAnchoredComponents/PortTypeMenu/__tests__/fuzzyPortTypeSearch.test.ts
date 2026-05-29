@@ -8,7 +8,6 @@ const createGenericPortSearchResult = (name: string, typeId: string) => ({
   name,
   typeId,
   kind: PortType.KindEnum.Generic,
-  description: "No description available",
 });
 
 describe("Port Type Search", () => {

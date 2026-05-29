@@ -9,6 +9,7 @@ import {
   Tag,
   TagList,
 } from "@knime/components";
+import { NodeDescriptionTabs } from "@knime/product-features/nodes";
 
 import type { Workflow } from "@/api/custom-types";
 import {
@@ -178,38 +179,27 @@ describe("WorkflowMetadata.vue", () => {
       mockedStores.workflowStore.setActiveWorkflow(workflow);
       await nextTick();
 
-      const nodeFeatures = wrapper
-        .findComponent(ComponentMetadataNodeFeatures)
-        .props("nodeFeatures");
+      const nodeDescriptionTabs = wrapper.findComponent(NodeDescriptionTabs);
 
-      expect(nodeFeatures.inPorts).toEqual([
+      expect(nodeDescriptionTabs.props("inputPorts")).toEqual([
         {
-          kind: "table",
-          name: "Table",
-          color: "#000000",
-          views: {
-            descriptors: expect.any(Array),
-            descriptorMapping: expect.any(Object),
-          },
-          description: "No description available",
-          typeId: "org.knime.core.node.BufferedDataTable",
+          id: "org.knime.core.node.BufferedDataTable",
+          name: "",
           type: "table",
+          typeDisplayName: "",
+          description: "",
+          color: "#000000",
         },
       ]);
 
-      expect(nodeFeatures.outPorts).toEqual([
+      expect(nodeDescriptionTabs.props("outputPorts")).toEqual([
         {
-          kind: "flowVariable",
-          name: "Flow Variable",
-          color: "#FF4B4B",
-          views: {
-            descriptors: expect.any(Array),
-            descriptorMapping: expect.any(Object),
-          },
-          description: "No description available",
-          typeId:
-            "org.knime.core.node.port.flowvariable.FlowVariablePortObject",
+          id: "org.knime.core.node.port.flowvariable.FlowVariablePortObject",
+          name: "",
           type: "flowVariable",
+          typeDisplayName: "",
+          description: "",
+          color: "#FF4B4B",
         },
       ]);
     });

@@ -1,8 +1,4 @@
-import type {
-  NodeTemplate,
-  Owner,
-  PortType,
-} from "@/api/gateway-api/generated-api";
+import type { NodeTemplate, PortType } from "@/api/gateway-api/generated-api";
 
 export type ExtendedPortType = PortType & {
   typeId: string;
@@ -13,12 +9,4 @@ export type ExtendedPortType = PortType & {
 export type NodeTemplateWithExtendedPorts = NodeTemplate & {
   inPorts: ExtendedPortType[];
   outPorts: ExtendedPortType[];
-};
-
-export type ComponentNodeTemplateWithExtendedPorts = NodeTemplate & {
-  containingSpace?: string;
-  owner?: Owner;
-  description: string;
-  inPorts: Array<ExtendedPortType & { name: string; description: string }>;
-  outPorts: Array<ExtendedPortType & { name: string; description: string }>;
 };

@@ -7,7 +7,7 @@ import { type NodePort, type XY } from "@/api/gateway-api/generated-api";
 import Port from "@/components/common/Port.vue";
 import { useTooltip } from "@/components/workflowEditor/SVGKanvas/tooltip/useTooltip";
 import type { TooltipDefinition } from "@/components/workflowEditor/types";
-import { ports } from "@/lib/data-mappers";
+import { workflowDomain } from "@/lib/workflow-domain";
 import { useApplicationStore } from "@/store/application/application";
 import { useCanvasAnchoredComponentsStore } from "@/store/canvasAnchoredComponents/canvasAnchoredComponents";
 import { useWorkflowStore } from "@/store/workflow/workflow";
@@ -45,14 +45,10 @@ const anchorPoint = inject<XY>("anchorPoint");
 const { availablePortTypes } = storeToRefs(useApplicationStore());
 
 const portTemplate = computed(() => {
-  const template = ports.toExtendedPortObject(availablePortTypes.value)(
+  const template = workflowDomain.port.typeIdToFullPortType(
+    availablePortTypes.value,
     props.port.typeId,
   );
-  if (!template) {
-    throw new Error(
-      `port template ${props.port.typeId} not available in application`,
-    );
-  }
   return template;
 });
 

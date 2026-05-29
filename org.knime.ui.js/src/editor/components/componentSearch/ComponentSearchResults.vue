@@ -5,22 +5,22 @@ import {
   InfiniteNodeList,
   type NavReachedEvent,
 } from "@/components/nodeTemplates";
-import type { ComponentNodeTemplateWithExtendedPorts } from "@/lib/data-mappers";
+import type { ComponentNodeTemplatePreview } from "@/lib/data-mappers";
 
 type Props = {
   active: boolean;
   isLoading: boolean;
   hasLoaded: boolean;
-  results: ComponentNodeTemplateWithExtendedPorts[];
+  results: ComponentNodeTemplatePreview[];
   fetchData: (params: { append: boolean }) => Promise<void>;
-  showDescriptionForComponent?: ComponentNodeTemplateWithExtendedPorts;
+  showDescriptionForComponent?: ComponentNodeTemplatePreview;
 };
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
   navReachedTop: [event: NavReachedEvent];
-  onEnterKey: [event: ComponentNodeTemplateWithExtendedPorts];
-  showComponentDetails: [node: ComponentNodeTemplateWithExtendedPorts];
+  onEnterKey: [event: ComponentNodeTemplatePreview];
+  showComponentDetails: [node: ComponentNodeTemplatePreview];
 }>();
 
 watch(

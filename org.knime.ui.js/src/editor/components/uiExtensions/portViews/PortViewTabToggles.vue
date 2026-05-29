@@ -7,6 +7,7 @@ import OpenInNewWindowIcon from "@knime/styles/img/icons/open-in-new-window.svg"
 import type { KnimeNode } from "@/api/custom-types";
 import type { MetaNodePort, NodePort } from "@/api/gateway-api/generated-api";
 import { ports } from "@/lib/data-mappers";
+import { workflowDomain } from "@/lib/workflow-domain";
 import { useApplicationStore } from "@/store/application/application";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
 import { useWorkflowStore } from "@/store/workflow/workflow";
@@ -33,9 +34,10 @@ const canOpenDetatchedWindow = computed(
 const activeView = ref<number | null>(null);
 
 const tabToggles = computed(() => {
-  const { views: portViews } = ports.toExtendedPortObject(
+  const { views: portViews } = workflowDomain.port.typeIdToFullPortType(
     applicationStore.availablePortTypes,
-  )({ typeId: props.selectedPort.typeId });
+    props.selectedPort.typeId,
+  );
 
   if (!portViews) {
     return [];

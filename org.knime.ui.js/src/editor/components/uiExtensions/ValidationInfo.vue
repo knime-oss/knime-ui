@@ -4,7 +4,6 @@ import { debounce } from "es-toolkit/function";
 import { storeToRefs } from "pinia";
 
 import type { KnimeNode } from "@/api/custom-types";
-import { ports } from "@/lib/data-mappers";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { useApplicationStore } from "@/store/application/application";
 import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
@@ -40,7 +39,8 @@ const fullPortObject = computed(() => {
 
     const selectedPort = props.selectedNode.outPorts[props.selectedPortIndex];
 
-    return ports.toExtendedPortObject(availablePortTypes.value)(
+    return workflowDomain.port.typeIdToFullPortType(
+      availablePortTypes.value,
       selectedPort.typeId,
     );
   } catch (_error) {

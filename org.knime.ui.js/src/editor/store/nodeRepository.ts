@@ -181,6 +181,7 @@ export const useNodeRepositoryStore = defineStore("nodeRepository", () => {
       });
 
     const withMappedPorts = groups.map(({ nodes, tag }) => ({
+      // TODO: Don't map here, instead set the direct API data as state in the store
       nodes: nodes.map(
         nodeTemplate.toNodeTemplateWithExtendedPorts(
           useApplicationStore().availablePortTypes,

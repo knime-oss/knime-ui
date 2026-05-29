@@ -5,11 +5,29 @@ import { shallowMount } from "@vue/test-utils";
 import { TabBar } from "@knime/components";
 import FlowVarTabIcon from "@knime/styles/img/icons/expose-flow-variables.svg";
 
-import portIcon from "@/components/common/PortIconRenderer";
+import { portIconRenderer as portIcon } from "@/components/common/portIconRenderer";
 import { mockStores } from "@/test/utils/mockStores";
-import PortTabs, { portIconSize } from "../PortTabs.vue";
+import PortTabs from "../PortTabs.vue";
 
-vi.mock("@/components/common/PortIconRenderer", () => ({ default: vi.fn() }));
+vi.mock("@/components/common/portIconRenderer", () => ({
+  portIconRenderer: vi.fn(),
+}));
+
+vi.mock("@/lib/workflow-domain", () => ({
+  workflowDomain: {
+    node: {
+      isMetaNode: (node) => node.kind === "metanode",
+      isComponent: (node) => node.kind === "component",
+    },
+    port: {
+      typeIdToFullPortType: vi.fn((_availablePortTypes, typeId) => ({
+        kind: "other",
+        type: "other",
+        typeId,
+      })),
+    },
+  },
+}));
 
 describe("PortTabs.vue", () => {
   const doShallowMount = (props = {}) => {
@@ -71,7 +89,9 @@ describe("PortTabs.vue", () => {
         { value: "1", label: "1: triangle port", icon: "portIcon-1" },
       ],
     );
-    expect(portIcon).toHaveBeenCalledWith(expect.anything(), portIconSize);
+    expect(portIcon).toHaveBeenCalledWith(
+      expect.objectContaining({ type: expect.any(String) }),
+    );
   });
 
   it("displays view tab as the first tab", () => {
@@ -99,7 +119,9 @@ describe("PortTabs.vue", () => {
       { value: "1", label: "1: triangle port", icon: expect.anything() },
       { value: "0", label: "Flow Variables", icon: expect.anything() },
     ]);
-    expect(portIcon).toHaveBeenCalledWith(expect.anything(), portIconSize);
+    expect(portIcon).toHaveBeenCalledWith(
+      expect.objectContaining({ type: expect.any(String) }),
+    );
   });
 
   it("arranges tabs for normal node", () => {
@@ -126,6 +148,8 @@ describe("PortTabs.vue", () => {
         { value: "0", label: "Flow Variables", icon: FlowVarTabIcon },
       ],
     );
-    expect(portIcon).toHaveBeenCalledWith(expect.anything(), portIconSize);
+    expect(portIcon).toHaveBeenCalledWith(
+      expect.objectContaining({ type: expect.any(String) }),
+    );
   });
 });

@@ -4,7 +4,7 @@ import throttle from "raf-throttle";
 
 import type { Connection, NodePort, XY } from "@/api/gateway-api/generated-api";
 import type {
-  ComponentNodeTemplateWithExtendedPorts,
+  ComponentNodeTemplatePreview,
   NodeTemplateWithExtendedPorts,
 } from "@/lib/data-mappers";
 import { workflowDomain } from "@/lib/workflow-domain";
@@ -65,7 +65,7 @@ type ReplacementPayload =
   | { type: "from-node-template"; nodeTemplate: NodeTemplateWithExtendedPorts }
   | {
       type: "from-component-template";
-      componentTemplate: ComponentNodeTemplateWithExtendedPorts;
+      componentTemplate: ComponentNodeTemplatePreview;
     };
 
 const getPortsOnReplacementCandidate = (

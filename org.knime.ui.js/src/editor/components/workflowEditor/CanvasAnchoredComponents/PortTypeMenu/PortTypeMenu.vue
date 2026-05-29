@@ -15,7 +15,7 @@ import ReturnIcon from "@knime/styles/img/icons/arrow-back.svg";
 
 import type { NodePortGroups } from "@/api/custom-types";
 import type { XY } from "@/api/gateway-api/generated-api";
-import portIcon from "@/components/common/PortIconRenderer";
+import { portIconRenderer } from "@/components/common/portIconRenderer";
 import { useApplicationStore } from "@/store/application/application";
 import { useSVGCanvasStore } from "@/store/canvas/canvas-svg";
 import type { PortTypeMenuState } from "@/store/canvasAnchoredComponents/canvasAnchoredComponents";
@@ -130,11 +130,11 @@ const menuItems = computed((): Array<MenuItemWithPort> => {
     return sidePortGroups.value!.map(([groupName]) => ({ text: groupName }));
   }
 
-  return searchResults.value.map(({ typeId, name }) => {
+  return searchResults.value.map(({ typeId, name, kind, color }) => {
     const menuItem: MenuItemWithPort = {
       port: { typeId },
       text: name,
-      icon: portIcon({ typeId }),
+      icon: portIconRenderer({ type: kind, color }, "11px"),
     };
 
     if (name.length > portNameSizeThreshold) {
@@ -370,23 +370,12 @@ const setActiveDescendant = (
     }
   }
 
-  & :deep(svg) {
-    width: 11px !important;
-    /* stylelint-disable-line no-descending-specificity */
-    height: 11px !important;
-    margin-top: 2px;
-  }
-
   & :deep(svg *) {
     pointer-events: none !important;
   }
 
   & :deep(li button) {
     padding: 6px 6px 6px 9px;
-  }
-
-  & :deep(li .item-icon) {
-    margin-right: 9px;
   }
 }
 </style>

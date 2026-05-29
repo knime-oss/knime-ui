@@ -2,17 +2,18 @@ import { describe, expect, it } from "vitest";
 import { ref } from "vue";
 
 import { SpaceProviderNS } from "@/api/custom-types";
-import type { ComponentNodeTemplateWithExtendedPorts } from "@/lib/data-mappers";
-import { createComponentNodeTemplateWithExtendedPorts } from "@/test/factories";
+import {
+  type ComponentNodeTemplatePreview,
+  componentSearch,
+} from "@/lib/data-mappers";
+import { createComponentSearchItem } from "@/test/factories";
 import { createSpaceGroup, createSpaceProvider } from "@/test/factories/spaces";
 import { mockStores } from "@/test/utils/mockStores";
 import { mountComposable } from "@/test/utils/mountComposable";
 import { useComponentOwnershipInfo } from "../useComponentOwnershipInfo";
 
 describe("useComponentOwnershipInfo", () => {
-  const setup = (
-    templateOverrides: Partial<ComponentNodeTemplateWithExtendedPorts>,
-  ) => {
+  const setup = (templateOverrides: Partial<ComponentNodeTemplatePreview>) => {
     const mockedStores = mockStores();
 
     mockedStores.spaceProvidersStore.spaceProviders = {
@@ -33,15 +34,15 @@ describe("useComponentOwnershipInfo", () => {
       ),
     };
 
-    const nodeTemplate = createComponentNodeTemplateWithExtendedPorts({
-      component: true,
-      name: "Test Component",
-      ...templateOverrides,
-    });
+    const searchItem = createComponentSearchItem({ id: "1" });
+    const componentTemplate =
+      componentSearch.toComponentNodeTemplatePreview(searchItem);
 
     const { getComposableResult } = mountComposable({
       composable: useComponentOwnershipInfo,
-      composableProps: { nodeTemplate: ref(nodeTemplate) },
+      composableProps: {
+        nodeTemplate: ref({ ...componentTemplate, ...templateOverrides }),
+      },
       mockedStores,
     });
 

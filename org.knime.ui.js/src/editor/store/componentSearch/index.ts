@@ -1,15 +1,14 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
 
-import type { ComponentNodeTemplateWithExtendedPorts } from "@/lib/data-mappers";
+import type { ComponentNodeTemplatePreview } from "@/lib/data-mappers";
 
 import { useComponentSearch } from "./useComponentSearch";
 
 export const useSidebarComponentSearchStore = defineStore(
   "sidebarComponentSearch",
   () => {
-    const activeDescription =
-      ref<ComponentNodeTemplateWithExtendedPorts | null>(null);
+    const activeDescription = ref<ComponentNodeTemplatePreview | null>(null);
 
     return { activeDescription, ...useComponentSearch() };
   },

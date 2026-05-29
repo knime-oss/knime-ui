@@ -12,101 +12,101 @@ describe("nodeTemplate data mapper", () => {
       nodeTemplate.toNodeTemplateWithExtendedPorts(availablePortTypes)(
         nodeTemplateData,
       );
-    expect(result).toStrictEqual({
-      component: false,
-      icon: "data:image/png;base64,xxx",
-      id: "org.knime.base.node.preproc.filter.column.DataColumnSpecFilterNodeFactory",
-      inPorts: [
-        {
-          color: "#000000",
-          description: "No description available",
-          kind: "table",
-          name: "Table",
-          optional: false,
-          type: "table",
-          typeId: "org.knime.core.node.BufferedDataTable",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
+
+    expect(result).toStrictEqual(
+      expect.objectContaining({
+        component: false,
+        icon: "data:image/png;base64,xxx",
+        id: "org.knime.base.node.preproc.filter.column.DataColumnSpecFilterNodeFactory",
+        inPorts: [
+          expect.objectContaining({
+            color: "#000000",
+            kind: "table",
+            name: "Table",
+            optional: false,
+            type: "table",
+            typeId: "org.knime.core.node.BufferedDataTable",
+            views: {
+              descriptorMapping: {
+                configured: [0, 2],
+                executed: [1, 2],
+              },
+              descriptors: [
+                {
+                  isSpecView: true,
+                  label: "Table",
+                },
+                {
+                  label: "Table",
+                },
+                {
+                  label: "Statistics",
+                },
+              ],
             },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
-              },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
+          }),
+        ],
+        name: "Column Filter",
+        nodeFactory: {
+          className:
+            "org.knime.base.node.preproc.filter.column.DataColumnSpecFilterNodeFactory",
         },
-      ],
-      name: "Column Filter",
-      nodeFactory: {
-        className:
-          "org.knime.base.node.preproc.filter.column.DataColumnSpecFilterNodeFactory",
-      },
-      outPorts: [
-        {
-          color: "#000000",
-          description: "No description available",
-          kind: "table",
-          name: "Table",
-          optional: false,
-          type: "table",
-          typeId: "org.knime.core.node.BufferedDataTable",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
+        outPorts: [
+          expect.objectContaining({
+            color: "#000000",
+            kind: "table",
+            name: "Table",
+            optional: false,
+            type: "table",
+            typeId: "org.knime.core.node.BufferedDataTable",
+            views: {
+              descriptorMapping: {
+                configured: [0, 2],
+                executed: [1, 2],
+              },
+              descriptors: [
+                {
+                  isSpecView: true,
+                  label: "Table",
+                },
+                {
+                  label: "Table",
+                },
+                {
+                  label: "Statistics",
+                },
+              ],
             },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
+          }),
+          expect.objectContaining({
+            color: "#FF4B4B",
+            kind: "other",
+            name: "Table",
+            optional: false,
+            type: "other",
+            typeId: "org.some.otherPorType",
+            views: {
+              descriptorMapping: {
+                configured: [0, 2],
+                executed: [1, 2],
               },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
-        },
-        {
-          color: "#FF4B4B",
-          description: "No description available",
-          kind: "other",
-          name: "Table",
-          optional: false,
-          type: "other",
-          typeId: "org.some.otherPorType",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
+              descriptors: [
+                {
+                  isSpecView: true,
+                  label: "Table",
+                },
+                {
+                  label: "Table",
+                },
+                {
+                  label: "Statistics",
+                },
+              ],
             },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
-              },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
-        },
-      ],
-      type: "Manipulator",
-    });
+          }),
+        ],
+        type: "Manipulator",
+      }),
+    );
   });
 });

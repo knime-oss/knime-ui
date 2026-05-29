@@ -2,35 +2,29 @@
 import KNIMETriangleIcon from "@knime/styles/img/KNIME_Triangle.svg";
 import ExtensionIcon from "@knime/styles/img/icons/extension.svg";
 
-import type { NativeNodeDescriptionWithExtendedPorts } from "@/lib/data-mappers";
+import type { Extension } from "@/api/gateway-api/generated-api";
 
 type Props = {
-  descriptionData: NativeNodeDescriptionWithExtendedPorts;
+  extension: Extension;
 };
 
 defineProps<Props>();
 </script>
 
 <template>
-  <div
-    v-if="descriptionData.extension && descriptionData.extension.vendor"
-    class="extension-info"
-  >
+  <div v-if="extension && extension.vendor" class="extension-info">
     <div class="header">
       <ExtensionIcon class="icon" />
       <span>Extension</span>
     </div>
 
     <div class="extension-name">
-      {{ descriptionData.extension.name }}
+      {{ extension.name }}
     </div>
 
     <div class="extension-vendor">
-      provided by {{ descriptionData.extension.vendor.name }}
-      <KNIMETriangleIcon
-        v-if="descriptionData.extension.vendor.isKNIME"
-        class="knime-icon"
-      />
+      provided by {{ extension.vendor.name }}
+      <KNIMETriangleIcon v-if="extension.vendor.isKNIME" class="knime-icon" />
     </div>
   </div>
 </template>

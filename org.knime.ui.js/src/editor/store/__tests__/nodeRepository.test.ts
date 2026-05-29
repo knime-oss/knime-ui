@@ -2,9 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { API } from "@api";
 import { createTestingPinia } from "@pinia/testing";
 
+import { type NodeTemplate, PortType } from "@/api/gateway-api/generated-api";
+import { nodeTemplate } from "@/lib/data-mappers";
 import { useNodeRepositoryStore } from "@/store/nodeRepository";
-import { createSearchNodesResponse } from "@/test/factories";
-import { deepMocked, withPorts } from "@/test/utils";
+import {
+  createAvailablePortTypes,
+  createSearchNodesResponse,
+} from "@/test/factories";
+import { deepMocked } from "@/test/utils";
 import { useApplicationStore } from "../application/application";
 import {
   type NodeRepositoryDisplayModesType,
@@ -37,7 +42,7 @@ const getNodesGroupedByTagsResponse = {
             { typeId: "org.some.otherPorType" },
           ],
         },
-      ],
+      ] as NodeTemplate[],
       tag: "Analytics",
     },
   ],
@@ -87,20 +92,22 @@ describe("Node Repository store", () => {
   const createStore = (
     nodeRepositoryDisplayMode: NodeRepositoryDisplayModesType = "icon",
   ) => {
-    const availablePortTypes = {
+    const availablePortTypes = createAvailablePortTypes({
       "org.knime.core.node.BufferedDataTable": {
-        kind: "table",
-        color: "green",
+        kind: PortType.KindEnum.Table,
+        name: "",
       },
       "org.some.otherPorType": {
-        kind: "other",
+        kind: PortType.KindEnum.Other,
         color: "blue",
+        name: "",
       },
       "org.knime.ext.h2o.ports.H2OFramePortObject": {
-        kind: "other",
+        kind: PortType.KindEnum.Other,
         color: "red",
+        name: "",
       },
-    };
+    });
 
     mockedAPI.noderepository.searchNodes.mockResolvedValue(
       createSearchNodesResponse(),
@@ -123,7 +130,6 @@ describe("Node Repository store", () => {
 
     // setup stores
 
-    // @ts-expect-error
     useApplicationStore(testingPinia).setAvailablePortTypes(availablePortTypes);
     useSettingsStore(testingPinia).settings.nodeRepositoryDisplayMode =
       nodeRepositoryDisplayMode;
@@ -210,10 +216,19 @@ describe("Node Repository store", () => {
     it("adds nodesPerTag", () => {
       const { nodeRepository } = createStore();
       nodeRepository.setNodesPerTags({
-        groupedNodes: [{ tag: "MyTag1", nodes: [{ id: "node1" }] }],
+        groupedNodes: [
+          {
+            tag: "MyTag1",
+            nodes: [{ id: "node1", name: "", inPorts: [], outPorts: [] }],
+          },
+        ],
+        append: false,
       });
       const tags = nodeRepository.nodesPerTag;
-      const tag = { tag: "MyTag2", nodes: [{ id: "node2" }] };
+      const tag = {
+        tag: "MyTag2",
+        nodes: [{ id: "node2", name: "", inPorts: [], outPorts: [] }],
+      };
       nodeRepository.setNodesPerTags({
         groupedNodes: [tag],
         append: true,
@@ -264,7 +279,9 @@ describe("Node Repository store", () => {
         const { nodes, tag } = getNodesGroupedByTagsResponse.groups[0];
 
         // make sure the port information is mapped in to every node
-        const groupedNodesWithPorts = withPorts(nodes, availablePortTypes);
+        const groupedNodesWithPorts = nodes.map(
+          nodeTemplate.toNodeTemplateWithExtendedPorts(availablePortTypes),
+        );
 
         expect(nodeRepository.nodesPerTag).toEqual([
           {
@@ -295,6 +312,7 @@ describe("Node Repository store", () => {
         const { nodeRepository } = createStore();
         const tags = [{}, {}, {}];
         nodeRepository.setNodesPerTags({
+          // @ts-expect-error
           groupedNodes: tags,
         });
         nodeRepository.setTotalNumTags(tags.length);
@@ -314,10 +332,8 @@ describe("Node Repository store", () => {
           categoryPath: ["cat"],
         });
 
-        // make sure the port information is mapped in to every node
-        const groupedNodesWithPorts = withPorts(
-          getNodeCategoryResponse.nodes,
-          availablePortTypes,
+        const groupedNodesWithPorts = getNodeCategoryResponse.nodes.map(
+          nodeTemplate.toNodeTemplateWithExtendedPorts(availablePortTypes),
         );
 
         expect(nodeRepository.nodeCategoryCache.get("cat")).toEqual({
@@ -331,7 +347,9 @@ describe("Node Repository store", () => {
       it("resets search results", async () => {
         const { nodeRepository } = createStore();
         nodeRepository.query = "foo";
-        nodeRepository.nodes = [{ dummy: true }];
+        nodeRepository.nodes = [
+          { id: "", name: "", inPorts: [], outPorts: [] },
+        ];
 
         await nodeRepository.resetSearchAndTags();
 
@@ -354,7 +372,7 @@ describe("Node Repository store", () => {
 
       it("clears tag results", () => {
         const { nodeRepository } = createStore();
-        nodeRepository.nodesPerTag = [{ dummy: true }];
+        nodeRepository.nodesPerTag = [{ nodes: [], tag: "" }];
         nodeRepository.totalNumTags = 100;
         nodeRepository.tagPage = 5;
         nodeRepository.tagScrollPosition = 10;

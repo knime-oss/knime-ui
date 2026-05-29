@@ -1,12 +1,49 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 
-import { NodeFeatureList } from "@knime/components";
+import {
+  NodeDescriptionTabs,
+  type PortTemplate,
+} from "@knime/product-features/nodes";
 
+import { PortType } from "@/api/gateway-api/generated-api.ts";
 import ExternalResourcesList from "@/components/common/ExternalResourcesList.vue";
-import { createExtendedPort } from "@/test/factories";
+import { workflowDomain } from "@/lib/workflow-domain";
+import {
+  PORT_TYPE_IDS,
+  createAvailablePortTypes,
+  createPort,
+} from "@/test/factories";
 import { mockStores } from "@/test/utils/mockStores";
 import NodeDescriptionLayout from "../NodeDescriptionLayout.vue";
+
+const createPortTemplate = (data?: Partial<PortTemplate>): PortTemplate => {
+  const availablePortTypes = createAvailablePortTypes({
+    "org.some.otherPorType": {
+      kind: PortType.KindEnum.Other,
+      name: "some other port",
+    },
+  });
+
+  const port = createPort({
+    typeId: data?.type ?? PORT_TYPE_IDS.BufferedDataTable,
+  });
+
+  const fullPort = workflowDomain.port.typeIdToFullPortType(
+    availablePortTypes,
+    port.typeId,
+  );
+
+  return {
+    id: data?.id ?? "id",
+    name: data?.name ?? "name",
+    description: data?.description ?? "description",
+    type: fullPort.kind,
+    typeDisplayName: data?.typeDisplayName ?? "display name",
+    color: fullPort.color,
+    optional: data?.optional,
+  };
+};
 
 describe("NodeDescription", () => {
   afterEach(() => {
@@ -34,8 +71,8 @@ describe("NodeDescription", () => {
   };
 
   it("renders all components", () => {
-    const inPorts = [createExtendedPort()];
-    const outPorts = [createExtendedPort()];
+    const inPorts = [createPortTemplate()];
+    const outPorts = [createPortTemplate()];
     const { wrapper } = doMount({
       props: {
         name: "Foo",
@@ -46,13 +83,13 @@ describe("NodeDescription", () => {
     });
 
     expect(wrapper.findComponent(ExternalResourcesList).exists()).toBe(true);
-    expect(wrapper.findComponent(NodeFeatureList).exists()).toBe(true);
-    expect(wrapper.findComponent(NodeFeatureList).props("inPorts")).toEqual(
-      inPorts,
-    );
-    expect(wrapper.findComponent(NodeFeatureList).props("outPorts")).toEqual(
-      outPorts,
-    );
+    expect(wrapper.findComponent(NodeDescriptionTabs).exists()).toBe(true);
+    expect(
+      wrapper.findComponent(NodeDescriptionTabs).props("inputPorts"),
+    ).toEqual(inPorts);
+    expect(
+      wrapper.findComponent(NodeDescriptionTabs).props("outputPorts"),
+    ).toEqual(outPorts);
   });
 
   it("renders name", () => {

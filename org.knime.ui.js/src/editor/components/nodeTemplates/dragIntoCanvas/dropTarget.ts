@@ -5,7 +5,7 @@ import { type XY } from "@/api/gateway-api/generated-api";
 import { useNodeReplacementOrInsertion } from "@/components/workflowEditor/WebGLKanvas/common/useNodeReplacementOrInsertion";
 import { useDragNearEdgePanning } from "@/components/workflowEditor/WebGLKanvas/kanvas/useDragNearEdgePanning";
 import { useCanvasRendererUtils } from "@/components/workflowEditor/util/canvasRenderer";
-import { nodeTemplate } from "@/lib/data-mappers";
+import { componentSearch } from "@/lib/data-mappers";
 import { getToastPresets } from "@/services/toastPresets";
 import { useWebGLCanvasStore } from "@/store/canvas/canvas-webgl";
 import { useNodeInteractionsStore } from "@/store/workflow/nodeInteractions";
@@ -62,7 +62,9 @@ export const useDropTarget = () => {
 
       nodeReplacementOrInsertion.onDragMove(
         { x: canvasX, y: canvasY },
-        nodeTemplate.isComponentNodeTemplate(draggedTemplateData.value)
+        componentSearch.isComponentNodeTemplatePreview(
+          draggedTemplateData.value,
+        )
           ? {
               type: "from-component-template",
               componentTemplate: draggedTemplateData.value,
@@ -100,7 +102,7 @@ export const useDropTarget = () => {
     if (isWebGLRenderer.value && nodeInteractionsStore.replacementOperation) {
       await nodeReplacementOrInsertion.onDrop(
         dropPosition,
-        nodeTemplate.isComponentNodeTemplate(draggedTemplate)
+        componentSearch.isComponentNodeTemplatePreview(draggedTemplate)
           ? {
               type: "from-component-template",
               componentTemplate: draggedTemplate,
@@ -115,7 +117,7 @@ export const useDropTarget = () => {
     }
 
     const addNodeOrComponentAction = async () => {
-      if (nodeTemplate.isComponentNodeTemplate(draggedTemplate)) {
+      if (componentSearch.isComponentNodeTemplatePreview(draggedTemplate)) {
         const result = await nodeInteractionsStore.addComponentNode({
           position: dropPosition,
           componentIdInHub: draggedTemplate.id,

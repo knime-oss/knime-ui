@@ -50,6 +50,7 @@
     "@knime/kds-components": "0.28.5",
     "@knime/kds-styles": "0.28.5",
     "@knime/knime-ui-table": "0.8.2",
+    "@knime/product-features": "^0.2.0",
     "@knime/rich-text-editor": "^1.8.23",
     "@knime/styles": "^1.15.1",
     "@knime/ui-extension-renderer": "2.5.19",

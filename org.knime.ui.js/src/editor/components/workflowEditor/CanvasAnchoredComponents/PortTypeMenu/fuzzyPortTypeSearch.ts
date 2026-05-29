@@ -1,7 +1,9 @@
 import Fuse from "fuse.js";
 
 import type { AvailablePortTypes } from "@/api/custom-types";
-import { type ExtendedPortType, ports } from "@/lib/data-mappers";
+import type { PortType } from "@/api/gateway-api/generated-api";
+
+type SearchPortType = PortType & { typeId: string };
 
 const fuseOptions = {
   shouldSort: true,
@@ -12,7 +14,7 @@ const fuseOptions = {
 /**
  * Remove duplicate ports by name
  */
-const removeDuplicates = (array: ExtendedPortType[]): ExtendedPortType[] => {
+const removeDuplicates = (array: SearchPortType[]): SearchPortType[] => {
   const uniqueIds: string[] = [];
   const out = array.filter((item) => {
     const isDuplicate = uniqueIds.includes(item.name);
@@ -29,6 +31,14 @@ const removeDuplicates = (array: ExtendedPortType[]): ExtendedPortType[] => {
   return out;
 };
 
+const toPortObject = (
+  availablePortTypes: AvailablePortTypes,
+  typeId: string,
+): SearchPortType => {
+  const fullPortObject = availablePortTypes[typeId];
+  return { ...fullPortObject, typeId };
+};
+
 /**
  * Creates a port search function from the given criteria
  */
@@ -43,13 +53,12 @@ export const makeTypeSearch = ({
   suggestedTypeIds?: string[];
   showHidden?: boolean;
 }) => {
-  const includeType = false;
-  const suggestedPorts = suggestedTypeIds.map(
-    ports.toExtendedPortObject(availablePortTypes, includeType),
+  const suggestedPorts = suggestedTypeIds.map((typeId) =>
+    toPortObject(availablePortTypes, typeId),
   );
 
   const otherPorts = typeIds
-    .map(ports.toExtendedPortObject(availablePortTypes, includeType))
+    .map((typeId) => toPortObject(availablePortTypes, typeId))
     // sort non-suggested ports by name
     .sort((a, b) => a.name.localeCompare(b.name));
 

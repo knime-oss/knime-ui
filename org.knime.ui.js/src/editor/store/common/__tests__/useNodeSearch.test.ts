@@ -2,10 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { API } from "@api";
 import { createTestingPinia } from "@pinia/testing";
 
+import {
+  type NodeTemplateWithExtendedPorts,
+  nodeTemplate,
+} from "@/lib/data-mappers";
 import { useApplicationStore } from "@/store/application/application";
 import { useApplicationSettingsStore } from "@/store/application/settings";
 import { createSearchNodesResponse } from "@/test/factories";
-import { deepMocked, withPorts } from "@/test/utils";
+import { deepMocked } from "@/test/utils";
 import { useNodeSearch } from "../useNodeSearch";
 
 const mockedAPI = deepMocked(API);
@@ -80,10 +84,12 @@ describe("Node search partial store", () => {
 
     it("returns proper value for searchResultsContainNodeId", () => {
       const { nodeSearch } = createComposable();
-      expect(nodeSearch.searchResultsContainNodeId(null)).toBe(false);
-      nodeSearch.nodes.value = [{ id: 1, name: "Node" }];
-      expect(nodeSearch.searchResultsContainNodeId(null)).toBe(false);
-      const selectedNode = { id: 1, name: "Node" };
+      expect(nodeSearch.searchResultsContainNodeId("")).toBe(false);
+      nodeSearch.nodes.value = [
+        { id: "1", name: "Node", inPorts: [], outPorts: [] },
+      ];
+      expect(nodeSearch.searchResultsContainNodeId("")).toBe(false);
+      const selectedNode = { id: "1", name: "Node" };
       expect(nodeSearch.searchResultsContainNodeId(selectedNode.id)).toBe(true);
       nodeSearch.nodes.value = [];
       expect(nodeSearch.searchResultsContainNodeId(selectedNode.id)).toBe(
@@ -217,14 +223,21 @@ describe("Node search partial store", () => {
             searchNodesResponse.totalNumNodesFound,
           );
           expect(nodeSearch.nodes.value).toEqual(
-            withPorts(searchNodesResponse.nodes, availablePortTypes),
+            searchNodesResponse.nodes.map(
+              nodeTemplate.toNodeTemplateWithExtendedPorts(availablePortTypes),
+            ),
           );
           expect(nodeSearch.nodesTags.value).toEqual(searchNodesResponse.tags);
         });
 
         it("searches for nodes with append=true", async () => {
           const { nodeSearch, availablePortTypes } = createComposable();
-          const dummyNode = { dummy: true };
+          const dummyNode: NodeTemplateWithExtendedPorts = {
+            id: "dummy",
+            name: "dummy",
+            inPorts: [],
+            outPorts: [],
+          };
           nodeSearch.setNodes([dummyNode]);
           nodeSearch.setQuery("lookup");
           await nodeSearch.searchNodes({ append: true });
@@ -245,14 +258,22 @@ describe("Node search partial store", () => {
           );
           expect(nodeSearch.nodes.value).toEqual([
             dummyNode,
-            ...withPorts(searchNodesResponse.nodes, availablePortTypes),
+            ...searchNodesResponse.nodes.map(
+              nodeTemplate.toNodeTemplateWithExtendedPorts(availablePortTypes),
+            ),
           ]);
           expect(nodeSearch.nodesTags.value).toEqual(searchNodesResponse.tags);
         });
 
         it("searches for nodes next page", async () => {
           const { nodeSearch } = createComposable();
-          nodeSearch.nodes.value = [{ dummy: true }];
+          const dummyNode: NodeTemplateWithExtendedPorts = {
+            id: "dummy",
+            name: "dummy",
+            inPorts: [],
+            outPorts: [],
+          };
+          nodeSearch.nodes.value = [dummyNode];
           nodeSearch.totalNumNodesFound.value = 2;
           // we need to have a query to get to the searchNodes API call
           nodeSearch.setQuery("test");
@@ -269,7 +290,13 @@ describe("Node search partial store", () => {
         it("does not search for nodes next page if all nodes loaded", async () => {
           const { nodeSearch } = createComposable();
 
-          nodeSearch.nodes.value = [{ dummy: true }];
+          const dummyNode: NodeTemplateWithExtendedPorts = {
+            id: "dummy",
+            name: "dummy",
+            inPorts: [],
+            outPorts: [],
+          };
+          nodeSearch.nodes.value = [dummyNode];
           nodeSearch.totalNumNodesFound.value = 1;
           nodeSearch.query.value = "look";
           await nodeSearch.searchNodesNextPage();

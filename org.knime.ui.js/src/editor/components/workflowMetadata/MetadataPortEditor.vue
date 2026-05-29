@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { InputField, Label, TextArea } from "@knime/components";
+import { PortIcon, type PortType } from "@knime/product-features/nodes";
 import { sanitization } from "@knime/utils";
 
-import type {
-  NodePortDescription,
-  PortType,
-} from "@/api/gateway-api/generated-api";
-import portIconRenderer from "@/components/common/PortIconRenderer";
-
-export type PortEditorData = Pick<PortType, "color"> & NodePortDescription;
+export type PortEditorData = {
+  name: string;
+  type: PortType;
+  typeDisplayName: string;
+  description: string;
+  color?: string;
+};
 
 interface Props {
   modelValue: Array<PortEditorData>;
@@ -36,8 +37,10 @@ const updateField = <K extends keyof PortEditorData, V = PortEditorData[K]>(
 <template>
   <div v-for="(port, index) in modelValue" :key="index" class="port-editor">
     <div class="port-header">
-      <Component :is="portIconRenderer(port, 12)" />
-      <div class="port-title">{{ index + 1 }}: Type: {{ port.typeName }}</div>
+      <PortIcon :type="port.type as PortType" :color="port.color" />
+      <div class="port-title">
+        {{ index + 1 }}: Type: {{ port.typeDisplayName }}
+      </div>
     </div>
     <Label text="Name" class="label">
       <div>
@@ -81,6 +84,7 @@ const updateField = <K extends keyof PortEditorData, V = PortEditorData[K]>(
 
   & .port-header {
     display: flex;
+    align-items: center;
     margin: 20px 0 10px;
 
     & .port-title {

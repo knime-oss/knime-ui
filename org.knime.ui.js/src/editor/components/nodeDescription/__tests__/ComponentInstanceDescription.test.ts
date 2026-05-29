@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 
-import { NodeFeatureList } from "@knime/components";
+import { NodeDescriptionTabs } from "@knime/product-features/nodes";
 
+import { PORT_TYPE_IDS } from "@/test/factories/common";
+import { createAvailablePortTypes } from "@/test/factories/ports";
 import { mockStores } from "@/test/utils/mockStores";
 import ComponentInstanceDescription from "../ComponentInstanceDescription.vue";
 import NodeDescriptionLayout from "../NodeDescriptionLayout.vue";
@@ -42,6 +44,8 @@ describe("ComponentInstanceDescription", () => {
   const doMount = async ({ props = {} }: MountOpts = {}) => {
     const mockedStores = mockStores();
 
+    mockedStores.applicationStore.availablePortTypes =
+      createAvailablePortTypes();
     mockedStores.nodeDescriptionStore.getComponentDescription =
       getComponentDescriptionMock;
 
@@ -100,6 +104,7 @@ describe("ComponentInstanceDescription", () => {
       inPorts: [
         {
           name: "Input Port 1",
+          typeId: PORT_TYPE_IDS.FlowVariablePortObject,
           description: "<img src=x onerror=\"alert('XSS')\" />",
         },
       ],
@@ -112,10 +117,10 @@ describe("ComponentInstanceDescription", () => {
       props: { nodeId: "component-id", name: "Malicious Component" },
     });
 
-    const featureList = wrapper.findComponent(NodeFeatureList);
-    expect(featureList.exists()).toBe(true);
+    const nodeDescriptionTabs = wrapper.findComponent(NodeDescriptionTabs);
+    expect(nodeDescriptionTabs.exists()).toBe(true);
 
-    const html = featureList.html();
+    const html = nodeDescriptionTabs.html();
     expect(html).not.toContain("onerror=");
     expect(html).not.toContain("<img");
     expect(html).not.toContain("alert(");
@@ -129,6 +134,7 @@ describe("ComponentInstanceDescription", () => {
       inPorts: [
         {
           name: "InPort 1",
+          typeId: PORT_TYPE_IDS.FlowVariablePortObject,
           description: '<script>alert("bad")</script>Safe text',
         },
       ],
@@ -141,8 +147,8 @@ describe("ComponentInstanceDescription", () => {
       props: { nodeId: "component-id", name: "Script Test" },
     });
 
-    const featureList = wrapper.findComponent(NodeFeatureList);
-    const html = featureList.html();
+    const nodeDescriptionTabs = wrapper.findComponent(NodeDescriptionTabs);
+    const html = nodeDescriptionTabs.html();
     expect(html).toContain("Safe text");
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("alert");

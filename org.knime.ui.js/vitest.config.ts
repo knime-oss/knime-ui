@@ -32,7 +32,7 @@ export default defineConfig((env) => {
 
       server: {
         deps: {
-          inline: [/@knime\/kds-components/],
+          inline: [/@knime\/kds-components/, /@knime\/product-features/],
         },
       },
 

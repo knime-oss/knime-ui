@@ -3,13 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 
-import type { XY } from "@/api/gateway-api/generated-api";
+import { PortType, type XY } from "@/api/gateway-api/generated-api";
 import Port from "@/components/common/Port.vue";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { $bus } from "@/plugins/event-bus";
 import * as $colors from "@/style/colors";
 import * as $shapes from "@/style/shapes";
-import { createWorkflow } from "@/test/factories";
+import {
+  PORT_TYPE_IDS,
+  createAvailablePortTypes,
+  createPortType,
+  createWorkflow,
+} from "@/test/factories";
 import { deepMocked } from "@/test/utils";
 import { mockStores } from "@/test/utils/mockStores";
 import Connector from "../../../connectors/Connector.vue";
@@ -40,7 +45,7 @@ describe("NodePort", () => {
     port: {
       canRemove: true,
       connectedVia: [],
-      typeId: "table",
+      typeId: PORT_TYPE_IDS.BufferedDataTable,
       inactive: false,
       index: 0,
       name: "title",
@@ -56,24 +61,15 @@ describe("NodePort", () => {
     mockedStores.workflowStore.setActiveWorkflow(createWorkflow());
     mockedStores.workflowStore.isWritable = isWorkflowWritable;
 
-    mockedStores.applicationStore.availablePortTypes = {
-      table: {
-        kind: "table",
+    mockedStores.applicationStore.availablePortTypes = createAvailablePortTypes(
+      {
+        [PORT_TYPE_IDS.DatabasePortObject]: createPortType({
+          kind: PortType.KindEnum.Other,
+          name: "Database Port",
+          color: "#FF4B4B",
+        }),
       },
-      flowVariable: {
-        kind: "flowVariable",
-      },
-      generic: {
-        kind: "generic",
-      },
-      other: {
-        kind: "other",
-      },
-      specific: {
-        kind: "specific",
-        compatibleTypes: ["flowVariable"],
-      },
-    };
+    );
 
     const wrapper = mount(NodePort, {
       props: { ...defaultProps, ...props },
@@ -245,7 +241,10 @@ describe("NodePort", () => {
     it("shows tooltips for non-table ports", async () => {
       const { wrapper, mockedStores } = doMount({
         props: {
-          port: { ...defaultProps.port, typeId: "flowVariable" },
+          port: {
+            ...defaultProps.port,
+            typeId: PORT_TYPE_IDS.FlowVariablePortObject,
+          },
         },
       });
       wrapper.trigger("mouseenter");
@@ -675,7 +674,7 @@ describe("NodePort", () => {
           await wrapper.setProps({
             port: {
               ...defaultProps.port,
-              typeId: "table",
+              typeId: PORT_TYPE_IDS.BufferedDataTable,
             },
           });
 
@@ -700,7 +699,7 @@ describe("NodePort", () => {
               validPortGroups: {
                 default: {
                   canAddOutPort: true,
-                  supportedPortTypeIds: ["table"],
+                  supportedPortTypeIds: [PORT_TYPE_IDS.BufferedDataTable],
                 },
               },
             },
@@ -717,7 +716,10 @@ describe("NodePort", () => {
             "My Port Group": {
               canAddInPort: false,
               canAddOutPort: true,
-              supportedPortTypeIds: ["generic", "table"],
+              supportedPortTypeIds: [
+                PORT_TYPE_IDS.PortObject,
+                PORT_TYPE_IDS.BufferedDataTable,
+              ],
             },
           };
           const targetPort = { isPlaceHolderPort: true };
@@ -726,7 +728,7 @@ describe("NodePort", () => {
             props: {
               port: {
                 ...defaultProps.port,
-                typeId: "table",
+                typeId: PORT_TYPE_IDS.BufferedDataTable,
               },
             },
           });
@@ -753,7 +755,7 @@ describe("NodePort", () => {
               validPortGroups: {
                 "My Port Group": {
                   canAddOutPort: true,
-                  supportedPortTypeIds: ["table"],
+                  supportedPortTypeIds: [PORT_TYPE_IDS.BufferedDataTable],
                 },
               },
             },
@@ -770,12 +772,18 @@ describe("NodePort", () => {
             "My Port Group": {
               canAddInPort: true,
               canAddOutPort: false,
-              supportedPortTypeIds: ["specific", "generic"],
+              supportedPortTypeIds: [
+                PORT_TYPE_IDS.DatabaseConnectionPortObject,
+                PORT_TYPE_IDS.PortObject,
+              ],
             },
             "Second Port Group": {
               canAddInPort: true,
               canAddOutPort: false,
-              supportedPortTypeIds: ["specific", "other"],
+              supportedPortTypeIds: [
+                PORT_TYPE_IDS.DatabaseConnectionPortObject,
+                "org.some.otherPorType",
+              ],
             },
           };
           const targetPort = { isPlaceHolderPort: true };
@@ -785,7 +793,7 @@ describe("NodePort", () => {
               direction: "out",
               port: {
                 ...defaultProps.port,
-                typeId: "flowVariable",
+                typeId: PORT_TYPE_IDS.DatabasePortObject,
               },
             },
           });
@@ -812,11 +820,16 @@ describe("NodePort", () => {
               validPortGroups: {
                 "My Port Group": {
                   canAddInPort: true,
-                  supportedPortTypeIds: ["specific", "generic"],
+                  supportedPortTypeIds: [
+                    PORT_TYPE_IDS.DatabaseConnectionPortObject,
+                    PORT_TYPE_IDS.PortObject,
+                  ],
                 },
                 "Second Port Group": {
                   canAddInPort: true,
-                  supportedPortTypeIds: ["specific"], // other is missing as it's not compatible!
+                  supportedPortTypeIds: [
+                    PORT_TYPE_IDS.DatabaseConnectionPortObject,
+                  ], // org.some.otherPorType is missing as it's not compatible!
                 },
               },
             },
@@ -834,15 +847,24 @@ describe("NodePort", () => {
         it.each([
           [
             "from TABLE to GENERIC",
-            { sourceTypeId: "table", targetTypeId: "generic" },
+            {
+              sourceTypeId: PORT_TYPE_IDS.BufferedDataTable,
+              targetTypeId: PORT_TYPE_IDS.PortObject,
+            },
           ],
           [
             "from GENERIC to TABLE",
-            { sourceTypeId: "generic", targetTypeId: "table" },
+            {
+              sourceTypeId: PORT_TYPE_IDS.PortObject,
+              targetTypeId: PORT_TYPE_IDS.BufferedDataTable,
+            },
           ],
           [
             "different types",
-            { sourceTypeId: "other", targetTypeId: "flowVariable" },
+            {
+              sourceTypeId: "org.some.otherPorType",
+              targetTypeId: PORT_TYPE_IDS.FlowVariablePortObject,
+            },
           ],
         ])("cannot connect %s", async (_, { sourceTypeId, targetTypeId }) => {
           const targetPort = {
@@ -870,11 +892,17 @@ describe("NodePort", () => {
         it.each([
           [
             "generic can connect to any type (except table)",
-            { sourceTypeId: "other", targetTypeId: "generic" },
+            {
+              sourceTypeId: "org.some.otherPorType",
+              targetTypeId: PORT_TYPE_IDS.PortObject,
+            },
           ],
           [
             "any type can connect to generic (except table)",
-            { sourceTypeId: "generic", targetTypeId: "other" },
+            {
+              sourceTypeId: PORT_TYPE_IDS.PortObject,
+              targetTypeId: "org.some.otherPorType",
+            },
           ],
         ])("%s", async (_, { sourceTypeId, targetTypeId }) => {
           const targetPort = {
@@ -904,10 +932,15 @@ describe("NodePort", () => {
         it("check compatibleTypes when provided", async () => {
           const targetPort = {
             ...defaultProps.port,
-            typeId: "specific",
+            typeId: PORT_TYPE_IDS.DatabaseConnectionPortObject,
           };
           const { wrapper } = doMount({
-            props: { port: { ...defaultProps.port, typeId: "flowVariable" } },
+            props: {
+              port: {
+                ...defaultProps.port,
+                typeId: PORT_TYPE_IDS.DatabasePortObject,
+              },
+            },
           });
           await startDragging({ wrapper });
 
@@ -955,7 +988,7 @@ describe("NodePort", () => {
         it("cannot snap to a port with an existing and non-deletable connection", async () => {
           const port = {
             ...defaultProps.port,
-            typeId: "other",
+            typeId: "org.some.otherPorType",
             connectedVia: ["mock:connection"],
           };
 
@@ -1158,7 +1191,10 @@ describe("NodePort", () => {
           const { wrapper } = doMount({
             props: {
               direction: "out",
-              port: { ...defaultProps.port, typeId: "flowVariable" },
+              port: {
+                ...defaultProps.port,
+                typeId: PORT_TYPE_IDS.FlowVariablePortObject,
+              },
             },
           });
           await startDragging({ wrapper });

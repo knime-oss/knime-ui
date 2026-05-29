@@ -1,116 +1,139 @@
-<script>
+<script setup lang="ts">
+import { computed, nextTick, onMounted, onUpdated, useTemplateRef } from "vue";
+import { storeToRefs } from "pinia";
+
 import { TabBar } from "@knime/components";
 import FlowVarTabIcon from "@knime/styles/img/icons/expose-flow-variables.svg";
 import Eye from "@knime/styles/img/icons/eye.svg";
 
-import portIcon from "@/components/common/PortIconRenderer";
+import type { KnimeNode } from "@/api/custom-types";
 import { useCompositeViewActions } from "@/components/uiExtensions/compositeView/useCompositeViewActions";
 import { workflowDomain } from "@/lib/workflow-domain";
-
-export const portIconSize = 9;
-
-const portToPortTab = (port) => ({
-  value: String(port.index),
-  icon: portIcon(port, portIconSize),
-  label: `${port.index}: ${port.name}`,
-});
+import type { FullPortType } from "@/lib/workflow-domain";
+import { useApplicationStore } from "@/store/application/application";
+import { portIconRenderer } from "../common/portIconRenderer";
 
 /**
  * Tab Bar that displays output ports of a given node.
- * Can be used like a form element
  * */
-export default {
-  components: {
-    TabBar,
-  },
-  props: {
-    /**
-     * Node as given in a workflow store
-     */
-    node: {
-      type: Object,
-      default: () => ({}),
-    },
-    modelValue: {
-      type: String,
-      default: null,
-    },
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-    hasViewTab: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  emits: ["update:modelValue"],
-  computed: {
-    possibleTabValues() {
-      if (!this.node || !this.node.outPorts.length) {
-        return [];
-      }
 
-      const { outPorts } = this.node;
-
-      const isMetanode = workflowDomain.node.isMetaNode(this.node);
-      const ports = (
-        isMetanode
-          ? // Metanodes don't have Mickey Mouse ears, so all ports are actual output ports.
-            outPorts
-          : // For normal nodes, the 0th port is the hidden flow variable port, so we remove it for now
-            // and later reposition it to the end
-            outPorts.slice(1)
-      ).map(portToPortTab);
-
-      return (
-        []
-          .concat(
-            this.hasViewTab
-              ? {
-                  value: "view",
-                  label: "View",
-                  icon: Eye,
-                  ...useCompositeViewActions(this.node),
-                }
-              : null,
-          )
-          // all ports go before the flow variables
-          .concat(ports)
-          // add the flow variables but skip for metanodes which don't have any
-          .concat(
-            isMetanode
-              ? null
-              : { value: "0", label: "Flow Variables", icon: FlowVarTabIcon },
-          )
-          .filter(Boolean)
-      );
-    },
-  },
-  mounted() {
-    this.$nextTick(() => {
-      this.applyShortcutAllowlist();
-    });
-  },
-  updated() {
-    this.$nextTick(() => {
-      this.applyShortcutAllowlist();
-    });
-  },
-  methods: {
-    applyShortcutAllowlist() {
-      if (!this.$refs.TabBar?.$el) {
-        return;
-      }
-      this.$refs.TabBar.$el
-        .querySelectorAll("input")
-        .forEach((inputElement) => {
-          inputElement.dataset.allowShortcuts =
-            "activateOutputPort,detachOutputPort";
-        });
-    },
-  },
+type Props = {
+  node: KnimeNode;
+  modelValue?: string;
+  disabled?: boolean;
+  hasViewTab?: boolean;
 };
+
+const props = withDefaults(defineProps<Props>(), {
+  modelValue: undefined,
+  disabled: false,
+  hasViewTab: false,
+});
+
+defineEmits(["update:modelValue"]);
+
+const applicationStore = useApplicationStore();
+const { availablePortTypes } = storeToRefs(applicationStore);
+
+const portToPortTab = (port: {
+  index: number;
+  name: string;
+  type: FullPortType["type"];
+  typeId: string;
+  color?: string;
+  optional?: boolean;
+}) => ({
+  value: String(port.index),
+  icon: portIconRenderer({
+    type: port.type,
+    filled: !port.optional,
+    color: port.color,
+  }),
+  label: `${port.index}: ${port.name}`,
+});
+
+const possibleTabValues = computed(() => {
+  if (!props.node || !props.node.outPorts.length) {
+    return [];
+  }
+
+  const { outPorts } = props.node;
+
+  const isMetanode = workflowDomain.node.isMetaNode(props.node);
+
+  const ports = (
+    isMetanode
+      ? // Metanodes don't have Mickey Mouse ears, so all ports are actual output ports.
+        outPorts
+      : // For normal nodes, the 0th port is the hidden flow variable port, so we remove it for now
+        // and later reposition it to the end
+        outPorts.slice(1)
+  ).map((port) => {
+    const fullPortType = workflowDomain.port.typeIdToFullPortType(
+      availablePortTypes.value,
+      port.typeId,
+    );
+
+    return portToPortTab({
+      index: port.index,
+      name: port.name ?? "",
+      type: fullPortType.type,
+      typeId: port.typeId,
+      optional: port.optional,
+      color: fullPortType.color,
+    });
+  });
+
+  const baseValues: Array<{
+    value: string;
+    label: string;
+    // eslint-disable-next-line
+    icon: any;
+    // eslint-disable-next-line
+    extraComponent?: any;
+    // eslint-disable-next-line
+    extraComponentProps?: any;
+  }> = [];
+
+  // view tab always comes first
+  if (props.hasViewTab) {
+    baseValues.push({
+      value: "view",
+      label: "View",
+      icon: Eye,
+      ...useCompositeViewActions(props.node),
+    });
+  }
+
+  // all ports go before the flow variables
+  baseValues.push(...ports);
+
+  // add the flow variables but skip for metanodes which don't have any
+  if (!isMetanode) {
+    baseValues.push({
+      value: "0",
+      label: "Flow Variables",
+      icon: FlowVarTabIcon,
+    });
+  }
+
+  return baseValues;
+});
+
+const tabBar = useTemplateRef("TabBar");
+
+const applyShortcutAllowlist = () => {
+  tabBar.value?.$el?.querySelectorAll("input").forEach((inputElement) => {
+    inputElement.dataset.allowShortcuts = "activateOutputPort,detachOutputPort";
+  });
+};
+
+onMounted(() => {
+  nextTick(applyShortcutAllowlist);
+});
+onUpdated(() => {
+  nextTick(applyShortcutAllowlist);
+});
 </script>
 
 <template>
@@ -146,10 +169,9 @@ export default {
   }
 }
 
-:deep(svg),
-:deep(svg *) {
+/* WAC's TabBar overrides the sizes of SVGs which affects the icon */
+:deep(svg) {
   width: 14px;
-  pointer-events: none !important;
 }
 
 /* Flow variable icon */

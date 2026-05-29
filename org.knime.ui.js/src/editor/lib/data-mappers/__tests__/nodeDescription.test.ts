@@ -2,143 +2,55 @@ import { describe, expect, it } from "vitest";
 
 import {
   createAvailablePortTypes,
-  createNativeNodeDescription,
+  createNodeDescriptionOptions,
+  createNodePortDescription,
 } from "@/test/factories";
 import { nodeDescription } from "../nodeDescription";
 
-describe("nodeDescription data mapper", () => {
-  it("adds port information to the NativeNode description", () => {
-    const availablePortTypes = createAvailablePortTypes();
-    const data = createNativeNodeDescription();
-    const result =
-      nodeDescription.toNativeNodeDescriptionWithExtendedPorts(
-        availablePortTypes,
-      )(data);
+describe("nodeDescription data mappers", () => {
+  describe("portDescriptionToUi", () => {
+    it("maps NodePortDescription to PortTemplate", () => {
+      const availablePortTypes = createAvailablePortTypes();
+      const data = createNodePortDescription();
 
-    expect(result).toStrictEqual({
-      description: "This is a node.",
-      dynInPorts: [
-        {
-          groupDescription: "No description available",
-          groupName: "inGroupName",
-          types: [
-            {
-              color: "#000000",
-              description: "No description available",
-              kind: "table",
-              name: "Table",
-              type: "table",
-              typeId: "org.knime.core.node.BufferedDataTable",
-              typeName: "Table",
-              views: {
-                descriptorMapping: {
-                  configured: [0, 2],
-                  executed: [1, 2],
-                },
-                descriptors: [
-                  {
-                    isSpecView: true,
-                    label: "Table",
-                  },
-                  {
-                    label: "Table",
-                  },
-                  {
-                    label: "Statistics",
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      ],
-      dynOutPorts: [
-        {
-          groupDescription: "This is the description",
-          groupName: "outGroupName",
-          types: [
-            {
-              color: "#000000",
-              description: "No description available",
-              kind: "table",
-              name: "Table",
-              type: "table",
-              typeId: "org.knime.core.node.BufferedDataTable",
-              typeName: "Table",
-              views: {
-                descriptorMapping: {
-                  configured: [0, 2],
-                  executed: [1, 2],
-                },
-                descriptors: [
-                  {
-                    isSpecView: true,
-                    label: "Table",
-                  },
-                  {
-                    label: "Table",
-                  },
-                  {
-                    label: "Statistics",
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      ],
-      dynamicInPortGroupDescriptions: [
-        {
-          identifier: "inGroupName",
-          name: "table",
-          supportedPortTypes: [
-            {
-              typeId: "org.knime.core.node.BufferedDataTable",
-            },
-          ],
-        },
-      ],
-      dynamicOutPortGroupDescriptions: [
-        {
-          description: "This is the description",
-          identifier: "outGroupName",
-          name: "table",
-          supportedPortTypes: [
-            {
-              typeId: "org.knime.core.node.BufferedDataTable",
-            },
-          ],
-        },
-      ],
-      inPorts: [
-        {
-          color: "#000000",
-          description: "No description available",
-          kind: "table",
-          name: "Table",
-          type: "table",
-          typeId: "org.knime.core.node.BufferedDataTable",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
-            },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
-              },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
+      const result = nodeDescription.portDescriptionToUi(
+        availablePortTypes,
+        data,
+      );
+
+      expect(result).toStrictEqual({
+        color: "#FF4B4B",
+        description: "This is a node.",
+        id: "org.knime.core.node.port.flowvariable.FlowVariablePortObject",
+        name: "Flow Variable",
+        optional: false,
+        type: "flowVariable",
+        typeDisplayName: "Node type name",
+      });
+    });
+  });
+
+  describe("descriptionOptionsSectionToUi", () => {
+    it("maps NodeDialogOptionGroup to NodeDescriptionOptions", () => {
+      const data = createNodeDescriptionOptions();
+
+      const result = nodeDescription.descriptionOptionsSectionToUi(data);
+
+      expect(result).toStrictEqual({
+        fields: [
+          {
+            description: "Field description",
+            name: "Field name",
           },
-        },
-      ],
-      outPorts: [],
+          {
+            description: "Optional field description",
+            name: "Optional field name",
+            optional: true,
+          },
+        ],
+        sectionDescription: "Section description",
+        sectionName: "Section name",
+      });
     });
   });
 });

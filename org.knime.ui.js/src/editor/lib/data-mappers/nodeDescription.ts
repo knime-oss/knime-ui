@@ -1,11 +1,17 @@
+import type {
+  NodeDescriptionOptions,
+  PortTemplate,
+} from "@knime/product-features/nodes";
+
 import type { AvailablePortTypes } from "@/api/custom-types";
 import type {
-  DynamicPortGroupDescription,
   NativeNodeDescription,
+  NodeDialogOptionGroup,
+  NodePortDescription,
 } from "@/api/gateway-api/generated-api";
+import { workflowDomain } from "@/lib/workflow-domain";
 
 import type { ExtendedPortType } from "./common";
-import { ports } from "./ports";
 
 export type PortGroupDescription = {
   groupName: string;
@@ -13,34 +19,35 @@ export type PortGroupDescription = {
   types: Array<ExtendedPortType & { typeName: string }>;
 };
 
-/**
- * Processes a dynamic port group description so it can be rendered.
- * @param availablePortTypes Dictionary of all available port types and their information
- * @returns A function that maps the raw port group description as it was received to the format needed to
- * to render it.
- */
-const toPortGroupDescriptionWithExtendedPorts =
-  (availablePortTypes: AvailablePortTypes) =>
-  (portGroupDescription: DynamicPortGroupDescription): PortGroupDescription => {
-    const {
-      identifier,
-      description = "No description available",
-      supportedPortTypes = [],
-    } = portGroupDescription;
+const portDescriptionToUi = (
+  availablePortTypes: AvailablePortTypes,
+  port: NodePortDescription,
+): PortTemplate => {
+  const fullPortType = workflowDomain.port.typeIdToFullPortType(
+    availablePortTypes,
+    port.typeId,
+  );
 
-    const types: PortGroupDescription["types"] = supportedPortTypes
-      .map(ports.toExtendedPortObject(availablePortTypes))
-      .map((fullPortType) => ({
-        ...fullPortType,
-        typeName: fullPortType.name,
-      }));
-
-    return {
-      groupName: identifier,
-      groupDescription: description,
-      types,
-    };
+  return {
+    id: port.typeId,
+    name: fullPortType.name,
+    type: fullPortType.type,
+    typeDisplayName: port.typeName ?? fullPortType.name,
+    color: fullPortType.color,
+    description: port.description ?? "",
+    optional: port.optional,
   };
+};
+
+const descriptionOptionsSectionToUi = (
+  section: NodeDialogOptionGroup,
+): NodeDescriptionOptions => {
+  return {
+    sectionName: section.sectionName ?? "Options",
+    sectionDescription: section.sectionDescription,
+    fields: section.fields ?? [],
+  };
+};
 
 export type NativeNodeDescriptionWithExtendedPorts = NativeNodeDescription & {
   inPorts: ExtendedPortType[];
@@ -49,32 +56,7 @@ export type NativeNodeDescriptionWithExtendedPorts = NativeNodeDescription & {
   dynOutPorts: PortGroupDescription[];
 };
 
-/**
- * Maps a node object and adds to every of its ports all the properties of the PortObject schema from the API
- * @param availablePortTypes Dictionary of all available port types and their information
- * @returns mapping function that takes a node to which all the port information will be added
- */
-const toNativeNodeDescriptionWithExtendedPorts =
-  (availablePortTypes: AvailablePortTypes) =>
-  (node: NativeNodeDescription): NativeNodeDescriptionWithExtendedPorts => {
-    const {
-      inPorts = [],
-      outPorts = [],
-      dynamicInPortGroupDescriptions = [],
-      dynamicOutPortGroupDescriptions = [],
-    } = node;
-
-    return {
-      ...node,
-      inPorts: inPorts.map(ports.toExtendedPortObject(availablePortTypes)),
-      outPorts: outPorts.map(ports.toExtendedPortObject(availablePortTypes)),
-      dynInPorts: dynamicInPortGroupDescriptions.map(
-        toPortGroupDescriptionWithExtendedPorts(availablePortTypes),
-      ),
-      dynOutPorts: dynamicOutPortGroupDescriptions.map(
-        toPortGroupDescriptionWithExtendedPorts(availablePortTypes),
-      ),
-    };
-  };
-
-export const nodeDescription = { toNativeNodeDescriptionWithExtendedPorts };
+export const nodeDescription = {
+  portDescriptionToUi,
+  descriptionOptionsSectionToUi,
+};

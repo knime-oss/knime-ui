@@ -14,5 +14,4 @@
 export * from "./ports";
 export * from "./nodeTemplate";
 export * from "./nodeDescription";
-export * from "./componentDescription";
-export * from "./common";
+export * from "./componentSearch";

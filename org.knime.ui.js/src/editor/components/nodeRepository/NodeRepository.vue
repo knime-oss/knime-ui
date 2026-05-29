@@ -180,10 +180,7 @@ const handleNavReachedTop = (event: NavReachedEvent) => {
 
       <Transition v-if="activeDescription" name="extension-panel">
         <ComponentTemplateDescription
-          :name="activeDescription.name"
-          :description="activeDescription.description"
-          :in-ports="activeDescription.inPorts"
-          :out-ports="activeDescription.outPorts"
+          :component-node-template-preview="activeDescription"
           @close="panelStore.closeExtensionPanel"
         />
       </Transition>

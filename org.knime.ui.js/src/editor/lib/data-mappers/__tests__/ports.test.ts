@@ -5,6 +5,7 @@ import {
   NodeState,
   PortType,
 } from "@/api/gateway-api/generated-api";
+import { workflowDomain } from "@/lib/workflow-domain";
 import {
   PORT_TYPE_IDS,
   createAvailablePortTypes,
@@ -23,86 +24,6 @@ describe("ports data mapper", () => {
       kind: PortType.KindEnum.Other,
       name: "My special port type",
     },
-  });
-
-  describe("toExtendedPortObject", () => {
-    it("maps to extended port from a single typeId string", () => {
-      const typeId = PORT_TYPE_IDS.BufferedDataTable;
-
-      const result = ports.toExtendedPortObject(availablePortTypes)(typeId);
-      expect(result).toStrictEqual({
-        color: "#000000",
-        description: "No description available",
-        kind: "table",
-        name: "Table",
-        type: "table",
-        typeId: "org.knime.core.node.BufferedDataTable",
-        views: {
-          descriptorMapping: {
-            configured: [0, 2],
-            executed: [1, 2],
-          },
-          descriptors: [
-            { isSpecView: true, label: "Table" },
-            { label: "Table" },
-            { label: "Statistics" },
-          ],
-        },
-      });
-    });
-
-    it("maps to extended port from an object containint a typeId string property", () => {
-      const typeId = PORT_TYPE_IDS.BufferedDataTable;
-
-      const result = ports.toExtendedPortObject(availablePortTypes)({ typeId });
-      expect(result).toStrictEqual({
-        color: "#000000",
-        description: "No description available",
-        kind: "table",
-        name: "Table",
-        type: "table",
-        typeId: "org.knime.core.node.BufferedDataTable",
-        views: {
-          descriptorMapping: {
-            configured: [0, 2],
-            executed: [1, 2],
-          },
-          descriptors: [
-            { isSpecView: true, label: "Table" },
-            { label: "Table" },
-            { label: "Statistics" },
-          ],
-        },
-      });
-    });
-
-    it("can exclude the `type` property", () => {
-      const typeId = PORT_TYPE_IDS.BufferedDataTable;
-
-      const result = ports.toExtendedPortObject(
-        availablePortTypes,
-        false,
-      )({ typeId });
-
-      expect(result).toStrictEqual({
-        color: "#000000",
-        description: "No description available",
-        kind: "table",
-        name: "Table",
-        typeId: "org.knime.core.node.BufferedDataTable",
-        views: {
-          descriptorMapping: {
-            configured: [0, 2],
-            executed: [1, 2],
-          },
-          descriptors: [
-            { isSpecView: true, label: "Table" },
-            { label: "Table" },
-            { label: "Statistics" },
-          ],
-        },
-      });
-    });
   });
 
   describe("toRenderablePortViewState", () => {
@@ -164,12 +85,14 @@ describe("ports data mapper", () => {
         outPorts: [port1, port2],
       });
 
-      const { views: portViews1 } = ports.toExtendedPortObject(
+      const { views: portViews1 } = workflowDomain.port.typeIdToFullPortType(
         availablePortTypes,
-      )(port1.typeId);
-      const { views: portViews2 } = ports.toExtendedPortObject(
+        port1.typeId,
+      );
+      const { views: portViews2 } = workflowDomain.port.typeIdToFullPortType(
         availablePortTypes,
-      )(port2.typeId);
+        port2.typeId,
+      );
 
       const result1 = ports.toRenderablePortViewState(
         portViews1!,
@@ -198,9 +121,10 @@ describe("ports data mapper", () => {
         outPorts: [port1],
       });
 
-      const { views: portViews } = ports.toExtendedPortObject(
+      const { views: portViews } = workflowDomain.port.typeIdToFullPortType(
         availablePortTypes,
-      )(PORT_TYPE_IDS.BufferedDataTable);
+        PORT_TYPE_IDS.BufferedDataTable,
+      );
 
       const result1 = ports.toRenderablePortViewState(
         portViews!,

@@ -1,11 +1,11 @@
 import type {
-  ComponentNodeTemplateWithExtendedPorts,
+  ComponentNodeTemplatePreview,
   NodeTemplateWithExtendedPorts,
 } from "@/lib/data-mappers";
 
 export type ListItem =
   | NodeTemplateWithExtendedPorts
-  | ComponentNodeTemplateWithExtendedPorts;
+  | ComponentNodeTemplatePreview;
 
 export const navigationKeys = [
   "ArrowUp",

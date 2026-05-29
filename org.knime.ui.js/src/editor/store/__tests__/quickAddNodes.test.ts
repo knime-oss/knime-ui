@@ -2,8 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { API } from "@api";
 import { createTestingPinia } from "@pinia/testing";
 
+import { PortType } from "@/api/gateway-api/generated-api";
+import { nodeTemplate } from "@/lib/data-mappers";
 import { useQuickAddNodesStore } from "@/store/quickAddNodes";
-import { deepMocked, withPorts } from "@/test/utils";
+import { createAvailablePortTypes } from "@/test/factories";
+import { deepMocked } from "@/test/utils";
 import { useApplicationStore } from "../application/application";
 import { useWorkflowStore } from "../workflow/workflow";
 
@@ -32,20 +35,22 @@ const mockedAPI = deepMocked(API);
 
 describe("Quick add node store", () => {
   const createStore = () => {
-    const availablePortTypes = {
+    const availablePortTypes = createAvailablePortTypes({
       "org.knime.core.node.BufferedDataTable": {
-        kind: "table",
-        color: "green",
+        kind: PortType.KindEnum.Table,
+        name: "",
       },
       "org.some.otherPorType": {
-        kind: "other",
+        kind: PortType.KindEnum.Other,
         color: "blue",
+        name: "",
       },
       "org.knime.ext.h2o.ports.H2OFramePortObject": {
-        kind: "other",
+        kind: PortType.KindEnum.Other,
         color: "red",
+        name: "",
       },
-    };
+    });
     // search is part of the node repo API
     mockedAPI.noderepository.getNodeRecommendations.mockReturnValue(
       getNodeRecommendationsResponse,
@@ -56,7 +61,6 @@ describe("Quick add node store", () => {
       createSpy: vi.fn,
     });
 
-    // @ts-expect-error
     useApplicationStore(testingPinia).setAvailablePortTypes(availablePortTypes);
     useWorkflowStore(testingPinia).activeWorkflow = {
       projectId: "proj1",
@@ -78,19 +82,31 @@ describe("Quick add node store", () => {
 
   describe("actions", () => {
     it("getNodeRecommendations", async () => {
-      const { quickAddNodes, availablePortTypes } = createStore();
+      const { quickAddNodes } = createStore();
       expect(quickAddNodes.recommendedNodes).toStrictEqual([]);
+      const mapperSpy = vi.spyOn(
+        nodeTemplate,
+        "toNodeTemplateWithExtendedPorts",
+      );
 
       await quickAddNodes.getNodeRecommendations({
         nodeId: "someId",
         portIdx: 0,
       });
 
-      const responseWithPorts = withPorts(
-        getNodeRecommendationsResponse,
-        availablePortTypes,
-      );
-      expect(quickAddNodes.recommendedNodes).toStrictEqual(responseWithPorts);
+      expect(
+        mockedAPI.noderepository.getNodeRecommendations,
+      ).toHaveBeenCalledWith({
+        fullTemplateInfo: true,
+        nodeId: "someId",
+        nodeRelation: undefined,
+        nodesLimit: 12,
+        portIdx: 0,
+        projectId: "proj1",
+        workflowId: "wfId",
+      });
+
+      expect(mapperSpy).toHaveBeenCalled();
     });
   });
 });

@@ -13,8 +13,8 @@ import {
   type NodePort,
   type XY,
 } from "@/api/gateway-api/generated-api";
-import portIcon from "@/components/common/PortIconRenderer";
-import { type ExtendedPortType, ports } from "@/lib/data-mappers";
+import { portIconRenderer } from "@/components/common/portIconRenderer";
+import { type NodeTemplateExtendedPort, ports } from "@/lib/data-mappers";
 import { menuGroupsBuilder } from "@/lib/menu-groups-builder";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { useShortcuts } from "@/services/shortcuts";
@@ -25,7 +25,6 @@ import { useSelectionStore } from "@/store/selection";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
 import { useExecutionStore } from "@/store/workflow/execution";
 import { useWorkflowStore } from "@/store/workflow/workflow";
-import * as $shapes from "@/style/shapes";
 import { getFloatingMenuComponent } from "../getFloatingMenuComponent";
 
 type ShortcutItem = { name: ShortcutName; isVisible: boolean };
@@ -55,16 +54,28 @@ const defaultFlowVariableIcon = () =>
 
 const buildPortViewIcon = (
   node: KnimeNode,
-  port: ExtendedPortType,
+  port: NodeTemplateExtendedPort & { optional?: boolean },
   portIndex: number,
 ) => {
   if (workflowDomain.node.isMetaNode(node)) {
-    return markRaw(portIcon(port, $shapes.portSize));
+    return markRaw(
+      portIconRenderer({
+        type: port.kind,
+        color: port.color,
+        filled: !port.optional,
+      }),
+    );
   }
 
   return portIndex === 0
     ? markRaw(defaultFlowVariableIcon())
-    : markRaw(portIcon(port, $shapes.portSize));
+    : markRaw(
+        portIconRenderer({
+          type: port.kind,
+          color: port.color,
+          filled: !port.optional,
+        }),
+      );
 };
 
 /**
@@ -110,9 +121,14 @@ const portViews = (): MenuItem[] => {
   }
 
   const nodeId = node.id;
-  const allOutPorts = node.outPorts.map((port: NodePort) =>
-    ports.toExtendedPortObject(availablePortTypes.value)(port),
-  );
+  const allOutPorts = node.outPorts.map((port: NodePort) => {
+    const fullPort = workflowDomain.port.typeIdToFullPortType(
+      availablePortTypes.value,
+      port.typeId,
+    );
+
+    return { ...fullPort, optional: port.optional };
+  });
 
   return allOutPorts.flatMap((port, portIndex) => {
     // TODO: NXT-2024 show port views at configure time
@@ -124,7 +140,13 @@ const portViews = (): MenuItem[] => {
       return [
         {
           text: buildPortNameAndIndex(port.name, portIndex),
-          icon: markRaw(portIcon(port, $shapes.portSize)),
+          icon: markRaw(
+            portIconRenderer({
+              type: port.kind,
+              color: port.color,
+              filled: !port.optional,
+            }),
+          ),
           sectionHeadline: true,
           separator: true,
         },

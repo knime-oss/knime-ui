@@ -3,7 +3,7 @@ import { useTemplateRef } from "vue";
 import { storeToRefs } from "pinia";
 
 import { type NavReachedEvent, NodeTemplate } from "@/components/nodeTemplates";
-import type { ComponentNodeTemplateWithExtendedPorts } from "@/lib/data-mappers";
+import type { ComponentNodeTemplatePreview } from "@/lib/data-mappers";
 import { useAnalytics } from "@/services/analytics";
 import { useSidebarComponentSearchStore } from "@/store/componentSearch";
 import { usePanelStore } from "@/store/panel";
@@ -26,9 +26,7 @@ const componentSearchResultsRef = useTemplateRef("componentSearchResultsRef");
 const focusFirst = () => componentSearchResultsRef.value?.focusFirst();
 defineExpose({ focusFirst });
 
-const onShowComponentDetails = (
-  node: ComponentNodeTemplateWithExtendedPorts,
-) => {
+const onShowComponentDetails = (node: ComponentNodeTemplatePreview) => {
   const isDescriptionActive =
     componentSearchStore.activeDescription?.id === node.id;
 
@@ -43,7 +41,7 @@ const onShowComponentDetails = (
 
 const trackComponentInsertion = (
   action: "dblclick" | "enter" | "dragdrop",
-  data: { template: ComponentNodeTemplateWithExtendedPorts },
+  data: { template: ComponentNodeTemplatePreview },
 ) => {
   const payload = {
     nodeType: "component" as const,
@@ -75,7 +73,7 @@ const trackComponentInsertion = (
         v-bind="slotProps"
         @toggle-details="
           onShowComponentDetails(
-            slotProps.nodeTemplate as ComponentNodeTemplateWithExtendedPorts,
+            slotProps.nodeTemplate as ComponentNodeTemplatePreview,
           )
         "
         @dbl-click-insert-component="

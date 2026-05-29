@@ -4,10 +4,48 @@ import type { ComponentNodeDescription } from "@/api/custom-types";
 import {
   EditableMetadata,
   type NativeNodeDescription,
+  type NodeDialogOptionGroup,
+  type NodePortDescription,
   TypedText,
 } from "@/api/gateway-api/generated-api";
 
 import { PORT_TYPE_IDS } from "./common";
+
+export const createNodePortDescription = (
+  data?: Partial<NodePortDescription>,
+): NodePortDescription => {
+  const base: NodePortDescription = {
+    typeId: PORT_TYPE_IDS.FlowVariablePortObject,
+    typeName: "Node type name",
+    name: "Node name",
+    description: "This is a node.",
+    optional: false,
+  };
+
+  return merge(base, data ?? {});
+};
+
+export const createNodeDescriptionOptions = (
+  data?: Partial<NodeDialogOptionGroup>,
+): NodeDialogOptionGroup => {
+  const base: NodeDialogOptionGroup = {
+    sectionName: "Section name",
+    sectionDescription: "Section description",
+    fields: [
+      {
+        name: "Field name",
+        description: "Field description",
+      },
+      {
+        name: "Optional field name",
+        description: "Optional field description",
+        optional: true,
+      },
+    ],
+  };
+
+  return merge(base, data ?? {});
+};
 
 export const createNativeNodeDescription = (
   data?: Partial<NativeNodeDescription>,

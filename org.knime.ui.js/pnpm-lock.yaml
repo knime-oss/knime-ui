@@ -56,6 +56,9 @@ importers:
       '@knime/knime-ui-table':
         specifier: 0.8.2
         version: 0.8.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
+      '@knime/product-features':
+        specifier: ^0.2.0
+        version: 0.2.0(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
       '@knime/rich-text-editor':
         specifier: ^1.8.23
         version: 1.8.23(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
@@ -1409,6 +1412,13 @@ packages:
       '@vueuse/core': ~13.8.0
       vue: ~3.5.0
 
+  '@knime/kds-components@0.29.2':
+    resolution: {integrity: sha512-O6pwyrFwWosx+TN+KPGK6Gs6pD6krrximW7e8NZx7Sbn5rukcpJniHOhZJkuVFyL+o2VhxOM5X0BuhR8IS5gkw==}
+    engines: {node: 24.10.0, npm: please-use-pnpm}
+    peerDependencies:
+      '@vueuse/core': ~13.8.0
+      vue: ~3.5.0
+
   '@knime/kds-components@0.5.2':
     resolution: {integrity: sha512-rQ+hSmvhj9GiFBx0myILWGnFO0eLV+KdquGlp+nogobhZsgfi4HAf1gGKz9lFfA6El/ZJanKE7VHbmF3et6RHg==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
@@ -1418,6 +1428,10 @@ packages:
 
   '@knime/kds-styles@0.28.5':
     resolution: {integrity: sha512-KLmvdQzs0Rrw9UWw3hdi/9EMMUaOZWJsft+6KcZgbOwrgO6uGdlXrvr33BkCq5fIe4hAzXuO4Ba2+mJygnA1Cg==}
+    engines: {node: 24.10.0, npm: please-use-pnpm}
+
+  '@knime/kds-styles@0.29.2':
+    resolution: {integrity: sha512-WQEZDu9RoKQbPRh+dUU9Z8AxR5XM7nnm4K9MVbQC/8uBh9UQon/D2Mc4cYOGT66XhBnweUdXimyHxxbIRw5OOw==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
 
   '@knime/kds-styles@0.5.2':
@@ -1435,6 +1449,13 @@ packages:
     hasBin: true
     peerDependencies:
       consola: 3.x
+
+  '@knime/product-features@0.2.0':
+    resolution: {integrity: sha512-dyeY++B+gK7vBV189vNVlmkTdXQhGy9rBSnZPJdqNtIwvM6tHhxGYuX6R9MUf6qyn8/7XDxR0Ox3HBDFb0AQwA==}
+    engines: {node: 24.10.0, npm: please-use-pnpm}
+    peerDependencies:
+      '@vueuse/core': ~13.8.0
+      vue: ~3.5.0
 
   '@knime/rich-text-editor@1.8.23':
     resolution: {integrity: sha512-WGRmI6le/S542WMiHF06JDp4rUQiINArFqMtHs/joIKlzCDIcrjQ4rDdoMwYV5Kih84jvvvRLmQGULOBrhMBjg==}
@@ -3133,6 +3154,9 @@ packages:
   es-toolkit@1.45.1:
     resolution: {integrity: sha512-/jhoOj/Fx+A+IIyDNOvO3TItGmlMKhtX8ISAHKE90c4b/k1tqaqEZ+uUqfpU8DMnW5cgNJv606zS55jGvza0Xw==}
 
+  es-toolkit@1.47.0:
+    resolution: {integrity: sha512-n1GuoD0WEQZMBk5tttoZSqwgyLx01oqa5XsBmCHwPyNe1S9jPBEmtR2pSgp2kJuWE3ciFZ6yRHmY4pM4C3OOkw==}
+
   esbuild@0.27.2:
     resolution: {integrity: sha512-HyNQImnsOC7X9PMNaCIeAm4ISCQXs5a5YasTXVliKv4uuBo1dKrG0A+uQS8M5eXjVMnLg3WgXaKvprHlFJQffw==}
     engines: {node: '>=18'}
@@ -3509,6 +3533,20 @@ packages:
 
   framer-motion@12.38.0:
     resolution: {integrity: sha512-rFYkY/pigbcswl1XQSb7q424kSTQ8q6eAC+YUsSKooHQYuLdzdHjrt6uxUC+PRAO++q5IS7+TamgIw1AphxR+g==}
+    peerDependencies:
+      '@emotion/is-prop-valid': '*'
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@emotion/is-prop-valid':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+
+  framer-motion@12.40.0:
+    resolution: {integrity: sha512-uaBd3qC1v3KQqBEjwTUd183K6PbS+j0yR9w9VmEOLWA/tnUcSn8Xa3uck7t4dgpDoUss8xQTcj8W2L07lrnLFg==}
     peerDependencies:
       '@emotion/is-prop-valid': '*'
       react: ^18.0.0 || ^19.0.0
@@ -4365,11 +4403,31 @@ packages:
   motion-dom@12.38.0:
     resolution: {integrity: sha512-pdkHLD8QYRp8VfiNLb8xIBJis1byQ9gPT3Jnh2jqfFtAsWUA3dEepDlsWe/xMpO8McV+VdpKVcp+E+TGJEtOoA==}
 
+  motion-dom@12.40.0:
+    resolution: {integrity: sha512-HxU3ZaBwNPVQUBQf1xxgq+7JrPNZvjLVxgbpEZL7RrWJnsxOf0/OM+yrHG9ogLQ31Do/r57Oz2gQWPK+6q62mg==}
+
   motion-utils@12.36.0:
     resolution: {integrity: sha512-eHWisygbiwVvf6PZ1vhaHCLamvkSbPIeAYxWUuL3a2PD/TROgE7FvfHWTIH4vMl798QLfMw15nRqIaRDXTlYRg==}
 
+  motion-utils@12.39.0:
+    resolution: {integrity: sha512-8nadJAJjTtqRkmRF36FoJTrywK9nnFmnPwnSMyxaOCU7GDjN9RTMJIxx9De8ErM+vpPhMccr/6fo5WciyQLnMQ==}
+
   motion@12.38.0:
     resolution: {integrity: sha512-uYfXzeHlgThchzwz5Te47dlv5JOUC7OB4rjJ/7XTUgtBZD8CchMN8qEJ4ZVsUmTyYA44zjV0fBwsiktRuFnn+w==}
+    peerDependencies:
+      '@emotion/is-prop-valid': '*'
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@emotion/is-prop-valid':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+
+  motion@12.40.0:
+    resolution: {integrity: sha512-yjrHUrBFW6kQvjJwRsoiPSAhC5tRwRqNGJWmiJ4CrGnbKp0V88AdzkhBmDoqIsIPfarOe0Uddd37Xq43/gIocA==}
     peerDependencies:
       '@emotion/is-prop-valid': '*'
       react: ^18.0.0 || ^19.0.0
@@ -7453,6 +7511,24 @@ snapshots:
       temporal-polyfill: 0.3.2
       vue: 3.5.30(typescript@5.8.3)
 
+  '@knime/kds-components@0.29.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
+    dependencies:
+      '@knime/kds-styles': 0.29.2
+      '@knime/utils': 1.11.0(consola@3.4.2)
+      '@knime/vue-headless-virtual-scroller': 0.1.3(vue@3.5.30(typescript@5.8.3))
+      '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
+      consola: 3.4.2
+      es-toolkit: 1.47.0
+      motion: 12.40.0
+      pretty-bytes: 7.1.0
+      temporal-polyfill: 0.3.2
+      vue: 3.5.30(typescript@5.8.3)
+    transitivePeerDependencies:
+      - '@emotion/is-prop-valid'
+      - '@vue/composition-api'
+      - react
+      - react-dom
+
   '@knime/kds-components@0.5.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
     dependencies:
       '@knime/kds-styles': 0.5.2
@@ -7462,6 +7538,13 @@ snapshots:
       vue: 3.5.30(typescript@5.8.3)
 
   '@knime/kds-styles@0.28.5':
+    dependencies:
+      '@fontsource/roboto': 5.2.10
+      '@fontsource/roboto-condensed': 5.2.8
+      '@fontsource/roboto-mono': 5.2.8
+      modern-normalize: 3.0.1
+
+  '@knime/kds-styles@0.29.2':
     dependencies:
       '@fontsource/roboto': 5.2.10
       '@fontsource/roboto-condensed': 5.2.8
@@ -7511,6 +7594,20 @@ snapshots:
       semver: 6.3.1
     transitivePeerDependencies:
       - supports-color
+
+  '@knime/product-features@0.2.0(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
+    dependencies:
+      '@knime/kds-components': 0.29.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
+      '@knime/kds-styles': 0.29.2
+      '@knime/utils': 1.11.0(consola@3.4.2)
+      '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
+      consola: 3.4.2
+      vue: 3.5.30(typescript@5.8.3)
+    transitivePeerDependencies:
+      - '@emotion/is-prop-valid'
+      - '@vue/composition-api'
+      - react
+      - react-dom
 
   '@knime/rich-text-editor@1.8.23(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))':
     dependencies:
@@ -9394,6 +9491,8 @@ snapshots:
 
   es-toolkit@1.45.1: {}
 
+  es-toolkit@1.47.0: {}
+
   esbuild@0.27.2:
     optionalDependencies:
       '@esbuild/aix-ppc64': 0.27.2
@@ -9917,6 +10016,12 @@ snapshots:
     dependencies:
       motion-dom: 12.38.0
       motion-utils: 12.36.0
+      tslib: 2.8.1
+
+  framer-motion@12.40.0:
+    dependencies:
+      motion-dom: 12.40.0
+      motion-utils: 12.39.0
       tslib: 2.8.1
 
   fs-constants@1.0.0:
@@ -10773,11 +10878,22 @@ snapshots:
     dependencies:
       motion-utils: 12.36.0
 
+  motion-dom@12.40.0:
+    dependencies:
+      motion-utils: 12.39.0
+
   motion-utils@12.36.0: {}
+
+  motion-utils@12.39.0: {}
 
   motion@12.38.0:
     dependencies:
       framer-motion: 12.38.0
+      tslib: 2.8.1
+
+  motion@12.40.0:
+    dependencies:
+      framer-motion: 12.40.0
       tslib: 2.8.1
 
   mouse-helper@1.0.7: {}

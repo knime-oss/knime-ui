@@ -4,7 +4,7 @@ import { storeToRefs } from "pinia";
 import type { NodeFactoryKey } from "@/api/gateway-api/generated-api";
 import { KNIME_MIME } from "@/components/nodeTemplates";
 import { useConnectedNodeObjects } from "@/composables/useConnectedNodeObjects";
-import type { ExtendedPortType } from "@/lib/data-mappers";
+import type { NodeTemplateExtendedPort } from "@/lib/data-mappers";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { useApplicationStore } from "@/store/application/application";
 import { useSVGCanvasStore } from "@/store/canvas/canvas-svg";
@@ -61,8 +61,8 @@ export const useConnectionReplacement = (
   });
 
   const hasCompatiblePorts = (
-    replacementInPorts: ExtendedPortType[],
-    replacementOutPorts: ExtendedPortType[],
+    replacementInPorts: NodeTemplateExtendedPort[],
+    replacementOutPorts: NodeTemplateExtendedPort[],
   ): boolean => {
     const hasCompatibleSrcPort =
       sourceNodeObject.value &&

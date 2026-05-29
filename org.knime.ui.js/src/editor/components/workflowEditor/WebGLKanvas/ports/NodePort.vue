@@ -6,7 +6,7 @@ import { Container, FederatedPointerEvent, Rectangle } from "pixi.js";
 
 import { Node, type NodePort, type XY } from "@/api/gateway-api/generated-api";
 import { useGlobalBusListener } from "@/composables/useGlobalBusListener";
-import { ports } from "@/lib/data-mappers";
+import { workflowDomain } from "@/lib/workflow-domain";
 import { useAnalytics } from "@/services/analytics";
 import { useApplicationStore } from "@/store/application/application";
 import { useWebGLCanvasStore } from "@/store/canvas/canvas-webgl";
@@ -58,14 +58,10 @@ const hitArea = new Rectangle(
 );
 
 const portTemplate = computed(() => {
-  const template = ports.toExtendedPortObject(availablePortTypes.value)(
+  const template = workflowDomain.port.typeIdToFullPortType(
+    availablePortTypes.value,
     props.port.typeId,
   );
-  if (!template) {
-    throw new Error(
-      `port template ${props.port.typeId} not available in application`,
-    );
-  }
   return template;
 });
 

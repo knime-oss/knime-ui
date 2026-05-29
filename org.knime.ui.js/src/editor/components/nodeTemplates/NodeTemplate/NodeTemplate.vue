@@ -5,9 +5,9 @@ import { NodePreview } from "@knime/components";
 
 import type { KnimeNode } from "@/api/custom-types";
 import {
-  type ComponentNodeTemplateWithExtendedPorts,
+  type ComponentNodeTemplatePreview,
   type NodeTemplateWithExtendedPorts,
-  nodeTemplate as nodeTemplateMappers,
+  componentSearch as componentSearchMappers,
 } from "@/lib/data-mappers";
 import { usePanelStore } from "@/store/panel";
 import type { NodeRepositoryDisplayModesType } from "@/store/settings";
@@ -23,9 +23,7 @@ import NodeTemplateListMode from "./NodeTemplateListMode.vue";
  */
 
 type Props = {
-  nodeTemplate:
-    | NodeTemplateWithExtendedPorts
-    | ComponentNodeTemplateWithExtendedPorts;
+  nodeTemplate: NodeTemplateWithExtendedPorts | ComponentNodeTemplatePreview;
   isSelected?: boolean;
   isHighlighted?: boolean;
   isDescriptionActive?: boolean;
@@ -52,18 +50,14 @@ const emit = defineEmits<{
       connectedTo?: { node: KnimeNode };
     },
   ];
-  dblClickInsertComponent: [
-    { template: ComponentNodeTemplateWithExtendedPorts },
-  ];
+  dblClickInsertComponent: [{ template: ComponentNodeTemplatePreview }];
   dragDropInsertNode: [
     {
       newNodeId: string;
       template: NodeTemplateWithExtendedPorts;
     },
   ];
-  dragDropInsertComponent: [
-    { template: ComponentNodeTemplateWithExtendedPorts },
-  ];
+  dragDropInsertComponent: [{ template: ComponentNodeTemplatePreview }];
 }>();
 
 const { addNodeWithAutoPositioning, addComponentWithAutoPositioning } =
@@ -111,8 +105,7 @@ const onDragStart = (event: DragEvent) => {
 
       if (payload.type === "component") {
         emit("dragDropInsertComponent", {
-          template:
-            props.nodeTemplate as ComponentNodeTemplateWithExtendedPorts,
+          template: props.nodeTemplate as ComponentNodeTemplatePreview,
         });
       }
     },
@@ -133,11 +126,9 @@ const onDragEnd = (event: DragEvent) => {
 };
 
 const autoAddNodeFromTemplate = async (
-  nodeTemplate:
-    | NodeTemplateWithExtendedPorts
-    | ComponentNodeTemplateWithExtendedPorts,
+  nodeTemplate: NodeTemplateWithExtendedPorts | ComponentNodeTemplatePreview,
 ) => {
-  if (nodeTemplateMappers.isComponentNodeTemplate(nodeTemplate)) {
+  if (componentSearchMappers.isComponentNodeTemplatePreview(nodeTemplate)) {
     await addComponentWithAutoPositioning(nodeTemplate.id, nodeTemplate.name);
     emit("dblClickInsertComponent", { template: nodeTemplate });
   } else {

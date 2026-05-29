@@ -12,7 +12,7 @@ import {
   createComponentNodeDescription,
   createNativeNodeDescription,
 } from "@/test/factories";
-import { deepMocked, withPorts } from "@/test/utils";
+import { deepMocked } from "@/test/utils";
 import { useNodeDescriptionStore } from "../nodeDescription";
 
 const getNodeDescriptionResponse = createNativeNodeDescription();
@@ -75,7 +75,7 @@ describe("nodeDescription", () => {
     });
 
     it("should fetch a description for a native node", async () => {
-      const { nodeDescriptionStore, availablePortTypes } = createStore();
+      const { nodeDescriptionStore } = createStore();
       const params = {
         factoryId: NODE_FACTORIES.ExcelTableReaderNodeFactory,
         nodeFactory: {
@@ -88,43 +88,8 @@ describe("nodeDescription", () => {
         params,
       );
 
-      const data = withPorts(
-        [getNodeDescriptionResponse],
-        availablePortTypes,
-      )[0];
-
       expect(mockedAPI.node.getNodeDescription).toHaveBeenCalled();
-      expect(result).toEqual({
-        ...data,
-        dynInPorts: [
-          {
-            groupName: "inGroupName",
-            groupDescription: "No description available",
-            types: [
-              expect.objectContaining({
-                color: "green",
-                kind: "table",
-                type: "table",
-                description: "No description available",
-              }),
-            ],
-          },
-        ],
-        dynOutPorts: [
-          {
-            groupName: "outGroupName",
-            groupDescription: "This is the description",
-            types: [
-              expect.objectContaining({
-                color: "green",
-                kind: "table",
-                type: "table",
-                description: "No description available",
-              }),
-            ],
-          },
-        ],
-      });
+      expect(result).toEqual(getNodeDescriptionResponse);
     });
 
     it("should cache node descriptions", async () => {
@@ -164,136 +129,13 @@ describe("nodeDescription", () => {
 
       const result = await nodeDescriptionStore.getComponentDescription(params);
 
-      const inPorts = [
-        {
-          color: "#FF4B4B",
-          description: "No description available",
-          kind: "flowVariable",
-          name: "Port 1",
-          optional: false,
-          type: "flowVariable",
-          typeId:
-            "org.knime.core.node.port.flowvariable.FlowVariablePortObject",
-          typeName: "Flow Variable",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
-            },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Flow variables",
-              },
-              {
-                label: "Flow variables",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
-        },
-        {
-          color: "#9B9B9B",
-          description: "No description available",
-          kind: "generic",
-          name: "Port 2",
-          optional: false,
-          type: "generic",
-          typeId: "org.knime.core.node.port.PortObject",
-          typeName: "Generic Port",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
-            },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
-              },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
-        },
-      ];
-
-      const outPorts = [
-        {
-          color: "green",
-          description: "No description available",
-          kind: "table",
-          name: "Port 1",
-          optional: false,
-          type: "table",
-          typeId: "org.knime.core.node.BufferedDataTable",
-          typeName: "Table",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
-            },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
-              },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
-        },
-        {
-          color: "green",
-          description: "No description available",
-          kind: "table",
-          name: "Port 2",
-          optional: false,
-          type: "table",
-          typeId: "org.knime.core.node.BufferedDataTable",
-          typeName: "Table",
-          views: {
-            descriptorMapping: {
-              configured: [0, 2],
-              executed: [1, 2],
-            },
-            descriptors: [
-              {
-                isSpecView: true,
-                label: "Table",
-              },
-              {
-                label: "Table",
-              },
-              {
-                label: "Statistics",
-              },
-            ],
-          },
-        },
-      ];
-
       expect(mockedAPI.component.getComponentDescription).toHaveBeenCalledWith({
         projectId: "mockProjectId1",
         workflowId: "mockWorkflow1",
         versionId: CURRENT_STATE_VERSION,
         nodeId: "root1:1",
       });
-      expect(result).toEqual({
-        ...result,
-        inPorts,
-        outPorts,
-      });
+      expect(result).toEqual(getComponentDescriptionResponse);
     });
 
     it("should fetch a description for a component node if versionId is given", async () => {

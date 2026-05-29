@@ -14,7 +14,7 @@ import {
 import NodeRepositoryLoader from "@/components/nodeRepository/NodeRepositoryLoader.vue";
 import type { QuickActionMenuContext } from "@/components/workflowEditor/CanvasAnchoredComponents/QuickActionMenu/types";
 import type {
-  ExtendedPortType,
+  NodeTemplateExtendedPort,
   NodeTemplateWithExtendedPorts,
 } from "@/lib/data-mappers";
 import { ports } from "@/lib/workflow-canvas";
@@ -40,7 +40,7 @@ const props = defineProps<Props>();
 
 const calculatePortOffset = (params: {
   selectedPort: NodePort;
-  templatePorts: (NodePortTemplate & ExtendedPortType)[];
+  templatePorts: (NodePortTemplate & NodeTemplateExtendedPort)[];
   availablePortTypes: AvailablePortTypes;
   nodeRelation: NodeRelation;
 }) => {

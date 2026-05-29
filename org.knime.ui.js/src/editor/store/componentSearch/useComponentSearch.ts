@@ -5,8 +5,10 @@ import { API } from "@api";
 import { promise } from "@knime/utils";
 
 import type { NodeRelation } from "@/api/custom-types";
-import type { ComponentNodeTemplateWithExtendedPorts } from "@/lib/data-mappers";
-import { nodeTemplate } from "@/lib/data-mappers";
+import {
+  type ComponentNodeTemplatePreview,
+  componentSearch,
+} from "@/lib/data-mappers";
 
 const PAGE_SIZE = 100;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -19,7 +21,7 @@ export const useComponentSearch = () => {
   const nodeRelation = ref<NodeRelation | null>(null);
   const currentOffset = ref(0);
 
-  const results = ref<ComponentNodeTemplateWithExtendedPorts[]>([]);
+  const results = ref<ComponentNodeTemplatePreview[]>([]);
   let abortController: AbortController;
 
   const getPortFilters = () => ({
@@ -67,9 +69,7 @@ export const useComponentSearch = () => {
 
         const apiResponse = await API.space.suggestComponents(request);
 
-        return apiResponse.map(
-          nodeTemplate.toComponentTemplateWithExtendedPorts,
-        );
+        return apiResponse.map(componentSearch.toComponentNodeTemplatePreview);
       });
 
       results.value = append ? results.value.concat(response) : response;

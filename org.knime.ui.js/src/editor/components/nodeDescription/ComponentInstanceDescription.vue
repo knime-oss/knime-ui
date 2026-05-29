@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { storeToRefs } from "pinia";
 
+import type { PortTemplate } from "@knime/product-features/nodes";
 import { sanitization } from "@knime/utils";
 
 import type { ComponentNodeDescription } from "@/api/custom-types";
-import type { ComponentNodeDescriptionWithExtendedPorts } from "@/lib/data-mappers";
+import type { NodePortDescription } from "@/api/gateway-api/generated-api";
+import { nodeDescription } from "@/lib/data-mappers";
+import { useApplicationStore } from "@/store/application/application";
 import { useNodeDescriptionStore } from "@/store/nodeDescription/nodeDescription";
 
 import NodeDescriptionContent from "./NodeDescriptionContent.vue";
-import NodeDescriptionLayout from "./NodeDescriptionLayout.vue";
+import NodeDescriptionLayout, {
+  type NodeDescriptionUi,
+} from "./NodeDescriptionLayout.vue";
 
 /*
  * Renders the description of a component node that is inserted in the workflow
@@ -23,19 +29,20 @@ const props = withDefaults(defineProps<Props>(), {
   showCloseButton: false,
 });
 
+const applicationStore = useApplicationStore();
+const { availablePortTypes } = storeToRefs(applicationStore);
 const nodeDescriptionStore = useNodeDescriptionStore();
 const isLoading = ref(false);
 defineEmits<{
   close: [];
 }>();
 
-const descriptionData = ref<ComponentNodeDescriptionWithExtendedPorts | null>(
-  null,
-);
+const descriptionData = ref<ComponentNodeDescription | null>(null);
+const uiDescriptionData = ref<NodeDescriptionUi | null>(null);
 
 const sanitizeComponentDescription = (
   unsafeDescription: ComponentNodeDescription,
-): ComponentNodeDescriptionWithExtendedPorts => {
+): ComponentNodeDescription => {
   const cleaned: ComponentNodeDescription = {
     ...unsafeDescription,
     inPorts: (unsafeDescription.inPorts ?? []).map((port) => ({
@@ -48,18 +55,35 @@ const sanitizeComponentDescription = (
     })),
   };
 
-  return cleaned as unknown as ComponentNodeDescriptionWithExtendedPorts;
+  return cleaned;
+};
+
+const portDescriptionToUi = (port: NodePortDescription): PortTemplate => {
+  return nodeDescription.portDescriptionToUi(availablePortTypes.value, port);
+};
+
+const nodeDescriptionToUi = (
+  input: ComponentNodeDescription,
+): NodeDescriptionUi => {
+  return {
+    links: input.links,
+    inPorts: input.inPorts?.map(portDescriptionToUi),
+    outPorts: input.outPorts?.map(portDescriptionToUi),
+    views: input.views,
+    options: input.options?.map(nodeDescription.descriptionOptionsSectionToUi),
+  };
 };
 
 const loadComponentDescription = async () => {
   isLoading.value = true;
 
   try {
-    const unsafeNodeDescription =
-      await nodeDescriptionStore.getComponentDescription({
-        nodeId: props.nodeId,
-      });
-    descriptionData.value = sanitizeComponentDescription(unsafeNodeDescription);
+    const rawDescription = await nodeDescriptionStore.getComponentDescription({
+      nodeId: props.nodeId,
+    });
+    const sanitizedDescription = sanitizeComponentDescription(rawDescription);
+    descriptionData.value = sanitizedDescription;
+    uiDescriptionData.value = nodeDescriptionToUi(sanitizedDescription);
   } catch (error) {
     consola.error("NodeDescription::Problem fetching Component description", {
       nodeId: props.nodeId,
@@ -81,19 +105,19 @@ watch(
 
 <template>
   <NodeDescriptionLayout
-    v-if="!isLoading && descriptionData"
+    v-if="!isLoading && descriptionData && uiDescriptionData"
     :name="name"
-    :links="descriptionData.links"
-    :options="descriptionData.options"
-    :views="descriptionData.views"
-    :in-ports="descriptionData.inPorts"
-    :out-ports="descriptionData.outPorts"
+    :links="uiDescriptionData.links"
+    :options="uiDescriptionData.options"
+    :views="uiDescriptionData.views"
+    :in-ports="uiDescriptionData.inPorts"
+    :out-ports="uiDescriptionData.outPorts"
     :show-close-button="showCloseButton"
     @close="$emit('close')"
   >
     <template v-if="!isLoading && descriptionData" #description>
       <NodeDescriptionContent
-        :description-data="descriptionData"
+        :description="descriptionData.description"
         :is-component="true"
       />
     </template>

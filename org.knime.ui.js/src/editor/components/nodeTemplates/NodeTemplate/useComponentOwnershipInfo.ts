@@ -2,15 +2,15 @@ import { type Ref, computed } from "vue";
 
 import { SpaceProviderNS } from "@/api/custom-types";
 import {
-  type ComponentNodeTemplateWithExtendedPorts,
+  type ComponentNodeTemplatePreview,
   type NodeTemplateWithExtendedPorts,
-  nodeTemplate,
+  componentSearch,
 } from "@/lib/data-mappers";
 import { useSpaceProvidersStore } from "@/store/spaces/providers";
 
 type NodeTemplateInput =
   | NodeTemplateWithExtendedPorts
-  | ComponentNodeTemplateWithExtendedPorts;
+  | ComponentNodeTemplatePreview;
 
 type UseComponentOwnershipInfoOptions = {
   nodeTemplate: Ref<NodeTemplateInput>;
@@ -35,7 +35,7 @@ export const useComponentOwnershipInfo = (
   const hubUserId = computed(() => hubProvider.value?.username ?? null);
 
   const componentTemplate = computed(() =>
-    nodeTemplate.isComponentNodeTemplate(options.nodeTemplate.value)
+    componentSearch.isComponentNodeTemplatePreview(options.nodeTemplate.value)
       ? options.nodeTemplate.value
       : null,
   );

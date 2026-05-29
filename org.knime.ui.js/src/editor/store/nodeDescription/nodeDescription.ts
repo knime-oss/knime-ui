@@ -4,14 +4,10 @@ import { defineStore } from "pinia";
 import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
 
 import type { ComponentNodeDescription } from "@/api/custom-types";
-import type { NodeFactoryKey } from "@/api/gateway-api/generated-api";
-import {
-  type ComponentNodeDescriptionWithExtendedPorts,
-  type NativeNodeDescriptionWithExtendedPorts,
-  componentDescription,
-  nodeDescription,
-} from "@/lib/data-mappers";
-import { useApplicationStore } from "@/store/application/application";
+import type {
+  NativeNodeDescription,
+  NodeFactoryKey,
+} from "@/api/gateway-api/generated-api";
 import { useWorkflowStore } from "@/store/workflow/workflow";
 
 /**
@@ -21,7 +17,7 @@ import { useWorkflowStore } from "@/store/workflow/workflow";
 export const useNodeDescriptionStore = defineStore("nodeDescription", {
   state: () => ({
     /* nodeDescriptions cache */
-    cache: new Map<string, NativeNodeDescriptionWithExtendedPorts>(),
+    cache: new Map<string, NativeNodeDescription>(),
   }),
   actions: {
     async getNativeNodeDescription({
@@ -30,7 +26,7 @@ export const useNodeDescriptionStore = defineStore("nodeDescription", {
     }: {
       factoryId: string;
       nodeFactory: NodeFactoryKey;
-    }): Promise<NativeNodeDescriptionWithExtendedPorts> {
+    }): Promise<NativeNodeDescription> {
       const { className, settings } = nodeFactory;
 
       // Check if the node description is already in the cache
@@ -49,14 +45,9 @@ export const useNodeDescriptionStore = defineStore("nodeDescription", {
       try {
         const nativeNodeDescription = await API.node.getNodeDescription(params);
 
-        const nodeDescriptionWithExtendedPorts =
-          nodeDescription.toNativeNodeDescriptionWithExtendedPorts(
-            useApplicationStore().availablePortTypes,
-          )(nativeNodeDescription);
+        this.cache.set(factoryId, nativeNodeDescription);
 
-        this.cache.set(factoryId, nodeDescriptionWithExtendedPorts);
-
-        return nodeDescriptionWithExtendedPorts;
+        return nativeNodeDescription;
       } catch (error) {
         consola.error(
           "action::getNativeNodeDescription -> Error calling API.node.getNodeDescription",
@@ -71,7 +62,7 @@ export const useNodeDescriptionStore = defineStore("nodeDescription", {
       nodeId,
     }: {
       nodeId: string;
-    }): Promise<ComponentNodeDescriptionWithExtendedPorts> {
+    }): Promise<ComponentNodeDescription> {
       const { getProjectAndWorkflowIds, activeWorkflow } = useWorkflowStore();
       const { projectId, workflowId } = getProjectAndWorkflowIds;
       const versionId = activeWorkflow?.info.version;
@@ -83,13 +74,12 @@ export const useNodeDescriptionStore = defineStore("nodeDescription", {
       };
 
       try {
-        const rawDescription = (await API.component.getComponentDescription(
-          params,
-        )) as ComponentNodeDescription; // TODO: NXT-2023 - remove type cast
+        const componentDescription =
+          (await API.component.getComponentDescription(
+            params,
+          )) as ComponentNodeDescription; // TODO: NXT-2023 - remove type cast
 
-        return componentDescription.toComponentNodeDescriptionWithExtendedPorts(
-          useApplicationStore().availablePortTypes,
-        )(rawDescription);
+        return componentDescription;
       } catch (error) {
         consola.error(
           "action::getComponentDescription -> Error calling API.node.getComponentDescription",

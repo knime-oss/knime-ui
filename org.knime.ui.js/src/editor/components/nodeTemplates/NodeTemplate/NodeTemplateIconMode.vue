@@ -4,7 +4,7 @@ import { computed, toRef } from "vue";
 import ExtensionCommunityIcon from "@knime/styles/img/icons/extension-community.svg";
 
 import type {
-  ComponentNodeTemplateWithExtendedPorts,
+  ComponentNodeTemplatePreview,
   NodeTemplateWithExtendedPorts,
 } from "@/lib/data-mappers";
 
@@ -13,9 +13,7 @@ import { useComponentOwnershipInfo } from "./useComponentOwnershipInfo";
 import { useNodeTemplateExtensionInfo } from "./useNodeTemplateExtensionInfo";
 
 type Props = {
-  nodeTemplate:
-    | NodeTemplateWithExtendedPorts
-    | ComponentNodeTemplateWithExtendedPorts;
+  nodeTemplate: NodeTemplateWithExtendedPorts | ComponentNodeTemplatePreview;
   isHovered: boolean;
   isDescriptionActive?: boolean;
   showFloatingHelpIcon?: boolean;
