@@ -88,6 +88,8 @@ import org.knime.gateway.impl.webui.jsonrpc.DefaultJsonRpcRequestHandler;
 import org.knime.gateway.impl.webui.kai.KaiHandler;
 import org.knime.gateway.impl.webui.kai.KaiHandlerFactory.AuthTokenProvider;
 import org.knime.gateway.impl.webui.kai.KaiHandlerFactoryRegistry;
+import org.knime.gateway.impl.webui.kai.agent.KaiAgentHandler;
+import org.knime.gateway.impl.webui.kai.agent.KaiAgentHandlerFactoryRegistry;
 import org.knime.gateway.impl.webui.modes.WebUIMode;
 import org.knime.gateway.impl.webui.repo.NodeCategoryExtensions;
 import org.knime.gateway.impl.webui.repo.NodeCollections;
@@ -177,6 +179,7 @@ final class Init {
         var kaiAuthTokenProvider = createKaiAuthTokenProvider(spaceProvidersManager);
         var kaiHandler = createKaiHandler(eventConsumer, kaiAuthTokenProvider, appStateUpdater);
         var codeKaiHandler = createCodeKaiHandler(kaiAuthTokenProvider);
+        var kaiAgentHandler = createKaiAgentHandler(eventConsumer, kaiAuthTokenProvider);
         var preferenceProvider = createPreferencesProvider();
         var nodeCollections = new NodeCollections(preferenceProvider, WebUIMode.getMode());
         var nodeRepository = createNodeRepository(nodeCollections);
@@ -208,6 +211,7 @@ final class Init {
             createNodeFactoryProvider(), //
             kaiHandler, //
             codeKaiHandler, //
+            kaiAgentHandler, //
             nodeCollections, //
             nodeCategoryExtensions, //
             selectionEventBus, //
@@ -475,6 +479,14 @@ final class Init {
      */
     private static CodeKaiHandler createCodeKaiHandler(final AuthTokenProvider authTokenProvider) {
         return KaiHandlerFactoryRegistry.createCodeKaiHandler(authTokenProvider).orElse(null);
+    }
+
+    /**
+     * @return A new agentic K-AI handler instance or {@code null} if no factory is registered
+     */
+    private static KaiAgentHandler createKaiAgentHandler(final EventConsumer eventConsumer,
+        final AuthTokenProvider authTokenProvider) {
+        return KaiAgentHandlerFactoryRegistry.createKaiAgentHandler(eventConsumer, authTokenProvider).orElse(null);
     }
 
     /**
