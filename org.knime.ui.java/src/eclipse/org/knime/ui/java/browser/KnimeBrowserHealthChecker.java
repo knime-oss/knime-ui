@@ -119,7 +119,7 @@ final class KnimeBrowserHealthChecker {
                 }
                 try {
                     CEFUtils.evaluateInBrowser(m_browser, "return true;", Duration.ofSeconds(TIMEOUT_IN_SECONDS));
-                } catch (TimeoutException ex) { // NOSONAR
+                } catch (TimeoutException | InterruptedException ex) { // NOSONAR
                     cancel();
                     if (shallContinueHealthChecker()) {
                         // re-start health checker
