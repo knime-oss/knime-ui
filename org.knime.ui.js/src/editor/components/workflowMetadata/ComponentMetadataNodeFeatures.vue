@@ -124,7 +124,7 @@ const filterPortData = (fullPorts: PortEditorData[]) =>
     :output-ports="fullPortValue.outPorts"
     :views-data="componentMetadata.views"
     :options-data="optionsData"
-    sanitize-content
+    tab-bar-full-width
     class="node-description-tabs"
   />
 </template>

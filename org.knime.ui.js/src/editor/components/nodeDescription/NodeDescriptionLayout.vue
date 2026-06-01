@@ -74,6 +74,8 @@ const emit = defineEmits<{
         :dynamic-output-ports="dynOutPorts"
         :views-data="views"
         :options-data="options"
+        render-as-html
+        tab-bar-full-width
         class="node-description-tabs"
       />
 
