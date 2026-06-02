@@ -48,17 +48,17 @@ importers:
         specifier: ^1.27.0
         version: 1.27.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-components':
-        specifier: 0.28.5
-        version: 0.28.5(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
+        specifier: 0.30.0
+        version: 0.30.0(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
       '@knime/kds-styles':
-        specifier: 0.28.5
-        version: 0.28.5
+        specifier: 0.30.0
+        version: 0.30.0
       '@knime/knime-ui-table':
         specifier: 0.8.2
         version: 0.8.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       '@knime/product-features':
-        specifier: ^0.2.2
-        version: 0.2.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
+        specifier: ^0.2.3
+        version: 0.2.3(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
       '@knime/rich-text-editor':
         specifier: ^1.8.23
         version: 1.8.23(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
@@ -1405,15 +1405,8 @@ packages:
       consola: 3.x
       vue: ~3.5.0
 
-  '@knime/kds-components@0.28.5':
-    resolution: {integrity: sha512-XsYCAWJ6J66KVOTcuH+zvEo/bOBIigl2ckmVN1Es3Nco5nQfvql7rEFBNGYS+X2xyH95TKlv35wf+QrXhIiFbQ==}
-    engines: {node: 24.10.0, npm: please-use-pnpm}
-    peerDependencies:
-      '@vueuse/core': ~13.8.0
-      vue: ~3.5.0
-
-  '@knime/kds-components@0.29.3':
-    resolution: {integrity: sha512-tvqTGGEnrDyDCUJQeRplBeF372zoDj7J1r+oX9mbHtnObb3lJXCZKnNAwcXPwyNi7ajzAB7milRnvSHnGowZUQ==}
+  '@knime/kds-components@0.30.0':
+    resolution: {integrity: sha512-npfncJunPw+bz+IKd7PAdAcc5r3iKKDtkaH7xX327ZTYIJGMXVOMG09SUhEPdw87Es8taTKjbo5MYXWNr6hG9g==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
       '@vueuse/core': ~13.8.0
@@ -1426,12 +1419,8 @@ packages:
       '@vueuse/core': ~13.8.0
       vue: ~3.5.0
 
-  '@knime/kds-styles@0.28.5':
-    resolution: {integrity: sha512-KLmvdQzs0Rrw9UWw3hdi/9EMMUaOZWJsft+6KcZgbOwrgO6uGdlXrvr33BkCq5fIe4hAzXuO4Ba2+mJygnA1Cg==}
-    engines: {node: 24.10.0, npm: please-use-pnpm}
-
-  '@knime/kds-styles@0.29.3':
-    resolution: {integrity: sha512-aQqYyC1onePcCCncnV8fMjE1GFPN5FTdEbZyl2V/9jns1XREH5pP2VLFdEOB0CPPFRbkKPaw7GQuvvcc227sLw==}
+  '@knime/kds-styles@0.30.0':
+    resolution: {integrity: sha512-JeE1t/QPcNyOkqH+/hMCE9U65RSnoE4LPnOnGViVXrSwNZCxJ+TZqzPsVcj/kbUlj5i3S2VJ5P9dNJUGV0t3sg==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
 
   '@knime/kds-styles@0.5.2':
@@ -1450,8 +1439,8 @@ packages:
     peerDependencies:
       consola: 3.x
 
-  '@knime/product-features@0.2.2':
-    resolution: {integrity: sha512-y2oLWGnuGOteuS59pWgGuCTgXQbw4thrT6ZRym6Zdk1e7vIB/RZAbFWCpgGsrkkKv/ulUw8VbxoyPD+Z/7p2zg==}
+  '@knime/product-features@0.2.3':
+    resolution: {integrity: sha512-sLf6AykTTHpLtA23BO9NILtYsomBWVCdbJ3fab9jniDs/DkRUmO8krsxIIU5YhTMJlwDBDYUZyCbEYBoNzgldA==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
       '@vueuse/core': ~13.8.0
@@ -7393,7 +7382,7 @@ snapshots:
       filesize: 10.0.6
       focus-trap-vue: 4.0.2(focus-trap@7.6.4)(vue@3.5.30(typescript@5.8.3))
       lodash-es: 4.18.1
-      motion: 12.38.0
+      motion: 12.40.0
       typescript: 5.9.3
       uuid: 14.0.0
       v-calendar: https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz(@popperjs/core@2.11.8)(vue@3.5.30(typescript@5.8.3))
@@ -7501,19 +7490,9 @@ snapshots:
       - react
       - react-dom
 
-  '@knime/kds-components@0.28.5(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
+  '@knime/kds-components@0.30.0(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
     dependencies:
-      '@knime/kds-styles': 0.28.5
-      '@knime/utils': 1.11.0(consola@3.4.2)
-      '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
-      consola: 3.4.2
-      pretty-bytes: 7.1.0
-      temporal-polyfill: 0.3.2
-      vue: 3.5.30(typescript@5.8.3)
-
-  '@knime/kds-components@0.29.3(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
-    dependencies:
-      '@knime/kds-styles': 0.29.3
+      '@knime/kds-styles': 0.30.0
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@knime/vue-headless-virtual-scroller': 0.1.3(vue@3.5.30(typescript@5.8.3))
       '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
@@ -7537,14 +7516,7 @@ snapshots:
       consola: 3.4.2
       vue: 3.5.30(typescript@5.8.3)
 
-  '@knime/kds-styles@0.28.5':
-    dependencies:
-      '@fontsource/roboto': 5.2.10
-      '@fontsource/roboto-condensed': 5.2.8
-      '@fontsource/roboto-mono': 5.2.8
-      modern-normalize: 3.0.1
-
-  '@knime/kds-styles@0.29.3':
+  '@knime/kds-styles@0.30.0':
     dependencies:
       '@fontsource/roboto': 5.2.10
       '@fontsource/roboto-condensed': 5.2.8
@@ -7595,10 +7567,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@knime/product-features@0.2.2(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
+  '@knime/product-features@0.2.3(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))':
     dependencies:
-      '@knime/kds-components': 0.29.3(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
-      '@knime/kds-styles': 0.29.3
+      '@knime/kds-components': 0.30.0(@vueuse/core@13.8.0(vue@3.5.30(typescript@5.8.3)))(vue@3.5.30(typescript@5.8.3))
+      '@knime/kds-styles': 0.30.0
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@vueuse/core': 13.8.0(vue@3.5.30(typescript@5.8.3))
       consola: 3.4.2
