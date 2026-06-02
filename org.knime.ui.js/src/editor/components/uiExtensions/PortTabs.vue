@@ -120,10 +120,10 @@ const possibleTabValues = computed(() => {
   return baseValues;
 });
 
-const tabBar = useTemplateRef("TabBar");
+const tabBarRef = useTemplateRef("tabBarRef");
 
 const applyShortcutAllowlist = () => {
-  tabBar.value?.$el?.querySelectorAll("input").forEach((inputElement) => {
+  tabBarRef.value?.$el?.querySelectorAll("input").forEach((inputElement) => {
     inputElement.dataset.allowShortcuts = "activateOutputPort,detachOutputPort";
   });
 };
@@ -138,7 +138,7 @@ onUpdated(() => {
 
 <template>
   <TabBar
-    ref="TabBar"
+    ref="tabBarRef"
     name="output-port"
     :model-value="modelValue"
     :disabled="disabled"
