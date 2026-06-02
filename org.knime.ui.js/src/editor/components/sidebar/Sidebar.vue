@@ -65,7 +65,7 @@ const SidebarSpaceExplorer = defineAsyncComponent({
 });
 
 const KaiSidebar = defineAsyncComponent({
-  loader: () => import("@/components/kai/legacy/KaiSidebar.vue"),
+  loader: () => import("@/components/kai/KaiSidebar.vue"),
   loadingComponent: SidebarContentLoading,
 });
 
