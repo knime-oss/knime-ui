@@ -5,7 +5,7 @@ import { storeToRefs } from "pinia";
 
 import { ToastStack } from "@knime/components";
 
-import ManageVersionsWrapper from "@/components/workflowEditor/ManageVersionsWrapper.vue";
+import ManageVersionsWrapper from "@/components/workflowVersions/ManageVersionsWrapper.vue";
 import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
 import { useSelectionStore } from "@/store/selection";
 import { useWorkflowVersionsStore } from "@/store/workflow/workflowVersions";

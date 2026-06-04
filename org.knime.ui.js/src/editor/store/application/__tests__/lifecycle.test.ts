@@ -14,7 +14,7 @@ import { createRouter, createWebHistory } from "vue-router";
 
 import { setupHints } from "@knime/components";
 import { rfcErrors } from "@knime/hub-features";
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 
 import { isBrowser, isDesktop, runInEnvironment } from "@/environment";
 import { getToastsProvider } from "@/plugins/toasts";

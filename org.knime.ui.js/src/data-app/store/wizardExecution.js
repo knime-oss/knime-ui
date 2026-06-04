@@ -8,6 +8,7 @@ import {
 } from "@api/gateway-api/generated-exceptions";
 
 import { embeddingSDK } from "@knime/hub-features";
+import { API_BASE_URL } from "@knime/hub-features/http-client";
 
 import * as globalConfigs from "@/config";
 import { webResourceLocation } from "@/services/webResourceLocation";
@@ -58,7 +59,9 @@ const HTTP_INTERNAL_SERVER_ERROR = 500;
 /** Fetches job metadata via plain HTTP (not in the RPC gateway). */
 const fetchJob = async (jobId) => {
   try {
-    const res = await fetch(`/_/api/jobs/${encodeURIComponent(jobId)}`);
+    const res = await fetch(
+      `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`,
+    );
     if (!res.ok) {
       if (res.status === HTTP_NOT_FOUND) {
         return {
@@ -690,7 +693,7 @@ export const actions = {
     dispatch("stopPolling", { flushTimers: true });
     dispatch("setPage", { page: { wizardExecutionState: CANCELLED } });
     dispatch("setNodesReExecuting", { nodesReExecuting: null });
-    fetch(`/_/api/jobs/${encodeURIComponent(jobId)}`, {
+    fetch(`${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}`, {
       method: "DELETE",
     }).catch(() => {});
   },

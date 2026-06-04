@@ -11,11 +11,11 @@ import {
   type ItemSavepoint,
   type WithAvatar,
   type WithLabels,
-  useVersionsApi,
-} from "@knime/hub-features/versions";
+} from "@knime/product-features/versions";
 import { promise as promiseUtils } from "@knime/utils";
 
 import { SpaceProviderNS } from "@/api/custom-types";
+import type { useVersionsApi } from "@/components/workflowVersions/useVersionsApi";
 import { UnsavedChangesAction } from "@/composables/confirmDialogs/useUnsavedChangesDialog";
 import { getToastsProvider } from "@/plugins/toasts";
 import { APP_ROUTES } from "@/router/appRoutes";
@@ -95,20 +95,11 @@ const mockedVersionsApi: Mocked<ReturnType<typeof useVersionsApi>> = vi.hoisted(
   }),
 );
 
-vi.mock(
-  "@knime/hub-features/versions",
-  async (
-    importOriginal,
-  ): Promise<typeof import("@knime/hub-features/versions")> => {
-    const actual = await importOriginal<
-      typeof import("@knime/hub-features/versions")
-    >();
-    return {
-      ...actual,
-      useVersionsApi: () => mockedVersionsApi,
-    };
-  },
-);
+vi.mock("@/components/workflowVersions/useVersionsApi", () => {
+  return {
+    useVersionsApi: () => mockedVersionsApi,
+  };
+});
 
 vi.mock("@knime/kds-components", () => ({
   useKdsDynamicModal: () => ({
@@ -323,7 +314,6 @@ describe("workflow store: versions", () => {
         unversionedSavepoint: {
           author: "Mock Name",
           avatar: {
-            kind: "account",
             name: "Mock Name",
           },
           changes: [],

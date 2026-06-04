@@ -4,9 +4,9 @@ import { storeToRefs } from "pinia";
 
 import {
   CreateVersionForm,
-  ManageVersions,
   type NamedItemVersion,
-} from "@knime/hub-features/versions";
+  VersionHistory,
+} from "@knime/product-features/versions";
 
 import { onWorkflowSaved } from "@/composables/useWorkflowSaveListener";
 import { useUploadWorkflowToSpace } from "@/composables/useWorkflowUploadToHub";
@@ -164,7 +164,7 @@ const isItemInPrivateSpace = computed(() => {
         />
       </div>
     </Transition>
-    <ManageVersions
+    <VersionHistory
       v-if="activeProjectVersionsModeStatus === 'active'"
       :class="{ loading: versionsStore.loading }"
       :version-history="activeProjectVersionsModeInfo!.loadedVersions"

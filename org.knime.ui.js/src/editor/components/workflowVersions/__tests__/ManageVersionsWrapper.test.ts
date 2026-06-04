@@ -5,8 +5,8 @@ import { useEventBus } from "@vueuse/core";
 
 import {
   CreateVersionForm,
-  ManageVersions,
-} from "@knime/hub-features/versions";
+  VersionHistory,
+} from "@knime/product-features/versions";
 
 import { getToastsProvider } from "@/plugins/toasts";
 import { getToastPresets } from "@/services/toastPresets";
@@ -32,7 +32,6 @@ const mockVersionsModeInfo: ReturnType<
     {
       author: "Mock Author",
       avatar: {
-        kind: "account",
         name: "Mock  Author",
       },
       createdOn: mockDate,
@@ -43,7 +42,6 @@ const mockVersionsModeInfo: ReturnType<
     {
       author: "Mock Author",
       avatar: {
-        kind: "account",
         name: "Mock  Author",
       },
       createdOn: mockDate,
@@ -55,7 +53,6 @@ const mockVersionsModeInfo: ReturnType<
   unversionedSavepoint: {
     author: "Mock Author",
     avatar: {
-      kind: "account",
       name: "Mock  Author",
     },
     changes: [
@@ -143,10 +140,10 @@ describe("ManageVersionsWrapper.vue", () => {
   };
 
   describe("component rendering", () => {
-    it("renders ManageVersions", () => {
+    it("renders VersionHistory", () => {
       const { wrapper } = doMount();
 
-      const manageVersions = wrapper.findComponent(ManageVersions);
+      const manageVersions = wrapper.findComponent(VersionHistory);
       expect(manageVersions.exists()).toBe(true);
     });
 
@@ -155,11 +152,11 @@ describe("ManageVersionsWrapper.vue", () => {
         versionsModeStatus: "promoteHub",
       });
 
-      expect(wrapper.findComponent(ManageVersions).exists()).toBe(false);
+      expect(wrapper.findComponent(VersionHistory).exists()).toBe(false);
       expect(wrapper.findComponent(VersionPanelPromoteHub).exists()).toBe(true);
     });
 
-    it("passes item visibility to ManageVersions component", async () => {
+    it("passes item visibility to VersionHistory component", async () => {
       const { wrapper, mockedStores } = doMount();
       const { applicationStore, spaceProvidersStore } = mockedStores;
 
@@ -193,25 +190,25 @@ describe("ManageVersionsWrapper.vue", () => {
 
       // with public space
       await updateMocks(false);
-      let manageVersions = wrapper.findComponent(ManageVersions);
+      let manageVersions = wrapper.findComponent(VersionHistory);
       expect(manageVersions.props("isPrivate")).toBe(false);
 
       // with private space
       await updateMocks(true);
-      manageVersions = wrapper.findComponent(ManageVersions);
+      manageVersions = wrapper.findComponent(VersionHistory);
       expect(manageVersions.props("isPrivate")).toBe(true);
     });
   });
 
   describe("events", () => {
-    describe("source: ManageVersions", () => {
+    describe("source: VersionHistory", () => {
       const version = 42;
 
       it("close", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.deactivateVersionsMode.mockResolvedValue();
 
-        wrapper.findComponent(ManageVersions).vm.$emit("close");
+        wrapper.findComponent(VersionHistory).vm.$emit("close");
         expect(
           mockedVersionsStore.deactivateVersionsMode,
         ).toHaveBeenCalledWith();
@@ -221,7 +218,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.switchVersion.mockResolvedValue();
 
-        wrapper.findComponent(ManageVersions).vm.$emit("select", version);
+        wrapper.findComponent(VersionHistory).vm.$emit("select", version);
         expect(mockedVersionsStore.switchVersion).toHaveBeenCalledWith(version);
       });
 
@@ -229,7 +226,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.deleteVersion.mockResolvedValue();
 
-        wrapper.findComponent(ManageVersions).vm.$emit("delete", version);
+        wrapper.findComponent(VersionHistory).vm.$emit("delete", version);
         expect(mockedVersionsStore.deleteVersion).toHaveBeenCalledWith(version);
         expect(toast.show).not.toHaveBeenCalled();
       });
@@ -240,7 +237,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.deleteVersion.mockRejectedValue(someError);
 
-        wrapper.findComponent(ManageVersions).vm.$emit("delete", version);
+        wrapper.findComponent(VersionHistory).vm.$emit("delete", version);
         await flushPromises();
 
         expect(mockedVersionsStore.deleteVersion).toHaveBeenCalledWith(version);
@@ -251,7 +248,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.restoreVersion.mockResolvedValue();
 
-        wrapper.findComponent(ManageVersions).vm.$emit("restore", version);
+        wrapper.findComponent(VersionHistory).vm.$emit("restore", version);
         expect(mockedVersionsStore.restoreVersion).toHaveBeenCalledWith(
           version,
         );
@@ -264,7 +261,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.restoreVersion.mockRejectedValue(someError);
 
-        wrapper.findComponent(ManageVersions).vm.$emit("restore", version);
+        wrapper.findComponent(VersionHistory).vm.$emit("restore", version);
         await flushPromises();
 
         expect(mockedVersionsStore.restoreVersion).toHaveBeenCalledWith(
@@ -277,7 +274,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.refreshData.mockResolvedValue();
 
-        wrapper.findComponent(ManageVersions).vm.$emit("loadAll");
+        wrapper.findComponent(VersionHistory).vm.$emit("loadAll");
         expect(mockedVersionsStore.refreshData).toHaveBeenCalledWith({
           loadAll: true,
         });
@@ -290,7 +287,7 @@ describe("ManageVersionsWrapper.vue", () => {
         const { wrapper, mockedVersionsStore } = doMount();
         mockedVersionsStore.refreshData.mockRejectedValue(someError);
 
-        wrapper.findComponent(ManageVersions).vm.$emit("loadAll");
+        wrapper.findComponent(VersionHistory).vm.$emit("loadAll");
         await flushPromises();
 
         expect(mockedVersionsStore.refreshData).toHaveBeenCalledWith({
@@ -348,7 +345,7 @@ describe("ManageVersionsWrapper.vue", () => {
 
   describe("version creation flow", () => {
     const openCreateVersionsForm = async (wrapper: VueWrapper) => {
-      wrapper.findComponent(ManageVersions).vm.$emit("create");
+      wrapper.findComponent(VersionHistory).vm.$emit("create");
       await nextTick();
     };
 

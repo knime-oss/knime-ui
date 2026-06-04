@@ -6,7 +6,7 @@ import { type Router } from "vue-router";
 
 import { setupHints } from "@knime/components";
 import { rfcErrors } from "@knime/hub-features";
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import { sleep } from "@knime/utils";
 
 import {

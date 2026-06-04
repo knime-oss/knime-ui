@@ -4,7 +4,7 @@ import { computed, toRaw, toRefs, watch } from "vue";
 import { API } from "@api";
 import { storeToRefs } from "pinia";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import type { Alert, KnownEventType } from "@knime/ui-extension-renderer/api";
 import {
   UIExtension,

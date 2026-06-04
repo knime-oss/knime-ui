@@ -1,7 +1,7 @@
 import { API } from "@api";
 import { defineStore } from "pinia";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 
 import type { ComponentNodeDescription } from "@/api/custom-types";
 import type {

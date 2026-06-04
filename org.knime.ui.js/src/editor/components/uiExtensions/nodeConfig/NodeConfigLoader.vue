@@ -2,7 +2,7 @@
 import { onUnmounted, toRefs } from "vue";
 import { API } from "@api";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import { type Alert } from "@knime/ui-extension-renderer/api";
 import {
   UIExtension,

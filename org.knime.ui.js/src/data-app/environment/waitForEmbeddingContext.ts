@@ -1,6 +1,5 @@
 import { type EmbeddingContext, embeddingSDK } from "@knime/hub-features";
-
-const REST_API_BASE = "/_/api";
+import { API_BASE_URL } from "@knime/hub-features/http-client";
 
 const DEV_JOB_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -12,7 +11,7 @@ export const waitForEmbeddingContext = async (): Promise<EmbeddingContext> => {
   const mockContext = (): EmbeddingContext => ({
     wsConnectionUri: import.meta.env.KNIME_BROWSER_DEV_WS_URL ?? "",
     httpResourceUri: import.meta.env.KNIME_BROWSER_DEV_HTTP_URL,
-    restApiBaseUrl: REST_API_BASE,
+    restApiBaseUrl: API_BASE_URL,
     jobId: DEV_JOB_ID,
   });
 

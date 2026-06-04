@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useEventBus } from "@vueuse/core";
 import { API } from "@api";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 
 import { createWorkflow } from "@/test/factories";
 import { deepMocked } from "@/test/utils";

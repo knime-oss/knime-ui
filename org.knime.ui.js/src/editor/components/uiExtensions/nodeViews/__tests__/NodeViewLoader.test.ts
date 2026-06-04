@@ -4,7 +4,7 @@ import { VueWrapper, flushPromises, mount } from "@vue/test-utils";
 import { API } from "@api";
 
 import { Button } from "@knime/components";
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import type {
   Alert,
   ApplyState,

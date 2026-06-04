@@ -2,7 +2,7 @@ import { useEventBus } from "@vueuse/core";
 import { API } from "@api";
 import { defineStore } from "pinia";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 
 import { useApplicationStore } from "@/store/application/application";
 import { useCanvasStateTrackingStore } from "@/store/application/canvasStateTracking";

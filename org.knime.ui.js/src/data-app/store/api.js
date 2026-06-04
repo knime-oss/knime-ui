@@ -7,11 +7,12 @@
 import { API } from "@api";
 import { removeComponentIdentifier } from "@shared/node-id";
 
+import { API_BASE_URL } from "@knime/hub-features/http-client";
+
 import { webResourceLocation } from "@/services/webResourceLocation";
 
 const replaceColons = (nodeId) => nodeId.replace(/:/g, "-");
 
-const REST_API_BASE = "/_/api";
 const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 300;
 
@@ -176,7 +177,7 @@ export const getters = {
       if (!state.jobId) {
         return null;
       }
-      return `${REST_API_BASE}/jobs/${state.jobId}/workflow/wizard/report?format=${format}`;
+      return `${API_BASE_URL}/jobs/${state.jobId}/workflow/wizard/report?format=${format}`;
     },
   uploadResourceLink:
     (state) =>
@@ -186,7 +187,7 @@ export const getters = {
       }
       const stubbedNodeId = replaceColons(removeComponentIdentifier(nodeId));
       return encodeURI(
-        `${REST_API_BASE}/jobs/${state.jobId}/ostore/${stubbedNodeId}-${resourceId}`,
+        `${API_BASE_URL}/jobs/${state.jobId}/ostore/${stubbedNodeId}-${resourceId}`,
       );
     },
   uploadResource:
@@ -202,7 +203,7 @@ export const getters = {
       }
       const stubbedNodeId = replaceColons(removeComponentIdentifier(nodeId));
       const url = encodeURI(
-        `${REST_API_BASE}/jobs/${state.jobId}/ostore/${stubbedNodeId}-${resource.name}`,
+        `${API_BASE_URL}/jobs/${state.jobId}/ostore/${stubbedNodeId}-${resource.name}`,
       );
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();

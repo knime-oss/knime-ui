@@ -4,7 +4,7 @@ import { analyticsEvents } from "@knime/hub-features/analytics";
 import { canvasRendererUtils } from "@/components/workflowEditor/util/canvasRenderer";
 
 const noopTracker = analyticsEvents.init({
-  context: { jobId: "" },
+  context: { eventSource: "editor", jobId: "" },
   sender: {
     // noop
     send: (...args: unknown[]) => {
@@ -15,13 +15,14 @@ const noopTracker = analyticsEvents.init({
   },
 });
 
-type Context = { jobId: string };
-type EventTracker = ReturnType<typeof analyticsEvents.init>;
-let __tracker: EventTracker = noopTracker;
+type Context = { eventSource: "editor"; jobId: string };
+let __tracker = noopTracker;
 
-export const setupAnalyticsService = (context: Context) => {
+export const setupAnalyticsService = (
+  context: Omit<Context, "eventSource">,
+) => {
   __tracker = analyticsEvents.init<Context>({
-    context,
+    context: { ...context, eventSource: "editor" },
     sender: {
       send: ({ event }) => {
         if (canvasRendererUtils.isSVGRenderer()) {

@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { API } from "@api";
 import { removeComponentIdentifier } from "@shared/node-id";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import { sleep } from "@knime/utils";
 
 import { gatewayRpcClient } from "@/api/gateway-api";

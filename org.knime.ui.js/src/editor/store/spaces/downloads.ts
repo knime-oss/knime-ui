@@ -4,7 +4,7 @@ import { defineStore } from "pinia";
 
 import { type DownloadItem, useAutoCloseOnCompletion } from "@knime/components";
 import { rfcErrors, useDownloadArtifact } from "@knime/hub-features";
-import type { NamedItemVersion } from "@knime/hub-features/versions";
+import type { NamedItemVersion } from "@knime/product-features/versions";
 
 import { useDestinationPicker } from "@/components/spaces/DestinationPicker/useDestinationPicker";
 import { isBrowser } from "@/environment";

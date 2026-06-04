@@ -5,7 +5,7 @@
 import { computed, ref } from "vue";
 import { API } from "@api";
 
-import { CURRENT_STATE_VERSION } from "@knime/hub-features/versions";
+import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import {
   type Alert,
   USER_ERROR_CODE_BLOCKING,

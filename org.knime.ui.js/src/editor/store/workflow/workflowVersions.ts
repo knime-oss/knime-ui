@@ -7,24 +7,26 @@ import { defineStore } from "pinia";
 import { useRouter } from "vue-router";
 
 import { rfcErrors } from "@knime/hub-features";
+import { useKdsDynamicModal } from "@knime/kds-components";
 import type {
-  ItemPermission,
   ItemSavepoint,
   NamedItemVersion,
   VersionLimit,
   WithAvatar,
   WithLabels,
-} from "@knime/hub-features/versions";
+} from "@knime/product-features/versions";
 import {
   CURRENT_STATE_VERSION,
   MOST_RECENT_VERSION,
   VERSION_DEFAULT_LIMIT,
-  useVersionsApi,
-} from "@knime/hub-features/versions";
-import { useKdsDynamicModal } from "@knime/kds-components";
+} from "@knime/product-features/versions";
 import { promise } from "@knime/utils";
 
 import type { SpaceItemVersion } from "@/api/gateway-api/generated-api";
+import {
+  type ItemPermission,
+  useVersionsApi,
+} from "@/components/workflowVersions/useVersionsApi";
 import {
   UnsavedChangesAction,
   useUnsavedChangesDialog,
