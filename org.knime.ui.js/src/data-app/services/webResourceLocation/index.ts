@@ -1,6 +1,7 @@
 import {
   type WebResourceContext,
   buildNodeOutputResourceUrl,
+  buildUiExtensionResourceBaseUrl,
   buildUiExtensionResourceUrl,
 } from "@shared/web-resource-urls";
 
@@ -36,6 +37,23 @@ const uiExtensionResource = (path: string): string => {
   return buildUiExtensionResourceUrl(__context, path);
 };
 
+/**
+ * The base URL that resource paths are appended to (no trailing slash).
+ * @see buildUiExtensionResourceBaseUrl
+ */
+const uiExtensionResourceBaseUrl = (): string => {
+  if (import.meta.env.DEV && import.meta.env.KNIME_BROWSER_DEV_HTTP_URL) {
+    return import.meta.env.KNIME_BROWSER_DEV_HTTP_URL;
+  }
+
+  if (!__context) {
+    logNoContextFound("uiExtensionResourceBaseUrl", {});
+    return "";
+  }
+
+  return buildUiExtensionResourceBaseUrl(__context);
+};
+
 const nodeOutputResource = (resourceName: string): string => {
   if (!__context) {
     logNoContextFound("nodeOutputResource", { resourceName });
@@ -48,5 +66,6 @@ const nodeOutputResource = (resourceName: string): string => {
 export const webResourceLocation = {
   setContext,
   uiExtensionResource,
+  uiExtensionResourceBaseUrl,
   nodeOutputResource,
 };

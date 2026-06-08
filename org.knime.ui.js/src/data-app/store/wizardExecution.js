@@ -476,8 +476,10 @@ export const actions = {
       });
       return { errorResponse };
     }
-    // set resource base url because it currently includes the jobId
-    let resourceBaseUrl = webResourceLocation.uiExtensionResource("");
+    // The base URL that resource paths are appended to. Consumers append a
+    // leading-slash-prefixed path, so this must not end with a slash — otherwise
+    // the resulting double slash can be rejected by the resource server (NXT-4139).
+    let resourceBaseUrl = webResourceLocation.uiExtensionResourceBaseUrl();
     if (isPageBuilderLoaded(this)) {
       dispatch(
         "pagebuilder/setResourceBaseUrl",
