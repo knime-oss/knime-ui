@@ -5,7 +5,7 @@ Bundle-SymbolicName: org.knime.ui.java;singleton:=true
 Bundle-Version: 5.12.0.qualifier
 Export-Package: org.knime.ui.java.api,
  org.knime.ui.java.util
-Require-Bundle: com.equo.chromium;bundle-version="138.0.7",
+Require-Bundle: com.equo.chromium;bundle-version="128.0.9",
  com.equo.comm.api;bundle-version="[3.0.0,4.0.0)",
  com.equo.middleware.api;bundle-version="[3.0.0,4.0.0)",
  com.fasterxml.jackson.core.jackson-annotations;bundle-version="[2.11.0,3.0.0)",
