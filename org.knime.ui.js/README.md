@@ -22,13 +22,16 @@ pnpm install
 ### Run the development server
 
 ```sh
-pnpm dev          # starts editor dev server (port 3000)
+pnpm dev          # starts editor dev server (for default port, see below)
 pnpm dev:editor   # same as above
-pnpm dev:data-app # starts data app dev server (port 3001)
+pnpm dev:data-app # starts data app dev server (for default port, see below)
 ```
 
 This includes hot-reloading, so code changes will be visible in the app
-immediately.
+immediately. In addition, you can set in the `.env` file:
+
+- `KNIME_EDITOR_PORT` variable with default `3000`
+- `KNIME_DATA_APP_PORT` variable with default `3001`
 
 The UI can be loaded in either the "Desktop AP" (the standalone desktop
 application) or in your web browser of choice.
@@ -133,8 +136,8 @@ hub instance and the credentials to access it.
 Obtain an application password and ID via
 `https://hubdev.knime.com/<YOUR_HUBDEV_USER>/settings/application-passwords`.
 
-For the frontend, set the environment variables `VITE_HUB_API_URL`,
-`VITE_HUB_AUTH_USER` and `VITE_HUB_AUTH_PASS` in `.env`. See
+For the frontend, set the environment variables `KNIME_HUB_API_URL`,
+`KNIME_HUB_AUTH_USER` and `KNIME_HUB_AUTH_PASS` in `.env`. See
 the provided `.env.example` file for an example. This will setup a local vite
 server proxy that can easily make requests to the hub without running into CORS issues.
 
@@ -142,9 +145,9 @@ server proxy that can easily make requests to the hub without running into CORS 
 
 Instruct the frontend where to reach the websocket server:
 
-- Adjust the value of the `VITE_BROWSER_DEV_WS_URL` variable to match the url
+- Adjust the value of the `KNIME_BROWSER_DEV_WS_URL` variable to match the url
   and port of the running websocket server.
-- Adjust the value of the `VITE_BROWSER_DEV_HTTP_URL` variable to match the url
+- Adjust the value of the `KNIME_BROWSER_DEV_HTTP_URL` variable to match the url
   and port of the running http/websocket-server. Required to make ui-extensions
   (node dialogs, node views, port views, ...) work.
 
@@ -165,8 +168,7 @@ gateway.executor/README.md](https://github.com/knime/knime-com-gateway/blob/mast
 Only relevant if you need to develop for both knime-ui and the ap-loader
 application: in addition to the above, you need to set in your `.env` file:
 
-- `VITE_BROWSER_DEV_MODE_EMBEDDED` variable to `true`
-- `VITE_APP_PORT` to `3001` (because ap-loader will be running on port 3000)
+- `KNIME_BROWSER_DEV_MODE_EMBEDDED` variable to `true`
 
 ---
 
@@ -240,7 +242,7 @@ An alternative way to do it would be:
 
 Set the `KNIME_LOG_LEVEL` item to `verbose` in the `localStorage` and then refresh the AP.
 
-Alternatively, set the `VITE_LOG_LEVEL` env variable to `verbose` in the `.env` file and then restart the dev server and restart the AP.
+Alternatively, set the `KNIME_LOG_LEVEL` env variable to `verbose` in the `.env` file and then restart the dev server and restart the AP.
 
 This will enable detailed logs in the DevTools Console.
 
