@@ -7,7 +7,7 @@ import {
   type UploadItemStatus,
   useAutoCloseOnCompletion,
 } from "@knime/components";
-import { useFileUpload } from "@knime/hub-features";
+import { useFileUpload } from "@knime/product-features/data-transfer";
 import { rfcErrors } from "@knime/product-features/rfc-errors";
 import { knimeFileFormats, promise as promiseUtils } from "@knime/utils";
 
@@ -45,7 +45,7 @@ export const useSpaceUploadsStore = defineStore("space.uploads", () => {
     isPreparingUpload,
     totalFilesBeingPrepared,
     start,
-    uploadItems,
+    uploadQueue,
     cancel,
     resetState,
     removeItem,
@@ -225,7 +225,7 @@ export const useSpaceUploadsStore = defineStore("space.uploads", () => {
   };
 
   useAutoCloseOnCompletion<UploadItemStatus>({
-    items: uploadItems,
+    items: uploadQueue,
     completedStatus: "complete",
     close: closeUploadsPanel,
   });
@@ -284,10 +284,10 @@ export const useSpaceUploadsStore = defineStore("space.uploads", () => {
     isPreparingUpload,
     totalFilesBeingPrepared,
     hasActiveUpload: computed(
-      () => hasActiveUpload.value && uploadItems.value.length > 0,
+      () => hasActiveUpload.value && uploadQueue.value.length > 0,
     ),
     hasPendingUploads,
-    uploadItems,
+    uploadItems: uploadQueue,
     startUpload,
     uploadFiles,
     cancelUpload: cancel,

@@ -3,13 +3,14 @@ import { type UnwrapRef, reactive, readonly, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { useFileDialog } from "@vueuse/core";
 
-import { rfcErrors, useFileUpload } from "@knime/product-features/rfc-errors";
+import type { useFileUpload } from "@knime/product-features/data-transfer";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 
 import type { DestinationPickerResult } from "@/components/spaces/DestinationPicker/useDestinationPicker";
 import { getToastsProvider } from "@/plugins/toasts";
 import { mockStores } from "@/test/utils/mockStores";
 
-type UploadItems = UnwrapRef<ReturnType<typeof useFileUpload>["uploadItems"]>;
+type UploadItems = UnwrapRef<ReturnType<typeof useFileUpload>["uploadQueue"]>;
 
 type CallbackNames = "onUploadQueueSizeExceeded" | "onFileUploadComplete";
 const useFileUploadFeatureMockCallbacks = {
@@ -23,7 +24,7 @@ const useFileUploadFeatureMockCallbacks = {
 };
 
 const useFileUploadFeatureMock = {
-  uploadItems: ref<UploadItems>([]),
+  uploadQueue: ref<UploadItems>([]),
   start: vi.fn().mockResolvedValue(["uploadId1", "uploadId2"]),
   cancel: vi.fn(),
   resetState: vi.fn(),
@@ -33,7 +34,7 @@ const useFileUploadFeatureMock = {
   unprocessedUploads: readonly(reactive(new Set())),
 };
 
-vi.mock("@knime/hub-features", async (importOriginal) => {
+vi.mock("@knime/product-features/data-transfer", async (importOriginal) => {
   const actual = await importOriginal();
 
   return {
@@ -172,7 +173,7 @@ describe("space::uploads", () => {
     expect(spaceUploadsStore.hasActiveUpload).toBe(false);
     spaceUploadsStore.startUpload();
     expect(spaceUploadsStore.hasActiveUpload).toBe(false);
-    useFileUploadFeatureMock.uploadItems.value = mockUploadItems;
+    useFileUploadFeatureMock.uploadQueue.value = mockUploadItems;
     expect(spaceUploadsStore.hasActiveUpload).toBe(true);
   });
 
@@ -281,7 +282,7 @@ describe("space::uploads", () => {
   it("should allow closing the uploads panel", () => {
     const { spaceUploadsStore } = setupStore();
     spaceUploadsStore.startUpload();
-    useFileUploadFeatureMock.uploadItems.value = mockUploadItems;
+    useFileUploadFeatureMock.uploadQueue.value = mockUploadItems;
     expect(spaceUploadsStore.hasActiveUpload).toBe(true);
     spaceUploadsStore.closeUploadsPanel();
     expect(spaceUploadsStore.hasActiveUpload).toBe(false);
@@ -354,7 +355,7 @@ describe("space::uploads", () => {
     expect(useAutoCloseOnCompletionMock).toHaveBeenCalledWith({
       close: expect.any(Function),
       completedStatus: "complete",
-      items: useFileUploadFeatureMock.uploadItems,
+      items: useFileUploadFeatureMock.uploadQueue,
     });
   });
 });

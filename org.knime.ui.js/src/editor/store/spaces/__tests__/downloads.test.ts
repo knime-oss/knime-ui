@@ -14,7 +14,7 @@ const { useDownloadArtifactMock, useAutoCloseOnCompletionMock } = vi.hoisted(
   }),
 );
 
-vi.mock("@knime/hub-features", async (importOriginal) => {
+vi.mock("@knime/product-features/data-transfer", async (importOriginal) => {
   const actual = (await importOriginal()) as any;
   return {
     ...actual,

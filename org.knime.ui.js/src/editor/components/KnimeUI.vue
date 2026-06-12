@@ -11,11 +11,7 @@ import {
 import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 
-import {
-  DownloadProgressPanel,
-  HintProvider,
-  useBeforeUnload,
-} from "@knime/components";
+import { HintProvider, useBeforeUnload } from "@knime/components";
 import { KdsDynamicModalProvider } from "@knime/kds-components";
 import { ToastStack } from "@knime/product-features/toasts";
 import { getMetaOrCtrlKey, promise as promiseUtils } from "@knime/utils";
@@ -61,10 +57,12 @@ import ChangeLinkVariantModal from "./workflowEditor/ChangeLinkVariantModal.vue"
  * Defines the router outlet
  */
 
+const dataTransferModule = import("@knime/product-features/data-transfer");
 const UploadProgressPanel = defineAsyncComponent(() =>
-  import("@knime/components").then(
-    ({ UploadProgressPanel }) => UploadProgressPanel,
-  ),
+  dataTransferModule.then(({ UploadProgressPanel }) => UploadProgressPanel),
+);
+const DownloadProgressPanel = defineAsyncComponent(() =>
+  dataTransferModule.then(({ DownloadProgressPanel }) => DownloadProgressPanel),
 );
 
 if (performanceTracker.isCanvasPerfMode()) {

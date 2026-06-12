@@ -57,8 +57,8 @@ importers:
         specifier: 0.8.2
         version: 0.8.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.32(typescript@5.8.3))
       '@knime/product-features':
-        specifier: ^0.4.0
-        version: 0.4.0(@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))
+        specifier: ^0.4.1
+        version: 0.4.1(@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))
       '@knime/rich-text-editor':
         specifier: ^1.8.23
         version: 1.8.23(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.32(typescript@5.8.3))
@@ -1452,8 +1452,8 @@ packages:
     peerDependencies:
       consola: 3.x
 
-  '@knime/product-features@0.4.0':
-    resolution: {integrity: sha512-LNNaKZvDOBI3jYReAJ+vl/O8l69M0lYfYpBSiB6um6Az2mby2b1sVYPCcecz10khnCUxtYia/TIieHiJ93mxNg==}
+  '@knime/product-features@0.4.1':
+    resolution: {integrity: sha512-2+jgx7jy0TWTlsHTcO/PQm73lBI2qNV+nIVOKOBW+h+It0CFuX7MvA/rQ96D1daVIugibzcK6nT8OmqwhGIdpw==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
       '@knime/kds-components': ^0.30.3
@@ -7557,7 +7557,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@knime/product-features@0.4.0(@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))':
+  '@knime/product-features@0.4.1(@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))':
     dependencies:
       '@knime/kds-components': 0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))
       '@knime/kds-styles': 0.30.3

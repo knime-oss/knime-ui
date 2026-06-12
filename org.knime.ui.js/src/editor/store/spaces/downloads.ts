@@ -3,7 +3,7 @@ import { API } from "@api";
 import { defineStore } from "pinia";
 
 import { type DownloadItem, useAutoCloseOnCompletion } from "@knime/components";
-import { useDownloadArtifact } from "@knime/hub-features";
+import { useDownloadArtifact } from "@knime/product-features/data-transfer";
 import { rfcErrors } from "@knime/product-features/rfc-errors";
 import type { NamedItemVersion } from "@knime/product-features/versions";
 
