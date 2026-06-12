@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 
 import type { DownloadItem } from "@knime/components";
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 
 import { getToastsProvider } from "@/plugins/toasts";
 import { mockStores } from "@/test/utils/mockStores";

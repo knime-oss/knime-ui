@@ -14,10 +14,10 @@ import { useRoute, useRouter } from "vue-router";
 import {
   DownloadProgressPanel,
   HintProvider,
-  ToastStack,
   useBeforeUnload,
 } from "@knime/components";
 import { KdsDynamicModalProvider } from "@knime/kds-components";
+import { ToastStack } from "@knime/product-features/toasts";
 import { getMetaOrCtrlKey, promise as promiseUtils } from "@knime/utils";
 
 import BlockUi from "@/components/application/BlockUi.vue";

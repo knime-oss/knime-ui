@@ -1,8 +1,9 @@
-import { type HubAvatarData, rfcErrors } from "@knime/hub-features";
+import { type HubAvatarData } from "@knime/hub-features";
 import {
   type FetchOptions,
   createHttpClient,
 } from "@knime/hub-features/http-client";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 import { VERSION_DEFAULT_LIMIT } from "@knime/product-features/versions";
 import type {
   AssignedLabel,

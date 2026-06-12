@@ -7,7 +7,8 @@ import {
   type UploadItemStatus,
   useAutoCloseOnCompletion,
 } from "@knime/components";
-import { rfcErrors, useFileUpload } from "@knime/hub-features";
+import { useFileUpload } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 import { knimeFileFormats, promise as promiseUtils } from "@knime/utils";
 
 import { useDestinationPicker } from "@/components/spaces/DestinationPicker/useDestinationPicker";

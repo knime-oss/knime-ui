@@ -3,7 +3,6 @@ import { useRouter } from "vue-router";
 
 import type { FileExplorerItem } from "@knime/components";
 import { useKdsDynamicModal } from "@knime/kds-components";
-import TrashIcon from "@knime/styles/img/icons/trash.svg";
 
 import { getToastsProvider } from "@/plugins/toasts";
 import { getToastPresets } from "@/services/toastPresets";
@@ -88,7 +87,7 @@ export const useDeleteItems = (options: UseDeleteItemsOptions) => {
           autoRemove: true,
           buttons: [
             {
-              icon: TrashIcon,
+              icon: "trash",
               text: "Show trash",
               callback: async () => {
                 const url = await determineTrashUrl(

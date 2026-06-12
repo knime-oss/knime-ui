@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import consola from "consola";
 
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 
 import { useVersionsApi } from "../useVersionsApi";
 

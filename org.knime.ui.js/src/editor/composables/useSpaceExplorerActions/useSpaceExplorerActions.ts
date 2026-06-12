@@ -449,7 +449,7 @@ export const useSpaceExplorerActions = (
               buttons: [
                 {
                   text: revealActionMetadata.label,
-                  icon: revealActionMetadata.icon,
+                  icon: revealActionMetadata.kdsIcon,
                   callback: () => {
                     revealMultipleItems({
                       providerId: uploadResult.destinationProviderId,

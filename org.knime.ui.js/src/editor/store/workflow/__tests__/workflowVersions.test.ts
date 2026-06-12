@@ -5,7 +5,7 @@ import { flushPromises } from "@vue/test-utils";
 import { API } from "@api";
 import { useRouter } from "vue-router";
 
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 import {
   CURRENT_STATE_VERSION,
   type ItemSavepoint,

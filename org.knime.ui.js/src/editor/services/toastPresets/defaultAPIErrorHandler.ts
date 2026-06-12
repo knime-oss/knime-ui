@@ -1,5 +1,8 @@
-import type { Toast, ToastServiceProvider } from "@knime/components";
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
+import type {
+  Toast,
+  ToastServiceProvider,
+} from "@knime/product-features/toasts";
 
 import { isValidAPIError } from "@/api/gateway-api/generated-exceptions";
 import { isValidDate } from "@/lib/date-time";

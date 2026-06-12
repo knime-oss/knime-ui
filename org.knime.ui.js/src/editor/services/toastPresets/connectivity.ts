@@ -1,4 +1,4 @@
-import type { ToastServiceProvider } from "@knime/components";
+import type { ToastServiceProvider } from "@knime/product-features/toasts";
 
 import { type ToastPresetHandler } from "./types";
 import { removeAllToastsByIds } from "./utils";

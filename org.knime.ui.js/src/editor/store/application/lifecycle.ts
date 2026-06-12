@@ -5,7 +5,7 @@ import { defineStore } from "pinia";
 import { type Router } from "vue-router";
 
 import { setupHints } from "@knime/components";
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 import { sleep } from "@knime/utils";
 

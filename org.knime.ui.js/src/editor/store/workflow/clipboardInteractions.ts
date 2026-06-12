@@ -1,8 +1,5 @@
-import { shallowRef } from "vue";
 import { API } from "@api";
 import { defineStore } from "pinia";
-
-import CopyIcon from "@knime/styles/img/icons/copy.svg";
 
 import type { XY } from "@/api/gateway-api/generated-api";
 import { createAbortablePromise } from "@/api/utils";
@@ -22,7 +19,7 @@ const showFallbackToast = (clipboardContent: string) => {
       "If you want to paste the data into a different Analytics Platform you need to copy the data in JSON format.",
     buttons: [
       {
-        icon: shallowRef(CopyIcon),
+        icon: "copy",
         text: " Copy data in JSON format",
         callback: () => {
           navigator.clipboard.writeText(clipboardContent).then(() => {

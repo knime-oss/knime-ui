@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 
-import type { Toast } from "@knime/components";
+import type { Toast } from "@knime/product-features/toasts";
 
 import { ComponentPlaceholder, Node } from "@/api/gateway-api/generated-api";
 import { getToastsProvider } from "@/plugins/toasts";

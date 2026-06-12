@@ -2,6 +2,7 @@ import { watch } from "vue";
 import { storeToRefs } from "pinia";
 import { type Router, useRouter } from "vue-router";
 
+import type { KdsIconName } from "@knime/kds-components";
 import EyeIcon from "@knime/styles/img/icons/eye.svg";
 
 import type {
@@ -286,6 +287,9 @@ export const useRevealInSpaceExplorer = (router?: Router) => {
     revealActionMetadata: {
       label: "Reveal in space explorer",
       icon: EyeIcon,
+      // Once context menus are migrated to Kds, `icon` and `kdsIcon` will be
+      // identical, and only `icon` can be used.
+      kdsIcon: "eye" as KdsIconName,
     },
     revealMultipleItems,
     revealSingleItem,

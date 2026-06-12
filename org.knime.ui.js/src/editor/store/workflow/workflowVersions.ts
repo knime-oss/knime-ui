@@ -6,8 +6,8 @@ import { merge } from "es-toolkit/object";
 import { defineStore } from "pinia";
 import { useRouter } from "vue-router";
 
-import { rfcErrors } from "@knime/hub-features";
 import { useKdsDynamicModal } from "@knime/kds-components";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 import type {
   ItemSavepoint,
   NamedItemVersion,

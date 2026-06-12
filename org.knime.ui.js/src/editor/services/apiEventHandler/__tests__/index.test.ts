@@ -11,7 +11,7 @@ import { ref } from "vue";
 import { API } from "@api";
 import type { Router } from "vue-router";
 
-import type { ToastServiceProvider } from "@knime/components";
+import type { ToastServiceProvider } from "@knime/product-features/toasts";
 
 import type { DesktopEventHandlers } from "@/api/desktop-api";
 import { notifyPatch } from "@/api/events/event-syncer";

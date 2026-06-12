@@ -1,4 +1,4 @@
-import { ToastServiceProvider } from "@knime/components";
+import { ToastServiceProvider } from "@knime/product-features/toasts";
 
 let __toastsProviderSingleton: ToastServiceProvider | null = null;
 

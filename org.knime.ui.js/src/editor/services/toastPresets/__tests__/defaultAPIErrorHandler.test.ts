@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 
 import { getToastsProvider } from "@/plugins/toasts";
 import { defaultAPIErrorHandler } from "../defaultAPIErrorHandler";
 
-vi.mock("@knime/hub-features", async (importOriginal) => {
+vi.mock("@knime/product-features/rfc-errors", async (importOriginal) => {
   const actual = await importOriginal();
 
   return {

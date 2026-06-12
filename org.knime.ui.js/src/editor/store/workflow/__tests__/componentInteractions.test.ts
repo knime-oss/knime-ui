@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { API } from "@api";
 
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 
 import type { NameCollisionHandling } from "@/api/custom-types";
 import {
@@ -22,7 +22,7 @@ import { mockStores } from "@/test/utils/mockStores";
 
 const mockedAPI = deepMocked(API);
 
-vi.mock("@knime/hub-features", async (importOriginal) => {
+vi.mock("@knime/product-features/rfc-errors", async (importOriginal) => {
   const actual = await importOriginal();
 
   return {

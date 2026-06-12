@@ -3,7 +3,7 @@ import { type UnwrapRef, reactive, readonly, ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { useFileDialog } from "@vueuse/core";
 
-import { rfcErrors, useFileUpload } from "@knime/hub-features";
+import { rfcErrors, useFileUpload } from "@knime/product-features/rfc-errors";
 
 import type { DestinationPickerResult } from "@/components/spaces/DestinationPicker/useDestinationPicker";
 import { getToastsProvider } from "@/plugins/toasts";

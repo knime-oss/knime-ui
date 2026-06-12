@@ -1,4 +1,4 @@
-import type { ToastServiceProvider } from "@knime/components";
+import type { ToastServiceProvider } from "@knime/product-features/toasts";
 
 import { defaultAPIErrorHandler } from "./defaultAPIErrorHandler";
 import type { ToastPresetErrorHandler } from "./types";

@@ -13,7 +13,7 @@ import { API } from "@api";
 import { createRouter, createWebHistory } from "vue-router";
 
 import { setupHints } from "@knime/components";
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 
 import { isBrowser, isDesktop, runInEnvironment } from "@/environment";
@@ -32,7 +32,7 @@ vi.mock("@/components/workflowEditor/SVGKanvas/util/generateWorkflowPreview");
 const mockedAPI = deepMocked(API);
 
 vi.mock("@/environment");
-vi.mock("@knime/hub-features", async (importOriginal) => {
+vi.mock("@knime/product-features/rfc-errors", async (importOriginal) => {
   const actual = await importOriginal();
 
   return {

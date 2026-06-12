@@ -1,7 +1,7 @@
 import type { VNode } from "vue";
 
-import type { ToastServiceProvider } from "@knime/components";
-import { rfcErrors } from "@knime/hub-features";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
+import type { ToastServiceProvider } from "@knime/product-features/toasts";
 
 import { isValidAPIError } from "@/api/gateway-api/generated-exceptions";
 

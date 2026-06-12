@@ -1,4 +1,4 @@
-import type { ToastServiceProvider } from "@knime/components";
+import type { ToastServiceProvider } from "@knime/product-features/toasts";
 
 import { KaiQuickActionError } from "@/api/gateway-api/generated-api";
 

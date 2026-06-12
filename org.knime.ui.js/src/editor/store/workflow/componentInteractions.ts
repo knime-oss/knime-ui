@@ -1,9 +1,7 @@
 import { API } from "@api";
 import { defineStore } from "pinia";
 
-import { rfcErrors } from "@knime/hub-features";
-import ListIcon from "@knime/styles/img/icons/list-thumbs.svg";
-import LoadIcon from "@knime/styles/img/icons/load.svg";
+import { rfcErrors } from "@knime/product-features/rfc-errors";
 
 import type { NameCollisionHandling } from "@/api/custom-types.ts";
 import {
@@ -178,7 +176,7 @@ export const useComponentInteractionsStore = defineStore(
           type: "success",
           buttons: [
             {
-              icon: ListIcon,
+              icon: "list",
               text: "Reveal in space explorer",
               callback: () => {
                 $toast.remove(toastId);
@@ -454,7 +452,7 @@ export const useComponentInteractionsStore = defineStore(
             message: withUpdateDisclaimer,
             buttons: [
               {
-                icon: LoadIcon,
+                icon: "reload",
                 text: hasExecutedNodes ? "Reset and update" : "Update",
                 callback: async () => {
                   this.clearComponentUpdateToasts();
