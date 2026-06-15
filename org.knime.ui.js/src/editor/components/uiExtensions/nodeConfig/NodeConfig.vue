@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useEventListener } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 
-import { ToastStack } from "@knime/components";
+import { ToastStack } from "@knime/product-features/toasts";
 
 import ManageVersionsWrapper from "@/components/workflowVersions/ManageVersionsWrapper.vue";
 import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
