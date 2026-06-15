@@ -230,6 +230,10 @@ const onTransformEnd = (bounds: Bounds) => {
 const keyboardTransformActive = ref(false);
 useMagicKeys({
   onEventFired: (event) => {
+    if (isEditing.value) {
+      return;
+    }
+
     const keys = [
       event.key === "ArrowUp",
       event.key === "ArrowDown",
