@@ -15,9 +15,10 @@ try {
     node('maven && java21 && large') {
         knimetools.defaultTychoBuild(updateSiteProject: 'org.knime.update.ui')
 
-        junit '**/test-results/junit.xml'
+        if (!params.SKIP_TESTS) {
+            junit '**/test-results/junit.xml'
+        }
         owasp.sendNodeJSSBOMs(readMavenPom(file: 'pom.xml').properties['revision'])
-        // knimetools.processAuditResults()
 
         stage('Sonarqube analysis') {
             withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
