@@ -34,6 +34,29 @@ export const buildNodeOutputResourceUrl = (
 ): string =>
   encodeURI(
     context.httpResourceUri
-      ? `${context.httpResourceUri}/output-resources/${resourceName}`
-      : `${context.restAPIBaseURL}/jobs/${context.jobId}/output-resources/${resourceName}`,
+      ? `${stripTrailingSlashes(
+          context.httpResourceUri,
+        )}/output-resources/${resourceName}`
+      : `${stripTrailingSlashes(context.restAPIBaseURL)}/jobs/${
+          context.jobId
+        }/output-resources/${resourceName}`,
   );
+
+/**
+ * URL for the legacy (wizard) report download. When the http-proxy is available the
+ * report is served directly by the executor's GatewayServer at `/legacy-report/{format}`;
+ * otherwise it falls back to the legacy gateway REST endpoint.
+ */
+export const buildLegacyReportUrl = (
+  context: WebResourceContext,
+  format: string,
+): string => {
+  const encodedFormat = encodeURIComponent(format);
+  return context.httpResourceUri
+    ? `${stripTrailingSlashes(
+        context.httpResourceUri,
+      )}/legacy-report/${encodedFormat}`
+    : `${stripTrailingSlashes(context.restAPIBaseURL)}/jobs/${
+        context.jobId
+      }/workflow/wizard/report?format=${encodedFormat}`;
+};

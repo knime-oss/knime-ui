@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   type WebResourceContext,
+  buildLegacyReportUrl,
   buildNodeOutputResourceUrl,
   buildUiExtensionResourceBaseUrl,
   buildUiExtensionResourceUrl,
@@ -80,6 +81,72 @@ describe("web-resource-urls", () => {
     it("builds an output-resources URL from the REST API base", () => {
       expect(buildNodeOutputResourceUrl(restContext, "out.csv")).toBe(
         "http://example.com/jobs/job123/output-resources/out.csv",
+      );
+    });
+
+    it("keeps a single slash when the context provides trailing slashes", () => {
+      expect(
+        buildNodeOutputResourceUrl(
+          {
+            ...httpResourceContext,
+            restAPIBaseURL: "http://example.com/",
+            httpResourceUri: "http://httpresource.uri/",
+          },
+          "out.csv",
+        ),
+      ).toBe("http://httpresource.uri/output-resources/out.csv");
+    });
+
+    it("keeps a single slash for REST fallback URLs with trailing slashes", () => {
+      expect(
+        buildNodeOutputResourceUrl(
+          {
+            ...restContext,
+            restAPIBaseURL: "http://example.com/",
+          },
+          "out.csv",
+        ),
+      ).toBe("http://example.com/jobs/job123/output-resources/out.csv");
+    });
+  });
+
+  describe("buildLegacyReportUrl", () => {
+    it("falls back to the legacy REST report endpoint", () => {
+      expect(buildLegacyReportUrl(restContext, "PDF")).toBe(
+        "http://example.com/jobs/job123/workflow/wizard/report?format=PDF",
+      );
+    });
+
+    it("uses the http-proxy legacy-report path when available", () => {
+      expect(buildLegacyReportUrl(httpResourceContext, "PDF")).toBe(
+        "http://httpresource.uri/legacy-report/PDF",
+      );
+    });
+
+    it("keeps a single slash when the context provides trailing slashes", () => {
+      expect(
+        buildLegacyReportUrl(
+          {
+            ...httpResourceContext,
+            restAPIBaseURL: "http://example.com/",
+            httpResourceUri: "http://httpresource.uri/",
+          },
+          "PDF",
+        ),
+      ).toBe("http://httpresource.uri/legacy-report/PDF");
+    });
+
+    it("keeps a single slash for REST fallback URLs with trailing slashes", () => {
+      expect(
+        buildLegacyReportUrl(
+          {
+            ...restContext,
+            restAPIBaseURL: "http://example.com/",
+          },
+          "PDF",
+        ),
+      ).toBe(
+        "http://example.com/jobs/job123/workflow/wizard/report?format=PDF",
       );
     });
   });

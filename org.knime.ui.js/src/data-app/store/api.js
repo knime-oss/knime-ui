@@ -177,7 +177,7 @@ export const getters = {
       if (!state.jobId) {
         return null;
       }
-      return `${API_BASE_URL}/jobs/${state.jobId}/workflow/wizard/report?format=${format}`;
+      return webResourceLocation.legacyReport(format);
     },
   uploadResourceLink:
     (state) =>

@@ -1,5 +1,6 @@
 import {
   type WebResourceContext,
+  buildLegacyReportUrl,
   buildNodeOutputResourceUrl,
   buildUiExtensionResourceBaseUrl,
   buildUiExtensionResourceUrl,
@@ -63,9 +64,19 @@ const nodeOutputResource = (resourceName: string): string => {
   return buildNodeOutputResourceUrl(__context, resourceName);
 };
 
+const legacyReport = (format: string): string => {
+  if (!__context) {
+    logNoContextFound("legacyReport", { format });
+    return "";
+  }
+
+  return buildLegacyReportUrl(__context, format);
+};
+
 export const webResourceLocation = {
   setContext,
   uiExtensionResource,
   uiExtensionResourceBaseUrl,
   nodeOutputResource,
+  legacyReport,
 };
