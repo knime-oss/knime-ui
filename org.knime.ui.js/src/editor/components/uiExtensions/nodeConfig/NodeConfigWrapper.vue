@@ -103,6 +103,10 @@ const discardSettings = () => {
  * Panel headline actions
  */
 const panelHeadlineTrailingActions = computed(() => {
+  if (!areControlsVisible.value) {
+    return [];
+  }
+
   const actions: KdsPanelHeadlineTrailingAction[] = [];
 
   if (canBeEnlarged.value) {
@@ -251,7 +255,7 @@ const panelFooterTrailingActions = computed(() => {
   <KdsPanel
     :body-variant="isUIExtensionLoading ? 'padded' : 'plain'"
     body-overflow="hidden"
-    :headline="nodeName"
+    :headline="areControlsVisible ? nodeName : undefined"
     :headline-trailing-actions="panelHeadlineTrailingActions"
     :footer-leading-actions="panelFooterLeadingActions"
     :footer-trailing-actions="panelFooterTrailingActions"

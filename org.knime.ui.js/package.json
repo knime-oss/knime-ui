@@ -137,7 +137,6 @@
       "@knime/knime-ui-table@0.5.22>@knime/components": "1.33.0",
       "@typescript-eslint/utils": "^8.56.0",
       "brace-expansion@>=5.0.0 <5.0.6": ">=5.0.6",
-      "dompurify@>=3.0.0 <3.4.0": ">=3.4.0",
       "lodash-es@>=4.0.0 <=4.18.1": ">=4.18.1",
       "lodash@>=4.0.0 <=4.18.1": ">=4.18.1",
       "minimatch@<3.1.4": ">=3.1.4",
@@ -148,7 +147,10 @@
       "@xmldom/xmldom@<0.8.12": ">=0.8.12",
       "@xmldom/xmldom@<0.8.13": ">=0.8.13",
       "uuid@<14.0.0": ">=14.0.0",
-      "postcss@<8.5.10": ">=8.5.10"
+      "postcss@<8.5.10": ">=8.5.10",
+      "dompurify@>=3.0.0 <=3.4.7": ">=3.4.8",
+      "markdown-it@<=14.1.1": ">=14.2.0",
+      "ws@>=8.0.0 <8.21.0": ">=8.21.0"
     },
     "onlyBuiltDependencies": [
       "esbuild",
