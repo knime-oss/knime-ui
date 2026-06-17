@@ -50,17 +50,17 @@ importers:
         specifier: ^1.29.0
         version: 1.29.0(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.32(typescript@5.8.3))
       '@knime/kds-components':
-        specifier: 0.30.3
-        version: 0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))
+        specifier: 0.31.4
+        version: 0.31.4(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))
       '@knime/kds-styles':
-        specifier: 0.30.3
-        version: 0.30.3
+        specifier: 0.31.4
+        version: 0.31.4
       '@knime/knime-ui-table':
         specifier: 0.8.2
         version: 0.8.2(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.32(typescript@5.8.3))
       '@knime/product-features':
-        specifier: ^0.4.1
-        version: 0.4.1(@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))
+        specifier: ^0.4.2
+        version: 0.4.2(@knime/kds-components@0.31.4(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))
       '@knime/rich-text-editor':
         specifier: ^1.8.23
         version: 1.8.23(@fontsource/roboto-mono@5.2.8)(@fontsource/roboto@5.2.8)(@popperjs/core@2.11.8)(consola@3.4.2)(focus-trap@7.6.4)(vue@3.5.32(typescript@5.8.3))
@@ -1419,8 +1419,8 @@ packages:
       consola: 3.x
       vue: ~3.5.0
 
-  '@knime/kds-components@0.30.3':
-    resolution: {integrity: sha512-uPugXTxrIpFBn4dQLdgX08pmJGbvwUX+i44HuJNE8tz/WdafBVwCdQWQVBBx/j/uAmsvt6N6mSDFaJ23j8yiyQ==}
+  '@knime/kds-components@0.31.4':
+    resolution: {integrity: sha512-G28wav8j1TkGoamlq+wPVQ+OEeUJ69WVj48sNEccmFrXacrZpAk20KupG6Pfnox22ok2Iv1CXkoHbtbGSwFh7g==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
       '@vueuse/core': ~13.8.0
@@ -1433,8 +1433,8 @@ packages:
       '@vueuse/core': ~13.8.0
       vue: ~3.5.0
 
-  '@knime/kds-styles@0.30.3':
-    resolution: {integrity: sha512-gb83VJxqgezSkA064owS12VlVsXP3/vjhacnjYA8NOHB1cxCvaJvD04Tl9c6suh+GTZo2UF05rzualTl0iMGAA==}
+  '@knime/kds-styles@0.31.4':
+    resolution: {integrity: sha512-MmGaOiANai/lNx1DJg+7xXjFSy8SEvcha+YVyWUMGDJYAx+mPwkVoS89HiWyBXNNo1kPhtaBW4QV48THQZ13Yw==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
 
   '@knime/kds-styles@0.5.2':
@@ -1454,11 +1454,11 @@ packages:
     peerDependencies:
       consola: 3.x
 
-  '@knime/product-features@0.4.1':
-    resolution: {integrity: sha512-2+jgx7jy0TWTlsHTcO/PQm73lBI2qNV+nIVOKOBW+h+It0CFuX7MvA/rQ96D1daVIugibzcK6nT8OmqwhGIdpw==}
+  '@knime/product-features@0.4.2':
+    resolution: {integrity: sha512-fYNA4ZsBikkzMZcHqXwnbLfYxFmCx8PkOF76eygOcXeJ/RG37FvNpUE8keROwuPycLWIDSyVXfYaRREjd/BPtw==}
     engines: {node: 24.10.0, npm: please-use-pnpm}
     peerDependencies:
-      '@knime/kds-components': ^0.30.3
+      '@knime/kds-components': ^0.31.0
       '@vueuse/core': ~13.8.0
       es-toolkit: ^1.46.1
       ofetch: ^1.5.1
@@ -4396,14 +4396,8 @@ packages:
   moo@0.5.2:
     resolution: {integrity: sha512-iSAJLHYKnX41mKcJKjqvnAN9sf0LMDTXDEvFv+ffuRR9a1MIuXLjMNL6EsnDHSkKLTWNqQQ5uo61P4EbU4NU+Q==}
 
-  motion-dom@12.38.0:
-    resolution: {integrity: sha512-pdkHLD8QYRp8VfiNLb8xIBJis1byQ9gPT3Jnh2jqfFtAsWUA3dEepDlsWe/xMpO8McV+VdpKVcp+E+TGJEtOoA==}
-
   motion-dom@12.40.0:
     resolution: {integrity: sha512-HxU3ZaBwNPVQUBQf1xxgq+7JrPNZvjLVxgbpEZL7RrWJnsxOf0/OM+yrHG9ogLQ31Do/r57Oz2gQWPK+6q62mg==}
-
-  motion-utils@12.36.0:
-    resolution: {integrity: sha512-eHWisygbiwVvf6PZ1vhaHCLamvkSbPIeAYxWUuL3a2PD/TROgE7FvfHWTIH4vMl798QLfMw15nRqIaRDXTlYRg==}
 
   motion-utils@12.39.0:
     resolution: {integrity: sha512-8nadJAJjTtqRkmRF36FoJTrywK9nnFmnPwnSMyxaOCU7GDjN9RTMJIxx9De8ErM+vpPhMccr/6fo5WciyQLnMQ==}
@@ -7486,9 +7480,9 @@ snapshots:
       - react
       - react-dom
 
-  '@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))':
+  '@knime/kds-components@0.31.4(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))':
     dependencies:
-      '@knime/kds-styles': 0.30.3
+      '@knime/kds-styles': 0.31.4
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@vueuse/core': 13.8.0(vue@3.5.32(typescript@5.8.3))
       consola: 3.4.2
@@ -7509,7 +7503,7 @@ snapshots:
       consola: 3.4.2
       vue: 3.5.32(typescript@5.8.3)
 
-  '@knime/kds-styles@0.30.3':
+  '@knime/kds-styles@0.31.4':
     dependencies:
       '@fontsource/roboto': 5.2.10
       '@fontsource/roboto-condensed': 5.2.8
@@ -7559,10 +7553,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@knime/product-features@0.4.1(@knime/kds-components@0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))':
+  '@knime/product-features@0.4.2(@knime/kds-components@0.31.4(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3)))(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(es-toolkit@1.45.1)(ofetch@1.5.1)(vue@3.5.32(typescript@5.8.3))':
     dependencies:
-      '@knime/kds-components': 0.30.3(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))
-      '@knime/kds-styles': 0.30.3
+      '@knime/kds-components': 0.31.4(@vueuse/core@13.8.0(vue@3.5.32(typescript@5.8.3)))(vue@3.5.32(typescript@5.8.3))
+      '@knime/kds-styles': 0.31.4
       '@knime/utils': 1.11.0(consola@3.4.2)
       '@vueuse/core': 13.8.0(vue@3.5.32(typescript@5.8.3))
       consola: 3.4.2
@@ -9969,8 +9963,8 @@ snapshots:
 
   framer-motion@12.38.0:
     dependencies:
-      motion-dom: 12.38.0
-      motion-utils: 12.36.0
+      motion-dom: 12.40.0
+      motion-utils: 12.39.0
       tslib: 2.8.1
 
   framer-motion@12.40.0:
@@ -10824,15 +10818,9 @@ snapshots:
   moo@0.5.2:
     optional: true
 
-  motion-dom@12.38.0:
-    dependencies:
-      motion-utils: 12.36.0
-
   motion-dom@12.40.0:
     dependencies:
       motion-utils: 12.39.0
-
-  motion-utils@12.36.0: {}
 
   motion-utils@12.39.0: {}
 
