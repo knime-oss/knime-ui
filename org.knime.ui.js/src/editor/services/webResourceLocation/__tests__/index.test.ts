@@ -104,6 +104,31 @@ describe("webResourceLocation", () => {
     });
   });
 
+  describe("uploadResource", () => {
+    beforeAll(() => setupEnvironmentMock("BROWSER"));
+
+    it("[BROWSER] returns the correct value", async () => {
+      const webResourceLocation = await setupWebResourceLocation();
+      expect(webResourceLocation.uploadResource("node-resource.txt")).toBe(
+        "http://example.com/jobs/job123/ostore/node-resource.txt",
+      );
+    });
+
+    it("[BROWSER] uses httpResourceUri when available", async () => {
+      const webResourceLocation = await setupWebResourceLocation({
+        context: {
+          jobId: "job123",
+          restAPIBaseURL: "http://example.com",
+          httpResourceUri: "http://httpresource.uri",
+        },
+      });
+
+      expect(webResourceLocation.uploadResource("node-resource.txt")).toBe(
+        "http://httpresource.uri/file-upload",
+      );
+    });
+  });
+
   describe("hintAsset", () => {
     it("[DESKTOP] is not supported", async () => {
       setupEnvironmentMock("DESKTOP");

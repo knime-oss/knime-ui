@@ -2,6 +2,7 @@ import {
   type WebResourceContext,
   buildNodeOutputResourceUrl,
   buildUiExtensionResourceUrl,
+  buildUploadResourceUrl,
 } from "@shared/web-resource-urls";
 
 import { runInEnvironment } from "@/environment";
@@ -94,9 +95,30 @@ const hintAsset = (url: string) => {
   });
 };
 
+const uploadResource = (resourceName: string) => {
+  return runInEnvironment({
+    DESKTOP: () => {
+      consola.warn(
+        "[uploadResource]: Not supported for Desktop AP yet (see NXT-4494)",
+      );
+      return "";
+    },
+
+    BROWSER: () => {
+      if (!__context) {
+        logNoContextFound("uploadResource", { resourceName });
+        return "";
+      }
+
+      return buildUploadResourceUrl(__context, resourceName);
+    },
+  });
+};
+
 export const webResourceLocation = {
   setContext,
   uiExtensionResource,
   nodeOutputResource,
   hintAsset,
+  uploadResource,
 };

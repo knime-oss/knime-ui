@@ -36,16 +36,21 @@ interface SelectionServiceParams {
   id: Identifiers;
 }
 
+const HTTP_OK_MIN = 200;
+const HTTP_OK_MAX = 300;
+
 export type PageBuilderStoreState = {
   projectId: string | null;
   disallowLegacyWidgets: boolean;
   onChange: (isDirty: boolean, isDefault: boolean) => void;
+  uploadAbortControllers: Record<string, AbortController>;
 };
 
 const state: PageBuilderStoreState = {
   projectId: null,
   disallowLegacyWidgets: true,
   onChange: () => {},
+  uploadAbortControllers: {},
 };
 
 const mutations = {
@@ -507,6 +512,100 @@ const getters = {
       const stubbedNodeId = removeComponentIdentifier(nodeId);
       const resourceName = `${resourceId}-${stubbedNodeId}`;
       return webResourceLocation.nodeOutputResource(resourceName);
+    },
+
+  uploadResource:
+    (state: PageBuilderStoreState) =>
+    ({
+      resource,
+      nodeId,
+      progressCallback,
+      abortController,
+    }: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      resource: File | Blob | { name?: string };
+      nodeId: string;
+      progressCallback?: (progress: number) => void;
+      abortController?: AbortController;
+    }) => {
+      const progress = progressCallback ?? (() => {});
+      let controller = abortController;
+      if (!controller) {
+        controller = new AbortController();
+        state.uploadAbortControllers[nodeId] = controller;
+      }
+
+      const stubbedNodeId = removeComponentIdentifier(nodeId).replace(
+        /:/g,
+        "-",
+      );
+      const resourceName = (resource as { name?: string }).name ?? "upload";
+      const url = webResourceLocation.uploadResource(
+        `${stubbedNodeId}-${resourceName}`,
+      );
+
+      return new Promise<
+        | {
+            response: { status: number; location: string | null };
+          }
+        | { errorResponse: { message?: string; cancelled?: boolean } }
+      >((resolve) => {
+        const xhr = new XMLHttpRequest();
+
+        xhr.upload.addEventListener("progress", (event) => {
+          if (event.lengthComputable) {
+            progress(Math.round((event.loaded * 100) / event.total));
+          }
+        });
+
+        xhr.addEventListener("load", () => {
+          if (xhr.status >= HTTP_OK_MIN && xhr.status < HTTP_OK_MAX) {
+            resolve({
+              response: {
+                status: xhr.status,
+                location: xhr.getResponseHeader("Location"),
+              },
+            });
+          } else {
+            resolve({
+              errorResponse: { message: xhr.statusText || "Upload failed" },
+            });
+          }
+        });
+
+        xhr.addEventListener("error", () =>
+          resolve({ errorResponse: { message: "Upload failed" } }),
+        );
+
+        xhr.addEventListener("abort", () =>
+          resolve({ errorResponse: { cancelled: true } }),
+        );
+
+        controller!.signal.addEventListener("abort", () => xhr.abort());
+
+        xhr.open("POST", url);
+        xhr.send(resource as XMLHttpRequestBodyInit);
+      });
+    },
+
+  cancelUploadResource:
+    (state: PageBuilderStoreState) =>
+    ({ nodeId }: { nodeId: string }) => {
+      state.uploadAbortControllers[nodeId]?.abort("Request cancelled.");
+      delete state.uploadAbortControllers[nodeId];
+    },
+
+  // resolves the upload link for, e.g., the File Upload Widget
+  uploadResourceLink:
+    () =>
+    ({ resourceId, nodeId }) => {
+      const stubbedNodeId = removeComponentIdentifier(nodeId).replace(
+        /:/g,
+        "-",
+      );
+      return webResourceLocation.uploadResource(
+        `${stubbedNodeId}-${resourceId}`,
+      );
     },
 
   // tableView will use this getter to get the resource location

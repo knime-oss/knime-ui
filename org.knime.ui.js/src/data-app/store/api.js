@@ -7,8 +7,6 @@
 import { API } from "@api";
 import { removeComponentIdentifier } from "@shared/node-id";
 
-import { API_BASE_URL } from "@knime/hub-features/http-client";
-
 import { webResourceLocation } from "@/services/webResourceLocation";
 
 const replaceColons = (nodeId) => nodeId.replace(/:/g, "-");
@@ -186,8 +184,8 @@ export const getters = {
         return null;
       }
       const stubbedNodeId = replaceColons(removeComponentIdentifier(nodeId));
-      return encodeURI(
-        `${API_BASE_URL}/jobs/${state.jobId}/ostore/${stubbedNodeId}-${resourceId}`,
+      return webResourceLocation.uploadResource(
+        `${stubbedNodeId}-${resourceId}`,
       );
     },
   uploadResource:
@@ -202,10 +200,10 @@ export const getters = {
         abortController = controller;
       }
       const stubbedNodeId = replaceColons(removeComponentIdentifier(nodeId));
-      const url = encodeURI(
-        `${API_BASE_URL}/jobs/${state.jobId}/ostore/${stubbedNodeId}-${resource.name}`,
+      const url = webResourceLocation.uploadResource(
+        `${stubbedNodeId}-${resource.name}`,
       );
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const xhr = new XMLHttpRequest();
         xhr.upload.addEventListener("progress", (e) => {
           if (e.lengthComputable) {
@@ -214,17 +212,26 @@ export const getters = {
         });
         xhr.addEventListener("load", () => {
           if (xhr.status >= HTTP_OK_MIN && xhr.status < HTTP_OK_MAX) {
-            resolve({ status: xhr.status });
+            resolve({
+              response: {
+                status: xhr.status,
+                location: xhr.getResponseHeader("Location"),
+              },
+            });
           } else {
-            reject(new Error(xhr.statusText || "Upload failed"));
+            resolve({
+              errorResponse: { message: xhr.statusText || "Upload failed" },
+            });
           }
         });
-        xhr.addEventListener("error", () => reject(new Error("Upload failed")));
+        xhr.addEventListener("error", () =>
+          resolve({ errorResponse: { message: "Upload failed" } }),
+        );
         xhr.addEventListener("abort", () =>
-          reject(new Error("Upload aborted")),
+          resolve({ errorResponse: { cancelled: true } }),
         );
         abortController.signal.addEventListener("abort", () => xhr.abort());
-        xhr.open("PUT", url);
+        xhr.open("POST", url);
         xhr.send(resource);
       });
     },

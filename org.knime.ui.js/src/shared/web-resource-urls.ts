@@ -60,3 +60,15 @@ export const buildLegacyReportUrl = (
         context.jobId
       }/workflow/wizard/report?format=${encodedFormat}`;
 };
+
+export const buildUploadResourceUrl = (
+  context: WebResourceContext,
+  resourceName: string,
+): string =>
+  encodeURI(
+    context.httpResourceUri
+      ? `${stripTrailingSlashes(context.httpResourceUri)}/file-upload`
+      : `${stripTrailingSlashes(context.restAPIBaseURL)}/jobs/${
+          context.jobId
+        }/ostore/${resourceName}`,
+  );

@@ -4,6 +4,7 @@ import {
   buildNodeOutputResourceUrl,
   buildUiExtensionResourceBaseUrl,
   buildUiExtensionResourceUrl,
+  buildUploadResourceUrl,
 } from "@shared/web-resource-urls";
 
 let __context: WebResourceContext;
@@ -73,10 +74,20 @@ const legacyReport = (format: string): string => {
   return buildLegacyReportUrl(__context, format);
 };
 
+const uploadResource = (resourceName: string): string => {
+  if (!__context) {
+    logNoContextFound("uploadResource", { resourceName });
+    return "";
+  }
+
+  return buildUploadResourceUrl(__context, resourceName);
+};
+
 export const webResourceLocation = {
   setContext,
   uiExtensionResource,
   uiExtensionResourceBaseUrl,
   nodeOutputResource,
   legacyReport,
+  uploadResource,
 };
