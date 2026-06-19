@@ -126,31 +126,15 @@
     "npm": "please-use-pnpm"
   },
   "pnpm": {
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-3ppc-4f35-3m26",
-        "GHSA-v2wj-7wpq-c8vv"
-      ]
-    },
     "overrides": {
-      "v-calendar": "https://github.com/knime-oss/v-calendar/archive/048477f.tar.gz",
+      "v-calendar": "-",
       "@knime/knime-ui-table@0.5.22>@knime/components": "1.33.0",
       "@typescript-eslint/utils": "^8.56.0",
-      "brace-expansion@>=5.0.0 <5.0.6": ">=5.0.6",
-      "lodash-es@>=4.0.0 <=4.18.1": ">=4.18.1",
-      "lodash@>=4.0.0 <=4.18.1": ">=4.18.1",
-      "minimatch@<3.1.4": ">=3.1.4",
-      "minimatch@>=9.0.0 <9.0.7": ">=9.0.7",
-      "minimatch@>=10.0.0 <10.2.5": ">=10.2.5",
-      "picomatch@>=2.0.0 <2.3.2": ">=2.3.2",
-      "picomatch@>=4.0.0 <4.0.4": ">=4.0.4",
-      "@xmldom/xmldom@<0.8.12": ">=0.8.12",
-      "@xmldom/xmldom@<0.8.13": ">=0.8.13",
-      "uuid@<14.0.0": ">=14.0.0",
-      "postcss@<8.5.10": ">=8.5.10",
-      "dompurify@>=3.0.0 <=3.4.7": ">=3.4.8",
-      "markdown-it@<=14.1.1": ">=14.2.0",
-      "ws@>=8.0.0 <8.21.0": ">=8.21.0"
+      "dompurify@<=3.4.10": "^3.4.11",
+      "lodash-es@<=4.17.23": "^4.18.0",
+      "minimatch@<3.1.4": "^3.1.4",
+      "postcss@<8.5.10": "^8.5.10",
+      "uuid@<14.0.0": "^14.0.0"
     },
     "onlyBuiltDependencies": [
       "esbuild",
