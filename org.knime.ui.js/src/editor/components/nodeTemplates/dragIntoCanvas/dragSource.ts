@@ -86,7 +86,10 @@ export const useDragSource = () => {
   };
 
   const onDragEnd = (event: DragEvent) => {
+    // When the user cancels (e.g. using the Esc key), drop event never fires,
+    // so we stop the panning on drag end instead.
     stopPanningToEdge();
+
     (event.target as HTMLElement).style.cursor = "pointer";
     dragTime.reset();
     draggedTemplateData.value = null;

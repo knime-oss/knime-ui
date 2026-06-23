@@ -7,13 +7,15 @@ import { KNIME_MIME } from "../constants";
 import { useDropTarget } from "../dropTarget";
 import { useSharedState } from "../state";
 
-// mock the panning composable so we can spy on startPanningToEdge
+// mock the panning composable so we can spy on startPanningToEdge and stopPanningToEdge
 const startPanningToEdgeSpy = vi.fn();
+const stopPanningToEdgeSpy = vi.fn();
 vi.mock(
   "@/components/workflowEditor/WebGLKanvas/kanvas/useDragNearEdgePanning",
   () => ({
     useDragNearEdgePanning: () => ({
       startPanningToEdge: startPanningToEdgeSpy,
+      stopPanningToEdge: stopPanningToEdgeSpy,
     }),
   }),
 );

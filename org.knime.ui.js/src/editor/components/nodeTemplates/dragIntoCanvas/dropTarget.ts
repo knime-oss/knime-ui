@@ -30,7 +30,7 @@ export const useDropTarget = () => {
   const { isWebGLRenderer, isSVGRenderer } = useCanvasRendererUtils();
   const nodeReplacementOrInsertion = useNodeReplacementOrInsertion();
 
-  const { startPanningToEdge } = useDragNearEdgePanning();
+  const { startPanningToEdge, stopPanningToEdge } = useDragNearEdgePanning();
 
   const onDragOver = (event: DragEvent) => {
     if (!dragTime.isSet()) {
@@ -79,6 +79,7 @@ export const useDropTarget = () => {
 
   const onDrop = async (event: DragEvent, dropPosition: XY) => {
     dragTime.reset();
+    stopPanningToEdge();
 
     if (!isWritable.value) {
       return;
