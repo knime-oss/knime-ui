@@ -6,7 +6,7 @@ import { storeToRefs } from "pinia";
 import type { KnimeNode } from "@/api/custom-types";
 import { workflowDomain } from "@/lib/workflow-domain";
 import { useApplicationStore } from "@/store/application/application";
-import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
+import { useSelectionStore } from "@/store/selection/index";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
 import { useExecutionStore } from "@/store/workflow/execution";
 
@@ -121,14 +121,14 @@ const isPortExecuted = computed(() => {
   return state === "EXECUTED";
 });
 
-const nodeConfigurationStore = useNodeConfigurationStore();
 const executionStore = useExecutionStore();
 
 const onExecuteNode = async () => {
   if (props.selectedNode) {
-    const canContinue = await nodeConfigurationStore.autoApplySettings();
+    const { wasAborted } =
+      await useSelectionStore().promptUserAboutClearingSelection();
 
-    if (!canContinue) {
+    if (wasAborted) {
       return;
     }
 

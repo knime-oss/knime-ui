@@ -53,11 +53,12 @@ describe("executionShortcuts", () => {
 
     describe("selection", () => {
       it("executeSelected", async () => {
-        const { executionStore, nodeConfigurationStore } = createStore();
+        const { executionStore, selectionStore } = createStore();
 
-        vi.mocked(nodeConfigurationStore).autoApplySettings.mockResolvedValue(
-          true,
-        );
+        vi.mocked(selectionStore).tryClearSelection.mockResolvedValue({
+          wasAborted: false,
+          didPrompt: false,
+        });
         await executionShortcuts.executeSelected.execute(mockShortcutContext());
         expect(executionStore.executeNodes).toHaveBeenLastCalledWith(
           "selected",
@@ -65,13 +66,14 @@ describe("executionShortcuts", () => {
       });
 
       it("checks theres no unapplied settings before execution", async () => {
-        const { nodeConfigurationStore } = createStore();
+        const { selectionStore } = createStore();
 
-        vi.mocked(nodeConfigurationStore).autoApplySettings.mockResolvedValue(
-          false,
-        );
+        vi.mocked(selectionStore).tryClearSelection.mockResolvedValue({
+          wasAborted: true,
+          didPrompt: true,
+        });
         await executionShortcuts.executeSelected.execute(mockShortcutContext());
-        expect(nodeConfigurationStore.autoApplySettings).toHaveBeenCalled();
+        expect(selectionStore.tryClearSelection).toHaveBeenCalled();
       });
 
       it("executeAndOpenView", async () => {

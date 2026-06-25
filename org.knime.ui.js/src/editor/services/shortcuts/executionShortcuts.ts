@@ -11,7 +11,6 @@ import PauseLoopIcon from "@/assets/pause-execution.svg";
 import ResumeLoopIcon from "@/assets/resume-execution.svg";
 import StepLoopIcon from "@/assets/step-execution.svg";
 import { workflowDomain } from "@/lib/workflow-domain";
-import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
 import { useSelectionStore } from "@/store/selection";
 import { useUIControlsStore } from "@/store/uiControls/uiControls";
 import { useExecutionStore } from "@/store/workflow/execution";
@@ -92,11 +91,12 @@ const executionShortcuts: ExecutionShortcuts = {
     group: "execution",
     icon: ExecuteSelectedIcon,
     execute: async ({ payload = {} }) => {
-      const canContinue = await useNodeConfigurationStore().autoApplySettings();
+      const { wasAborted } = await useSelectionStore().tryClearSelection();
 
-      if (!canContinue) {
+      if (wasAborted) {
         return;
       }
+
       const selectedNodeId = payload?.metadata?.nodeId
         ? [payload?.metadata?.nodeId]
         : "selected";

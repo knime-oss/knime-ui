@@ -6,7 +6,7 @@ import {
   Node,
   type NodePort as NodePortType,
 } from "@/api/gateway-api/generated-api";
-import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
+import { useSelectionStore } from "@/store/selection";
 import { useNodeInteractionsStore } from "@/store/workflow/nodeInteractions";
 import * as $shapes from "@/style/shapes";
 import type { ContainerInst } from "@/vue3-pixi";
@@ -126,7 +126,6 @@ usePortKeyboardNavigation({
   ),
 });
 const nodeInteractionsStore = useNodeInteractionsStore();
-const nodeConfigurationStore = useNodeConfigurationStore();
 
 const addPort = async ({
   side,
@@ -153,9 +152,10 @@ const removePort = async (
   { index }: NodePortType,
   side: "input" | "output",
 ) => {
-  const canContinue = await nodeConfigurationStore.autoApplySettings();
+  const { wasAborted } =
+    await useSelectionStore().promptUserAboutClearingSelection();
 
-  if (!canContinue) {
+  if (wasAborted) {
     portSelectionState.setModificationInProgress(false);
     return;
   }

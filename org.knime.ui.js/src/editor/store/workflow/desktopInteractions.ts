@@ -6,8 +6,8 @@ import { CURRENT_STATE_VERSION } from "@knime/product-features/versions";
 
 import { useApplicationStore } from "@/store/application/application";
 import { useCanvasStateTrackingStore } from "@/store/application/canvasStateTracking";
-import { useNodeConfigurationStore } from "@/store/nodeConfiguration/nodeConfiguration";
 import { useSpaceOperationsStore } from "@/store/spaces/spaceOperations";
+import { useSelectionStore } from "../selection";
 
 import { useComponentInteractionsStore } from "./componentInteractions";
 import { useWorkflowStore } from "./workflow";
@@ -40,8 +40,9 @@ export const useDesktopInteractionsStore = defineStore("desktopInteractions", {
         closingProjectIds: [closingProjectId],
       });
 
-      const canContinue = await useNodeConfigurationStore().autoApplySettings();
-      if (!canContinue) {
+      const { wasAborted } = await useSelectionStore().tryClearSelection();
+
+      if (wasAborted) {
         return;
       }
 
