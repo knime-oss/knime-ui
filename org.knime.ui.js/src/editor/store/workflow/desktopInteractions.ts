@@ -40,7 +40,8 @@ export const useDesktopInteractionsStore = defineStore("desktopInteractions", {
         closingProjectIds: [closingProjectId],
       });
 
-      const { wasAborted } = await useSelectionStore().tryClearSelection();
+      const { wasAborted } =
+        await useSelectionStore().promptUserAboutClearingSelection();
 
       if (wasAborted) {
         return;

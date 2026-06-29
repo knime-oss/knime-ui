@@ -55,7 +55,9 @@ describe("executionShortcuts", () => {
       it("executeSelected", async () => {
         const { executionStore, selectionStore } = createStore();
 
-        vi.mocked(selectionStore).tryClearSelection.mockResolvedValue({
+        vi.mocked(
+          selectionStore,
+        ).promptUserAboutClearingSelection.mockResolvedValue({
           wasAborted: false,
           didPrompt: false,
         });
@@ -68,12 +70,16 @@ describe("executionShortcuts", () => {
       it("checks theres no unapplied settings before execution", async () => {
         const { selectionStore } = createStore();
 
-        vi.mocked(selectionStore).tryClearSelection.mockResolvedValue({
+        vi.mocked(
+          selectionStore,
+        ).promptUserAboutClearingSelection.mockResolvedValue({
           wasAborted: true,
           didPrompt: true,
         });
         await executionShortcuts.executeSelected.execute(mockShortcutContext());
-        expect(selectionStore.tryClearSelection).toHaveBeenCalled();
+        expect(
+          selectionStore.promptUserAboutClearingSelection,
+        ).toHaveBeenCalled();
       });
 
       it("executeAndOpenView", async () => {

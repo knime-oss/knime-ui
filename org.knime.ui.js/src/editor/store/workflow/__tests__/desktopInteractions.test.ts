@@ -208,7 +208,9 @@ describe("workflow store: desktop interactions", () => {
           componentInteractionsStore,
         } = mockStores();
 
-        vi.mocked(selectionStore.tryClearSelection).mockResolvedValue({
+        vi.mocked(
+          selectionStore.promptUserAboutClearingSelection,
+        ).mockResolvedValue({
           wasAborted: true,
           didPrompt: true,
         });
@@ -224,7 +226,9 @@ describe("workflow store: desktop interactions", () => {
 
         await desktopInteractionsStore.closeProject(closingProjectId);
         expect(mockedAPI.desktop.closeProject).not.toHaveBeenCalled();
-        expect(selectionStore.tryClearSelection).toHaveBeenCalled();
+        expect(
+          selectionStore.promptUserAboutClearingSelection,
+        ).toHaveBeenCalled();
         expect(
           canvasStateTrackingStore.removeCanvasState,
         ).not.toHaveBeenCalledWith(closingProjectId);

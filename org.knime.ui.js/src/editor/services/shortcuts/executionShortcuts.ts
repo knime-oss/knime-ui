@@ -91,7 +91,8 @@ const executionShortcuts: ExecutionShortcuts = {
     group: "execution",
     icon: ExecuteSelectedIcon,
     execute: async ({ payload = {} }) => {
-      const { wasAborted } = await useSelectionStore().tryClearSelection();
+      const { wasAborted } =
+        await useSelectionStore().promptUserAboutClearingSelection();
 
       if (wasAborted) {
         return;
