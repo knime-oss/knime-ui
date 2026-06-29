@@ -30,7 +30,7 @@ const portDescriptionToUi = (
 
   return {
     id: port.typeId,
-    name: fullPortType.name,
+    name: port.name ?? fullPortType.name,
     type: fullPortType.type,
     typeDisplayName: port.typeName ?? fullPortType.name,
     color: fullPortType.color,

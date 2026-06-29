@@ -20,13 +20,26 @@ describe("nodeDescription data mappers", () => {
 
       expect(result).toStrictEqual({
         color: "#FF4B4B",
-        description: "This is a node.",
+        description: "This is a port.",
         id: "org.knime.core.node.port.flowvariable.FlowVariablePortObject",
-        name: "Flow Variable",
+        name: "Port name",
         optional: false,
         type: "flowVariable",
-        typeDisplayName: "Node type name",
+        typeDisplayName: "Port type name",
       });
+    });
+
+    it("falls back to the port type name when the port has no name", () => {
+      const availablePortTypes = createAvailablePortTypes();
+      const data = createNodePortDescription();
+      delete data.name;
+
+      const result = nodeDescription.portDescriptionToUi(
+        availablePortTypes,
+        data,
+      );
+
+      expect(result.name).toBe("Flow Variable");
     });
   });
 

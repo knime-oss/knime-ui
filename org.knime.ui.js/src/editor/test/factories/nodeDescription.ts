@@ -16,9 +16,9 @@ export const createNodePortDescription = (
 ): NodePortDescription => {
   const base: NodePortDescription = {
     typeId: PORT_TYPE_IDS.FlowVariablePortObject,
-    typeName: "Node type name",
-    name: "Node name",
-    description: "This is a node.",
+    typeName: "Port type name",
+    name: "Port name",
+    description: "This is a port.",
     optional: false,
   };
 
